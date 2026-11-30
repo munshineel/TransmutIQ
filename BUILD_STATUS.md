@@ -10,11 +10,16 @@ stage's state changes). Read together with [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 | 2 | Bronze/Silver/Gold data platform with DuckDB and SQL | ✅ COMPLETE (2026-11-30) |
 | 3 | LLM-powered process discovery using Groq and pm4py | ✅ COMPLETE (2026-11-30) |
 | 4 | Automation opportunity scoring, ROI and Power BI-ready exports | ✅ COMPLETE (2026-11-30) |
-| 5 | Invoice document intelligence (XRechnung, ZUGFeRD, PDF, scans) | ⚪ NOT STARTED |
+| 5 | Invoice document intelligence (XRechnung, ZUGFeRD, PDF, scans) | ✅ COMPLETE (2026-11-30) |
 | 6 | Intelligent AP exception agent | ⚪ NOT STARTED |
 | 7 | German/English invoice-status chatbot | ⚪ NOT STARTED |
 | 8 | Before/after simulation and Streamlit dashboard | ⚪ NOT STARTED |
 | 9 | Integration, QA, documentation and portfolio delivery | ⚪ NOT STARTED |
+
+**Next action.** Stage 6 — intelligent AP exception agent, after the owner reviews Stage 5 and sends the Stage 6
+prompt. Resume: read PROJECT_BRIEF.md and this file, rebuild with `run_data_pipeline.py --full-refresh`,
+`run_process_discovery.py --mock`, `run_prioritization.py` and `process_invoice_documents.py`; never read
+`data/ground_truth/` outside a controlled evaluation. Stage details are at the end of this file.
 
 ---
 
@@ -400,19 +405,11 @@ inputs; never read `data/ground_truth/` outside a controlled evaluation.
 
 ## Stage 4 — Automation opportunity scoring, ROI and Power BI-ready exports
 
-**Status:** ⚪ NOT STARTED
-**Objectives.** Scoring engine, ROI/payback with documented assumptions,
-ranked backlog, Power BI-ready exports and dashboard specs.
-**Completed work.** —  **Pending work.** All.  **Test results.** —
-**Known issues.** —  **Next action.** Next: await the owner's Stage 4 prompt; inputs are the Stage 2 and Stage 3 Gold datasets.
+**Status:** ✅ COMPLETE — details in the Stage 4 section at the end of this file.
 
 ## Stage 5 — Invoice document intelligence
 
-**Status:** ⚪ NOT STARTED
-**Objectives.** Format detection and field extraction for XRechnung,
-ZUGFeRD/Factur-X, PDF and scanned invoices.
-**Completed work.** —  **Pending work.** All.  **Test results.** —
-**Known issues.** —  **Next action.** After Stage 4.
+**Status:** ✅ COMPLETE — details in the Stage 5 section at the end of this file.
 
 ## Stage 6 — Intelligent AP exception agent
 
@@ -562,3 +559,95 @@ business case. This status update is the commit that follows `1b10598`.
 the owner reviews Stage 4 and sends the Stage 5 prompt. Resume: read PROJECT_BRIEF.md and this file, rebuild with
 `run_data_pipeline.py --full-refresh`, `run_process_discovery.py --mock`, `run_prioritization.py`; add lxml /
 factur-x / pdfplumber / Tesseract only when Stage 5 begins.
+
+## Stage 5 — German invoice document intelligence
+
+**Status:** ✅ COMPLETE (started and completed 2026-11-30), awaiting the owner's review. Prompt:
+`docs/claude_prompts/STAGE_5.md`. Starting commit: `5fdf4e5` (verified on `origin/main`).
+Baseline before changes: 445 passed, 1 skipped on Python 3.13.18 and on Python 3.11.18.
+
+**Objectives.** Identify German invoice documents by content, extract fields deterministically with
+provenance and confidence, validate them with `Decimal`, use an LLM only optionally for unstructured text,
+and save JSON / CSV / DuckDB results. Extraction and validation only: no approvals, matching or payments.
+
+**Completed functionality.**
+- *Package* `src/transmutiq/document_intelligence/`: `models.py` (Pydantic schema, per-field provenance and
+  confidence), `config.py`, `document_detector.py` (signature sniffing, file safety), `xml_parser.py` (hardened
+  lxml parsing, UBL 2.1 / CII D16B mapping, profile from BT-24, XSD validation), `pdf_parser.py` (pypdf
+  inspection, attachments, encryption, XMP level, active-content markers; pdfplumber text lines),
+  `embedded_xml.py` (invoice XML selection), `extraction.py` (German/English text rules), `ocr.py`
+  (Tesseract via subprocess, pypdfium2 rendering), `reconciliation.py`, `llm_assist.py`, `validation.py`,
+  `confidence.py`, `processing_pipeline.py`, `outputs.py`, `samples.py`, `cli.py`.
+- *Scripts* `scripts/process_invoice_documents.py` (console script `transmutiq-documents`) and
+  `scripts/generate_invoice_samples.py`. *SQL* `sql/document_intelligence/01_document_summary.sql` (3 views).
+- *DuckDB* schema `document_intelligence`: `doc_processing_runs`, `doc_documents`, `doc_fields`,
+  `doc_line_items`, `doc_tax_breakdown`, `doc_validation_findings`, `doc_discrepancies`, `doc_attachments`,
+  upserted by `document_id`.
+- *Modified existing files*: `pyproject.toml` and `requirements.txt` (dependencies, console script),
+  `tests/test_environment.py` (Stage 5 packages removed from the "future stage" list), `tests/conftest.py`
+  (two session fixtures), `.gitignore` (`exports/document_intelligence/`), README, DECISIONS (ADR-044 to
+  ADR-050). One Stage 4 test fixed: `test_metric_library_values_match_the_warehouse` summed nine shares
+  each rounded to 6 decimals and compared with 1.0 at ±1e-6, so it failed intermittently depending on DuckDB
+  row order (reproduced on the untouched `5fdf4e5` checkout on Python 3.11); the tolerance is now half a unit
+  per share. No Stage 0–4 code or SQL changed.
+
+**Supported formats (tested).** XRechnung UBL 2.1 and CII D16B; EN 16931 UBL/CII; ZUGFeRD / Factur-X PDFs
+(BASIC, EN 16931 tested; MINIMUM / BASIC WL flagged as not sufficient on their own; EXTENDED recognised);
+digital PDFs; scanned PDFs and PNG/JPEG/TIFF images with OCR. Recognised but not parsed: ZUGFeRD 1.0.
+Rejected or unsupported with a reason: empty, corrupt, password-encrypted, oversized, malformed XML,
+DOCTYPE/XXE, non-invoice XML, ZIP/Office/OLE, GIF/BMP, plain text.
+
+**Actual results on the 24 committed synthetic samples** (`--reference-date 2026-06-30`, run 2026-11-30):
+
+| Group | Files | Result |
+|---|---:|---|
+| XRechnung XML (UBL DE, UBL foreign supplier, CII DE) | 3 | completed, confidence 0.97; all valid against the official XSDs; CII sample: 1 warning (16 % VAT for DE from the operational data) |
+| ZUGFeRD / Factur-X | 4 | embedded XML read, profiles identified; discrepancy sample keeps XML gross 385.77 and visible 475.77 (`completed_with_warnings`) |
+| Digital PDF (incl. empty-password encryption and PDF without invoice XML) | 5 | every expected field matched, confidence 0.84 |
+| Scanned PDF (DE, EN) | 2 | OCR mean word confidence ≈ 94 and 90; every expected field matched except one supplier name ("Sp. z o.o." → "Sp. z 0.0."), confidence 0.74 |
+| Edge cases | 10 | 5 rejected, 3 unsupported; XRechnung saved as `.pdf` identified by content; error sample: IBAN checksum, totals and line errors detected |
+
+Totals: 13 completed, 3 completed with warnings, 5 rejected, 3 unsupported; 3 validation errors and 3 warnings,
+all in samples built to contain them; 1 XML/text discrepancy. DuckDB: 24 documents, 480 field rows, 37 line
+items, 17 tax rows, 12 findings, 1 discrepancy, 7 attachments.
+
+**OCR.** Tesseract 5.3.4 with `deu`, `eng` and `osd` was installed in the Linux build container (apt) and both
+scans were OCR-processed for real. Without Tesseract, scans get `ocr_unavailable` (tested by simulation).
+Windows installation (UB Mannheim / winget) is documented but was not executed here.
+
+**Groq.** Off by default. Mock mode tested in the test suite and the CLI (1 document reached the LLM step). A
+bounded live run (`--groq --select "scanned_*.pdf" --llm-limit 2`, model `openai/gpt-oss-120b`) made 1 call
+with 775 redacted characters (3 redactions) and accepted 1 grounded value (supplier address of the English
+scan, marked `uncertain`); the German scan needed no call.
+
+**Dependencies added** (runtime): lxml 6.2.1, pdfplumber 0.11.11, pypdf 7.2.0, pypdfium2 5.15.2, factur-x 7.10,
+Pillow 13.0.0; dev: reportlab 5.1.2. Licences (BSD / MIT / Apache-2.0; factur-x's dependency python-stdnum is
+LGPL-2.1+) are listed in `docs/architecture/STAGE_5_DOCUMENT_INTELLIGENCE.md`. Tesseract (Apache-2.0) is an
+optional system program.
+
+**Tests (executed 2026-11-30, cloud container).**
+- Python 3.13.18: `pytest` → 608 passed, 1 skipped (opt-in live Groq test), 142 s.
+- Python 3.11.18 (uv venv): 608 passed, 1 skipped, 142 s.
+- `python -m compileall -q src scripts tests`: OK. `python scripts/check_secrets.py`: no secrets.
+- 163 new Stage 5 tests (`tests/test_stage5_*.py`): XML (UBL, CII, profiles, XSD, XXE and limits), PDF and
+  Factur-X (attachment selection, multiple / missing XML, encryption, corrupt files, layouts), text rules,
+  OCR (real OCR of both scans; graceful degradation without Tesseract), validation (each check code,
+  tolerances, VAT rates by country, IBAN / VAT ID), models and confidence, LLM assistance (redaction,
+  grounding, no override, limits, circuit breaker), pipeline and CLI (JSON / CSV / DuckDB, idempotent upsert,
+  exit codes), ground-truth protection. All 445 earlier tests still pass (one Stage 4 tolerance fixed, above).
+
+**Known issues / limitations.** XSD only, no Schematron/KoSIT, so no conformance claim; single-line line
+descriptions; heuristic party names from text; ZUGFeRD 1.0 not parsed; allowances/charges not extracted;
+active-content markers inside compressed object streams may be missed; confidence not calibrated; text rules
+tuned on synthetic layouts; VAT rate table needs maintenance. Details:
+`docs/methodology/INVOICE_EXTRACTION_METHODOLOGY.md`.
+
+**Git.** Pushed to `origin/main`: `da565f5` docs: save the full Stage 5 prompt · `2248854` feat: add Stage 5
+invoice document parsing, extraction and validation · `dd17360` feat: generate synthetic Stage 5 invoice samples
+and edge cases · `3b5732a` feat: add the Stage 5 processing pipeline, CLI and DuckDB outputs · `ec53638` test:
+add Stage 5 document intelligence tests · `4464bf6` test: fix the flaky Stage 4 exception-mix tolerance ·
+`e1c6948` docs: document Stage 5 architecture and extraction methodology. This status update is the commit that
+follows `e1c6948`.
+
+**Next action.** Stage 6 — intelligent AP exception agent, after the owner reviews Stage 5 and sends the Stage 6
+prompt. Inputs: the `document_intelligence` tables plus the Stage 2–4 Gold datasets.
