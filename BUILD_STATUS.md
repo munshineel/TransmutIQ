@@ -35,13 +35,25 @@ planted errors and separate ground truth, tests, Git history pushed to GitHub.
 - `transmutiq.data_generation` (models, generator, validation) and Stage 0 dataset.
 - Documentation: PROJECT_BRIEF, DECISIONS, README, architecture, methodology, stage prompts.
 
-**Pending work.** Final test run, secret scan, push to GitHub, final verification.
+**Pending work.** Push to GitHub (blocked, see Known issues), then mark Stage 0 complete.
 
-**Test results.** To be recorded after the final run.
+**Test results (executed 2026-11-30, cloud container, Python 3.13.18).**
+- `pytest` (no key, mock mode): 108 passed, 1 skipped (opt-in live Groq test).
+- `RUN_LIVE_LLM_TESTS=1 pytest`: 109 passed (live structured extraction via `openai/gpt-oss-120b`).
+- Fresh clone + new venv + `pip install -e ".[dev]"` + `pytest` without `GROQ_API_KEY`: 108 passed, 1 skipped.
+- Coverage (`pytest --cov=transmutiq`): 90% of statements.
+- `python -m compileall src scripts tests`: OK.
+- `python scripts/check_secrets.py`: no secrets found; `.env` ignored.
+- `python scripts/check_environment.py --live`: Groq reachable, model `openai/gpt-oss-120b` replied.
+- Generator (seed 42): 10 suppliers, 18 POs, 18 goods receipts, 22 invoices,
+  137 process events, 10 ground-truth labels (2 per error type); integrity and
+  ground-truth checks pass; re-running produces byte-identical files.
 
-**Known issues.** None yet.
+**Known issues.**
+- `git push` to GitHub returns HTTP 403: the Claude GitHub App does not have
+  access to `munshineel/TransmutIQ`. Commits exist locally only until access is granted.
 
-**Next action.** Run the full verification and push.
+**Next action.** Grant the Claude GitHub App access to the repository, push `main`, verify, mark complete.
 
 ---
 
