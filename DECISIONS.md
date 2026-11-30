@@ -560,3 +560,82 @@ Exports go to the shared `exports/csv|parquet|powerbi/` folders with the distinc
 `automation_`, a separate `prioritization_export_manifest.json`, Power BI model and dashboard
 specification; the same read-back verification as Stage 2 is reused.
 **Consequences.** After a Stage 2 full refresh, rerun Stage 3 and then Stage 4.
+
+### ADR-044 — Stage 5: structured XML first, content-based format detection
+*2026-11-30 · Stage 5 · Accepted*
+
+**Decision.** The document format is decided from the bytes (PDF/image/ZIP/OLE signatures, XML root and
+namespace, specification identifier BT-24, embedded attachments, text-layer density), never from the
+extension; a mismatch is reported. Whenever invoice XML exists (stand-alone UBL 2.1 / CII D16B, or embedded
+in a ZUGFeRD/Factur-X PDF), it is the primary source and is read directly; PDF text and OCR are fallbacks or
+cross-checks. In Factur-X, a disagreement between the XML and the visible text keeps the XML value, marks the
+field `conflicting`, keeps the text value as an alternative and records a discrepancy. ZUGFeRD 1.0 is
+recognised but not parsed.
+**Consequences.** Structured values carry the highest confidence; layout-dependent text rules are needed
+only for PDFs without XML.
+
+### ADR-045 — Hardened parsing of untrusted documents
+*2026-11-30 · Stage 5 · Accepted*
+
+**Decision.** XML with DOCTYPE/ENTITY declarations is rejected before parsing; lxml runs without entity
+resolution, network or DTD loading; size, element, attachment, page and line limits apply; symbolic links
+are refused; encrypted PDFs are opened only with an empty user password; active PDF content is detected and
+reported, never executed; archives are never unpacked; Tesseract runs as a separate process with a timeout.
+The tree parsed securely is handed to the XSD validator so untrusted bytes are parsed once.
+**Consequences.** Some legitimate files (password-protected PDFs, XML with an internal DTD) are rejected with
+a reason instead of being processed.
+
+### ADR-046 — XSD validation only; no conformance claim
+*2026-11-30 · Stage 5 · Accepted*
+
+**Decision.** XML is validated against the official OASIS UBL 2.1 and Factur-X 1.0 (CII D16B subset) XSDs
+bundled with the BSD-licensed `factur-x` package; XRechnung CII is checked against the Factur-X EN 16931 XSD.
+Schematron business rules and the KoSIT validator are not run. Results are stored per document as
+`valid` / `invalid` / `not_available`.
+**Consequences.** Stage 5 never claims XRechnung or EN 16931 conformance. Adding the KoSIT validator (Java)
+would be a separate decision.
+
+### ADR-047 — Provenance and rule-based confidence for every field
+*2026-11-30 · Stage 5 · Accepted*
+
+**Decision.** Every field is a `FieldValue` with method (xml, embedded_xml, pdf_text, ocr, llm, derived),
+status (extracted, inferred, missing, invalid, uncertain, conflicting), confidence, validation status,
+evidence (XPath or page + bounding box + snippet, OCR confidence) and alternatives. Confidence is a
+documented rule (method prior × validation and status adjustments, capped by method and status), not a
+calibrated probability.
+**Consequences.** Downstream stages can filter by method, status and confidence; the confidence values
+must not be read as probabilities.
+
+### ADR-048 — Decimal validation that flags and never corrects; VAT rates by country
+*2026-11-30 · Stage 5 · Accepted*
+
+**Decision.** All financial checks use `Decimal` with configurable tolerances (0.01 for totals, per line and
+per VAT rate). Allowed VAT rates come from a per-country table chosen by the supplier's country (German rates
+are never assumed; DE 16 % / 5 % only for July–December 2020). Findings store stated value, computed value
+and tolerance; extracted values are never changed. Findings use `stated_value` / `computed_value` rather than
+expected/actual names so they cannot be confused with evaluation-label columns.
+**Consequences.** Documents with errors still complete (`completed_with_warnings`); deciding what to do with
+them is Stage 6's job.
+
+### ADR-049 — Optional, grounded, redacted LLM assistance
+*2026-11-30 · Stage 5 · Accepted*
+
+**Decision.** LLM assistance is off by default (`--mock` / `--groq` enable it) and runs only for text
+documents with missing or uncertain eligible fields; XML-sourced documents, IBANs and VAT IDs never go to it.
+Text is redacted (IBAN, VAT ID, e-mail, phone) and truncated before sending. Suggestions must quote verbatim
+evidence containing the value; accepted values only fill missing fields, as `uncertain` with confidence at
+most 0.5, and never override deterministic values or validation results. A call limit, pacing and a circuit
+breaker bound usage.
+**Consequences.** The LLM can only add low-confidence values to gaps, which is safe but limits its benefit.
+
+### ADR-050 — Synthetic samples from Stage 1 data; Tesseract and pypdfium2 for OCR
+*2026-11-30 · Stage 5 · Accepted*
+
+**Decision.** Stage 5 samples are generated from the Stage 1 operational tables (`data/raw/`, never the label
+folder), reusing the Stage 1 UBL renderer; Factur-X PDFs are built with `factur-x`, visual PDFs with
+reportlab (dev dependency only), scans by rendering and degrading those PDFs. Expected values live in a test
+fixture the pipeline never reads. OCR calls the Tesseract program via subprocess (no `pytesseract`), and pages
+are rendered with pypdfium2 so no Poppler installation is needed. Without Tesseract, scans get the status
+`ocr_unavailable`.
+**Consequences.** New runtime dependencies: lxml, pdfplumber, pypdf, pypdfium2, factur-x, Pillow (licences in
+the Stage 5 architecture document). Tesseract is an optional system program.

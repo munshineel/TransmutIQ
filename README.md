@@ -124,8 +124,8 @@ so everything runs offline.
 | 2 | Bronze/Silver/Gold data platform (DuckDB + SQL) | ✅ Complete |
 | 3 | LLM-powered process discovery (Groq + pm4py) | ✅ Complete |
 | 4 | Opportunity scoring, ROI, Power BI-ready exports | ✅ Complete |
-| 5 | Invoice document intelligence (XRechnung, ZUGFeRD, PDF, scans) | ⏳ Next |
-| 6 | Intelligent AP exception agent | Planned |
+| 5 | Invoice document intelligence (XRechnung, ZUGFeRD, PDF, scans) | ✅ Complete |
+| 6 | Intelligent AP exception agent | ⏳ Next |
 | 7 | German/English invoice-status chatbot | Planned |
 | 8 | Before/after simulation and Streamlit dashboard | Planned |
 | 9 | Integration, QA, documentation, demo, portfolio delivery | Planned |
@@ -255,7 +255,46 @@ python scripts/run_prioritization.py --config cfg.json         # rerun with your
 * Details: [methodology](docs/methodology/AUTOMATION_SCORING_METHODOLOGY.md) ·
   [business case](docs/business_case.md).
 
-Not yet implemented: document intelligence, exception agent, chatbot, simulation and dashboard.
+Implemented and tested in Stage 5:
+
+* **Invoice document intelligence** (`transmutiq.document_intelligence`): identifies each file from its bytes,
+  not its extension, and extracts invoice header, parties, line items and VAT breakdown with provenance
+  (method, XPath or page and bounding box, evidence snippet) and a rule-based confidence for every field.
+  * XRechnung and EN 16931 XML in **UBL 2.1** and **CII D16B**, read with a hardened lxml parser (no DTDs,
+    entities or network) and validated against the official XSDs bundled with `factur-x`. No Schematron, so
+    no XRechnung conformance is claimed.
+  * **ZUGFeRD / Factur-X PDFs**: the embedded invoice XML is selected and read directly, then compared with
+    the visible PDF text; disagreements keep both values and are reported.
+  * **Digital PDFs** via pdfplumber, **scanned PDFs and images** via optional **Tesseract OCR** (pypdfium2
+    renders pages, no Poppler needed). Without Tesseract, scans are marked `ocr_unavailable`.
+  * Corrupt, empty, encrypted, oversized, malformed, XXE and unsupported files are rejected with a reason.
+* **Validation with `Decimal`** and documented tolerances (0.01): totals, lines, VAT breakdown, VAT rates by
+  supplier country (German rates are never assumed), dates, currency, VAT ID and IBAN checksums. Problems are
+  flagged, never corrected.
+* **Optional LLM assistance** (off by default; mock or Groq) only fills missing fields of text documents, from
+  redacted text (no IBANs, VAT IDs, e-mails or phone numbers sent), and never overrides extracted values.
+* **Outputs**: JSON per document, CSV, a Markdown report and DuckDB tables in the schema
+  `document_intelligence`. 24 synthetic sample documents (including edge cases) are in
+  `data/invoices/stage5_samples/`. Extraction and validation only: nothing is approved, rejected or paid.
+
+```bash
+python scripts/process_invoice_documents.py --check-ocr        # is Tesseract available?
+python scripts/process_invoice_documents.py                    # process the samples (LLM off, OCR auto)
+python scripts/process_invoice_documents.py --mock             # with the deterministic mock LLM
+python scripts/process_invoice_documents.py --input-dir my_invoices --select "*.pdf" --no-db
+python scripts/process_invoice_documents.py --help
+```
+
+OCR for scanned invoices needs Tesseract with German language data (optional). Windows: install the
+UB Mannheim build from https://github.com/UB-Mannheim/tesseract/wiki and tick "German" under additional
+language data, or `winget install --id UB-Mannheim.TesseractOCR`; if it is not on `PATH`, set
+`TESSERACT_CMD=C:\Program Files\Tesseract-OCR\tesseract.exe`. macOS: `brew install tesseract tesseract-lang`;
+Debian/Ubuntu: `sudo apt install tesseract-ocr tesseract-ocr-deu`.
+
+* Details: [architecture](docs/architecture/STAGE_5_DOCUMENT_INTELLIGENCE.md) ·
+  [methodology](docs/methodology/INVOICE_EXTRACTION_METHODOLOGY.md).
+
+Not yet implemented: exception agent, chatbot, simulation and dashboard.
 
 ## Repository layout
 
@@ -269,11 +308,11 @@ TransmutIQ/
 │   ├── data_platform/        Bronze/Silver/Gold pipeline, quality, exports (Stage 2)
 │   ├── discovery/            Groq/rules extraction, pm4py discovery, charts (Stage 3)
 │   ├── prioritization/       opportunity scoring, ROI, payback, exports (Stage 4)
-│   ├── document_intelligence/
-│   └── agents/  chatbot/  simulation/                                (Stages 5–8)
+│   ├── document_intelligence/ invoice format detection, XML/PDF/OCR extraction, validation (Stage 5)
+│   └── agents/  chatbot/  simulation/                                (Stages 6–8)
 ├── data/                     raw/ bronze/ silver/ gold/ invoices/ ground_truth/
-├── sql/                      silver/ gold/ (Stage 2), discovery/ (Stage 3), prioritization/ (Stage 4), databricks/ (untested prep)
-├── exports/                  csv/ parquet/ powerbi/ reports/ process_discovery/ (generated, not committed)
+├── sql/                      silver/ gold/ (Stage 2), discovery/ (Stage 3), prioritization/ (Stage 4), document_intelligence/ (Stage 5), databricks/ (untested prep)
+├── exports/                  csv/ parquet/ powerbi/ reports/ process_discovery/ document_intelligence/ (generated, not committed)
 ├── docs/                     architecture/ methodology/ claude_prompts/
 ├── notebooks/  scripts/  tests/
 ├── PROJECT_BRIEF.md  BUILD_STATUS.md  DECISIONS.md
