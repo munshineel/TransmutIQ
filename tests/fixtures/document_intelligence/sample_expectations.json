@@ -1,0 +1,534 @@
+{
+  "note": "Expected document content for tests only. Derived from the same operational rows as the samples; not label data.",
+  "samples": [
+    {
+      "file": "xrechnung_ubl_de.xml",
+      "kind": "xrechnung_ubl",
+      "layout": null,
+      "source_invoice_id": "INV-000001",
+      "expected": {
+        "invoice.invoice_number": "RE-2025-00852",
+        "invoice.invoice_date": "2025-01-10",
+        "invoice.due_date": "2025-02-09",
+        "invoice.currency": "EUR",
+        "invoice.purchase_order_reference": "4500012040",
+        "invoice.net_amount": "4135.94",
+        "invoice.vat_amount": "785.83",
+        "invoice.gross_amount": "4921.77",
+        "supplier.name": "Seewald Elektrotechnik KG",
+        "supplier.vat_id": "DE490786575",
+        "supplier.iban": "DE44263303719599446740",
+        "customer.name": "NordWerk GmbH",
+        "customer.vat_id": "DE293847560",
+        "line_count": 4,
+        "vat_rates": [
+          "19"
+        ],
+        "format": "xrechnung_ubl",
+        "profile": "XRechnung 3.0"
+      },
+      "note": "XRechnung 3.0 UBL rendered with the Stage 1 renderer"
+    },
+    {
+      "file": "xrechnung_ubl_foreign_supplier.xml",
+      "kind": "xrechnung_ubl",
+      "layout": null,
+      "source_invoice_id": "INV-000006",
+      "expected": {
+        "invoice.invoice_number": "INV-2025-0880",
+        "invoice.invoice_date": "2025-01-15",
+        "invoice.due_date": "2025-03-16",
+        "invoice.currency": "EUR",
+        "invoice.purchase_order_reference": "4500012056",
+        "invoice.net_amount": "2713.67",
+        "invoice.vat_amount": "0.00",
+        "invoice.gross_amount": "2713.67",
+        "supplier.name": "Pennine Teknik A/S",
+        "supplier.vat_id": "DK61211962",
+        "supplier.iban": "DK3236528789321570",
+        "customer.name": "NordWerk GmbH",
+        "customer.vat_id": "DE293847560",
+        "line_count": 2,
+        "vat_rates": [
+          "0"
+        ],
+        "format": "xrechnung_ubl",
+        "profile": "XRechnung 3.0"
+      },
+      "note": "foreign supplier (non-German VAT rules); operational record is not an XRechnung invoice, rendered as one"
+    },
+    {
+      "file": "xrechnung_cii_de.xml",
+      "kind": "xrechnung_cii",
+      "layout": null,
+      "source_invoice_id": "INV-000016",
+      "expected": {
+        "invoice.invoice_number": "R2500478",
+        "invoice.invoice_date": "2025-02-06",
+        "invoice.due_date": "2025-03-08",
+        "invoice.currency": "EUR",
+        "invoice.purchase_order_reference": "4500012143",
+        "invoice.net_amount": "6401.50",
+        "invoice.vat_amount": "1024.24",
+        "invoice.gross_amount": "7425.74",
+        "supplier.name": "Datenwerk Werkzeughandel e.K.",
+        "supplier.vat_id": "DE143358054",
+        "supplier.iban": "DE96763301393477820156",
+        "customer.name": "NordWerk GmbH",
+        "customer.vat_id": "DE293847560",
+        "line_count": 3,
+        "vat_rates": [
+          "16"
+        ],
+        "format": "xrechnung_cii",
+        "profile": "XRechnung 3.0"
+      },
+      "note": "XRechnung 3.0 CII syntax"
+    },
+    {
+      "file": "zugferd_en16931_de.pdf",
+      "kind": "zugferd_facturx_pdf",
+      "layout": null,
+      "source_invoice_id": "INV-000022",
+      "expected": {
+        "invoice.invoice_number": "R2500148",
+        "invoice.invoice_date": "2025-02-09",
+        "invoice.due_date": "2025-04-10",
+        "invoice.currency": "EUR",
+        "invoice.purchase_order_reference": "4500012125",
+        "invoice.net_amount": "14097.55",
+        "invoice.vat_amount": "2678.53",
+        "invoice.gross_amount": "16776.08",
+        "supplier.name": "Gerdes Frachtdienst GmbH",
+        "supplier.vat_id": "DE943950647",
+        "supplier.iban": "DE52770020013790662806",
+        "customer.name": "NordWerk GmbH",
+        "customer.vat_id": "DE293847560",
+        "line_count": 2,
+        "vat_rates": [
+          "19"
+        ],
+        "format": "zugferd_facturx_pdf",
+        "profile": "EN 16931 (Factur-X/ZUGFeRD EN 16931 / COMFORT)"
+      },
+      "note": "Factur-X EN 16931 with embedded factur-x.xml; visible text agrees with the XML"
+    },
+    {
+      "file": "zugferd_basic_en.pdf",
+      "kind": "zugferd_facturx_pdf",
+      "layout": null,
+      "source_invoice_id": "INV-000110",
+      "expected": {
+        "invoice.invoice_number": "INV-2025-0902",
+        "invoice.invoice_date": "2025-05-14",
+        "invoice.due_date": "2025-06-28",
+        "invoice.currency": "GBP",
+        "invoice.purchase_order_reference": "4500012571",
+        "invoice.net_amount": "1004.33",
+        "invoice.vat_amount": "0.00",
+        "invoice.gross_amount": "1004.33",
+        "supplier.name": "Adria Industrial Supplies Ltd",
+        "supplier.vat_id": "GB784974520",
+        "supplier.iban": "GB61MTBK50908569900012",
+        "customer.name": "NordWerk GmbH",
+        "customer.vat_id": "DE293847560",
+        "line_count": 1,
+        "vat_rates": [
+          "0"
+        ],
+        "format": "zugferd_facturx_pdf",
+        "profile": "Factur-X/ZUGFeRD BASIC"
+      },
+      "note": "Factur-X BASIC, English layout"
+    },
+    {
+      "file": "zugferd_text_xml_discrepancy.pdf",
+      "kind": "zugferd_facturx_pdf",
+      "layout": null,
+      "source_invoice_id": "INV-000008",
+      "expected": {
+        "invoice.invoice_number": "RE-2025-00815",
+        "invoice.invoice_date": "2025-01-24",
+        "invoice.due_date": "2025-02-23",
+        "invoice.currency": "EUR",
+        "invoice.purchase_order_reference": "4500012071",
+        "invoice.net_amount": "324.18",
+        "invoice.vat_amount": "61.59",
+        "invoice.gross_amount": "385.77",
+        "supplier.name": "Vogt & Söhne Hydraulik e.K.",
+        "supplier.vat_id": "DE755530241",
+        "supplier.iban": "DE10598452206338512269",
+        "customer.name": "NordWerk GmbH",
+        "customer.vat_id": "DE293847560",
+        "line_count": 1,
+        "vat_rates": [
+          "19"
+        ],
+        "format": "zugferd_facturx_pdf",
+        "discrepancy_field": "invoice.gross_amount",
+        "visible_gross_amount": "475.77"
+      },
+      "note": "visible PDF total is 90.00 higher than the embedded XML GrandTotalAmount"
+    },
+    {
+      "file": "digital_de_classic.pdf",
+      "kind": "digital_pdf",
+      "layout": "de_classic",
+      "source_invoice_id": "INV-000004",
+      "expected": {
+        "invoice.invoice_number": "RE-2025-00793",
+        "invoice.invoice_date": "2025-01-18",
+        "invoice.due_date": "2025-02-17",
+        "invoice.currency": "EUR",
+        "invoice.purchase_order_reference": "4500012108",
+        "invoice.net_amount": "3357.14",
+        "invoice.vat_amount": "637.86",
+        "invoice.gross_amount": "3995.00",
+        "supplier.name": "Ahrens Antriebstechnik KG",
+        "supplier.vat_id": "DE794296856",
+        "supplier.iban": "DE45762069000454751642",
+        "customer.name": "NordWerk GmbH",
+        "customer.vat_id": null,
+        "line_count": 2,
+        "vat_rates": [
+          "19"
+        ],
+        "format": "digital_pdf"
+      },
+      "note": "German table layout"
+    },
+    {
+      "file": "digital_en_modern.pdf",
+      "kind": "digital_pdf",
+      "layout": "en_modern",
+      "source_invoice_id": "INV-000007",
+      "expected": {
+        "invoice.invoice_number": "INV-2025-0891",
+        "invoice.invoice_date": "2025-01-23",
+        "invoice.due_date": "2025-03-24",
+        "invoice.currency": "EUR",
+        "invoice.purchase_order_reference": "4500012056",
+        "invoice.net_amount": "4702.16",
+        "invoice.vat_amount": "0.00",
+        "invoice.gross_amount": "4702.16",
+        "supplier.name": "Pennine Teknik A/S",
+        "supplier.vat_id": "DK61211962",
+        "supplier.iban": "DK3236528789321570",
+        "customer.name": "NordWerk GmbH",
+        "customer.vat_id": "DE293847560",
+        "line_count": 2,
+        "vat_rates": [
+          "0"
+        ],
+        "format": "digital_pdf"
+      },
+      "note": "English layout (labels, slash dates, Bill to)"
+    },
+    {
+      "file": "digital_de_multivat.pdf",
+      "kind": "digital_pdf",
+      "layout": "de_multivat",
+      "source_invoice_id": null,
+      "expected": {
+        "invoice.invoice_number": "KR-2026-0417",
+        "invoice.invoice_date": "2026-04-17",
+        "invoice.due_date": "2026-05-17",
+        "invoice.currency": "EUR",
+        "invoice.purchase_order_reference": "4500099417",
+        "invoice.net_amount": "5317.50",
+        "invoice.vat_amount": "418.24",
+        "invoice.gross_amount": "5735.74",
+        "supplier.name": "Elbing Großküchenbedarf e.K.",
+        "supplier.vat_id": "DE915675416",
+        "supplier.iban": "DE73573360379708154213",
+        "customer.name": "NordWerk GmbH",
+        "customer.vat_id": null,
+        "line_count": 4,
+        "vat_rates": [
+          "19",
+          "7"
+        ],
+        "format": "digital_pdf"
+      },
+      "note": "constructed fictional canteen invoice with 7 % and 19 % VAT (not in the operational data)"
+    },
+    {
+      "file": "scanned_de.pdf",
+      "kind": "scanned_pdf",
+      "layout": "de_classic",
+      "source_invoice_id": "INV-000002",
+      "expected": {
+        "invoice.invoice_number": "R2500694",
+        "invoice.invoice_date": "2025-01-13",
+        "invoice.due_date": "2025-01-27",
+        "invoice.currency": "EUR",
+        "invoice.purchase_order_reference": "4500012017",
+        "invoice.net_amount": "8584.40",
+        "invoice.vat_amount": "1631.04",
+        "invoice.gross_amount": "10215.44",
+        "supplier.name": "Hollmann Palettenwerk KG",
+        "supplier.vat_id": "DE536947363",
+        "supplier.iban": "DE27293790411527829425",
+        "customer.name": "NordWerk GmbH",
+        "customer.vat_id": null,
+        "line_count": 2,
+        "vat_rates": [
+          "19"
+        ],
+        "format": "scanned_pdf"
+      },
+      "note": "image-only PDF, 200 dpi, rotated 0.35°, speckle noise"
+    },
+    {
+      "file": "scanned_en.pdf",
+      "kind": "scanned_pdf",
+      "layout": "en_modern",
+      "source_invoice_id": "INV-000342",
+      "expected": {
+        "invoice.invoice_number": "INV-2025-0168",
+        "invoice.invoice_date": "2025-10-20",
+        "invoice.due_date": "2025-12-19",
+        "invoice.currency": "EUR",
+        "invoice.purchase_order_reference": "4500013137",
+        "invoice.net_amount": "3448.59",
+        "invoice.vat_amount": "0.00",
+        "invoice.gross_amount": "3448.59",
+        "supplier.name": "Carinthia Logistyka Sp. z o.o.",
+        "supplier.vat_id": "PL3014501064",
+        "supplier.iban": "PL62882899841961240724857721",
+        "customer.name": "NordWerk GmbH",
+        "customer.vat_id": "DE293847560",
+        "line_count": 2,
+        "vat_rates": [
+          "0"
+        ],
+        "format": "scanned_pdf"
+      },
+      "note": "image-only PDF, English layout"
+    },
+    {
+      "file": "edge_cases/empty_invoice.pdf",
+      "kind": "edge_case",
+      "layout": null,
+      "source_invoice_id": null,
+      "expected": {
+        "status": "rejected"
+      },
+      "note": "zero bytes"
+    },
+    {
+      "file": "edge_cases/corrupt_invoice.pdf",
+      "kind": "edge_case",
+      "layout": null,
+      "source_invoice_id": null,
+      "expected": {
+        "status": "rejected"
+      },
+      "note": "truncated PDF"
+    },
+    {
+      "file": "edge_cases/invalid_xml_invoice.xml",
+      "kind": "edge_case",
+      "layout": null,
+      "source_invoice_id": null,
+      "expected": {
+        "status": "rejected"
+      },
+      "note": "truncated, not well-formed"
+    },
+    {
+      "file": "edge_cases/xxe_attempt.xml",
+      "kind": "edge_case",
+      "layout": null,
+      "source_invoice_id": null,
+      "expected": {
+        "status": "rejected"
+      },
+      "note": "external entity (XXE) attempt"
+    },
+    {
+      "file": "edge_cases/not_an_invoice.xml",
+      "kind": "edge_case",
+      "layout": null,
+      "source_invoice_id": null,
+      "expected": {
+        "status": "unsupported"
+      },
+      "note": "well-formed, not an invoice"
+    },
+    {
+      "file": "edge_cases/xrechnung_saved_as.pdf",
+      "kind": "edge_case",
+      "layout": null,
+      "source_invoice_id": "INV-000006",
+      "expected": {
+        "invoice.invoice_number": "INV-2025-0880",
+        "invoice.invoice_date": "2025-01-15",
+        "invoice.due_date": "2025-03-16",
+        "invoice.currency": "EUR",
+        "invoice.purchase_order_reference": "4500012056",
+        "invoice.net_amount": "2713.67",
+        "invoice.vat_amount": "0.00",
+        "invoice.gross_amount": "2713.67",
+        "supplier.name": "Pennine Teknik A/S",
+        "supplier.vat_id": "DK61211962",
+        "supplier.iban": "DK3236528789321570",
+        "customer.name": "NordWerk GmbH",
+        "customer.vat_id": "DE293847560",
+        "line_count": 2,
+        "vat_rates": [
+          "0"
+        ],
+        "format": "xrechnung_ubl"
+      },
+      "note": "UBL XML with a .pdf extension: content wins over the extension"
+    },
+    {
+      "file": "edge_cases/invoice_archive.zip",
+      "kind": "edge_case",
+      "layout": null,
+      "source_invoice_id": null,
+      "expected": {
+        "status": "unsupported"
+      },
+      "note": "ZIP container"
+    },
+    {
+      "file": "edge_cases/invoice_notes.txt",
+      "kind": "edge_case",
+      "layout": null,
+      "source_invoice_id": null,
+      "expected": {
+        "status": "unsupported"
+      },
+      "note": "plain text"
+    },
+    {
+      "file": "edge_cases/encrypted_with_password.pdf",
+      "kind": "edge_case",
+      "layout": null,
+      "source_invoice_id": null,
+      "expected": {
+        "status": "rejected"
+      },
+      "note": "user password required"
+    },
+    {
+      "file": "edge_cases/encrypted_empty_user_password.pdf",
+      "kind": "edge_case",
+      "layout": "de_classic",
+      "source_invoice_id": "INV-000004",
+      "expected": {
+        "invoice.invoice_number": "RE-2025-00793",
+        "invoice.invoice_date": "2025-01-18",
+        "invoice.due_date": "2025-02-17",
+        "invoice.currency": "EUR",
+        "invoice.purchase_order_reference": "4500012108",
+        "invoice.net_amount": "3357.14",
+        "invoice.vat_amount": "637.86",
+        "invoice.gross_amount": "3995.00",
+        "supplier.name": "Ahrens Antriebstechnik KG",
+        "supplier.vat_id": "DE794296856",
+        "supplier.iban": "DE45762069000454751642",
+        "customer.name": "NordWerk GmbH",
+        "customer.vat_id": null,
+        "line_count": 2,
+        "vat_rates": [
+          "19"
+        ],
+        "status": "processed",
+        "format": "digital_pdf"
+      },
+      "note": "owner password only (permissions)"
+    },
+    {
+      "file": "edge_cases/zugferd_multiple_xml.pdf",
+      "kind": "edge_case",
+      "layout": null,
+      "source_invoice_id": "INV-000022",
+      "expected": {
+        "invoice.invoice_number": "R2500148",
+        "invoice.invoice_date": "2025-02-09",
+        "invoice.due_date": "2025-04-10",
+        "invoice.currency": "EUR",
+        "invoice.purchase_order_reference": "4500012125",
+        "invoice.net_amount": "14097.55",
+        "invoice.vat_amount": "2678.53",
+        "invoice.gross_amount": "16776.08",
+        "supplier.name": "Gerdes Frachtdienst GmbH",
+        "supplier.vat_id": "DE943950647",
+        "supplier.iban": "DE52770020013790662806",
+        "customer.name": "NordWerk GmbH",
+        "customer.vat_id": "DE293847560",
+        "line_count": 2,
+        "vat_rates": [
+          "19"
+        ],
+        "format": "zugferd_facturx_pdf",
+        "embedded_invoice_xml": 2,
+        "selected_attachment": "factur-x.xml"
+      },
+      "note": "two embedded invoice XML files and a CSV; the conventional name is selected and a warning raised"
+    },
+    {
+      "file": "edge_cases/pdf_without_invoice_xml.pdf",
+      "kind": "edge_case",
+      "layout": "de_classic",
+      "source_invoice_id": "INV-000004",
+      "expected": {
+        "invoice.invoice_number": "RE-2025-00793",
+        "invoice.invoice_date": "2025-01-18",
+        "invoice.due_date": "2025-02-17",
+        "invoice.currency": "EUR",
+        "invoice.purchase_order_reference": "4500012108",
+        "invoice.net_amount": "3357.14",
+        "invoice.vat_amount": "637.86",
+        "invoice.gross_amount": "3995.00",
+        "supplier.name": "Ahrens Antriebstechnik KG",
+        "supplier.vat_id": "DE794296856",
+        "supplier.iban": "DE45762069000454751642",
+        "customer.name": "NordWerk GmbH",
+        "customer.vat_id": null,
+        "line_count": 2,
+        "vat_rates": [
+          "19"
+        ],
+        "format": "digital_pdf",
+        "missing_embedded_xml": true
+      },
+      "note": "PDF with an embedded CSV but no invoice XML: falls back to the text layer with a warning"
+    },
+    {
+      "file": "edge_cases/xrechnung_with_errors.xml",
+      "kind": "edge_case",
+      "layout": null,
+      "source_invoice_id": "INV-000001",
+      "expected": {
+        "invoice.invoice_number": "RE-2025-00852-ERR",
+        "invoice.invoice_date": "2025-01-10",
+        "invoice.due_date": "2025-02-09",
+        "invoice.currency": "EUR",
+        "invoice.purchase_order_reference": "4500012040",
+        "invoice.net_amount": "4135.94",
+        "invoice.vat_amount": "785.83",
+        "invoice.gross_amount": "4931.77",
+        "supplier.name": "Seewald Elektrotechnik KG",
+        "supplier.vat_id": "DE490786575",
+        "supplier.iban": "DE44263303719599446743",
+        "customer.name": "NordWerk GmbH",
+        "customer.vat_id": "DE293847560",
+        "line_count": 4,
+        "vat_rates": [
+          "19"
+        ],
+        "format": "xrechnung_ubl",
+        "validation_errors": [
+          "iban_checksum_invalid",
+          "totals_mismatch",
+          "line_amount_mismatch"
+        ]
+      },
+      "note": "deliberate errors: IBAN checksum broken, gross +10.00, first line net +1.00"
+    }
+  ]
+}
