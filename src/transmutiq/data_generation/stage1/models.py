@@ -1,6 +1,6 @@
 """Pydantic models for the Stage 1 NordWerk GmbH (fictional) accounts payable dataset.
 
-Design principles (see DECISIONS.md, ADR-013 to ADR-016):
+Design principles (see DECISIONS.md, ADR-013 to ADR-018):
 
 * The models enforce **structural** validity: identifier formats, ISO currency
   codes, two-decimal money, non-negative quantities, date ordering, and documents

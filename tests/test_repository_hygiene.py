@@ -43,7 +43,9 @@ def test_env_example_has_no_value_for_key() -> None:
 @pytest.mark.parametrize(
     "path",
     ["README.md", "PROJECT_BRIEF.md", "BUILD_STATUS.md", "DECISIONS.md", "requirements.txt",
-     "pyproject.toml", ".env.example", ".gitignore"]
+     "pyproject.toml", ".env.example", ".gitignore",
+     "docs/methodology/SYNTHETIC_DATA_METHODOLOGY.md", "docs/architecture/STAGE_1_DATA_MODEL.md",
+     "scripts/generate_synthetic_data.py", "data/raw/manifest.json"]
     + [f"docs/claude_prompts/STAGE_{n}.md" for n in range(10)],
 )
 def test_required_files_exist(path: str) -> None:

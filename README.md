@@ -13,7 +13,7 @@ the real before/after impact.
 > Any resemblance to real companies or people is coincidental. Results produced
 > by this project are results on synthetic data, not on a real business.
 
-> **Project status: Stage 0 of 9 — foundation.** Only the items listed under
+> **Project status: Stage 1 of 9 complete — foundation and synthetic data.** Only the items listed under
 > [Current implementation status](#current-implementation-status) exist today.
 > Everything else in this README describes the planned design.
 
@@ -106,7 +106,8 @@ cp .env.example .env
 ```bash
 python scripts/check_environment.py          # versions + settings summary (no secrets printed)
 python scripts/check_environment.py --live   # optional: one tiny real Groq request
-python -m transmutiq.data_generation.generator --seed 42
+python -m transmutiq.data_generation.generator --seed 42   # Stage 0 prototype data
+python scripts/generate_synthetic_data.py                  # Stage 1 dataset → data/ (seed 42)
 pytest
 python scripts/check_secrets.py
 ```
@@ -119,8 +120,8 @@ so everything runs offline.
 | Stage | Scope | Status |
 |---|---|---|
 | 0 | Project foundation, docs, environment, Groq abstraction, initial generator | ✅ Complete |
-| 1 | Complete synthetic German company data and ground truth | ⏳ Next |
-| 2 | Bronze/Silver/Gold data platform (DuckDB + SQL) | Planned |
+| 1 | Complete synthetic German company data and ground truth | ✅ Complete |
+| 2 | Bronze/Silver/Gold data platform (DuckDB + SQL) | ⏳ Next |
 | 3 | LLM-powered process discovery (Groq + pm4py) | Planned |
 | 4 | Opportunity scoring, ROI, Power BI-ready exports | Planned |
 | 5 | Invoice document intelligence (XRechnung, ZUGFeRD, PDF, scans) | Planned |
@@ -147,6 +148,23 @@ Implemented and tested in Stage 0:
   labels: `data/ground_truth/stage0/`.
 * **Tests** for environment, settings, providers, models, generator, ground truth and secret exclusion.
 
+Implemented and tested in Stage 1:
+
+* **Full synthetic AP dataset for NordWerk GmbH** (`transmutiq.data_generation.stage1`), seed 42,
+  period 2025-01-01 to 2026-06-30: 120 suppliers with vendor master records, 30 employees in
+  5 departments, 320 purchase orders, 360 goods receipts, 720 invoices (XRechnung, ZUGFeRD, PDF,
+  scans), 567 approvals, 700 payments (simulated), 675 German/English e-mails, 160 support tickets
+  and 7,584 process events from a simulated as-is AP team. Files: `data/raw/<table>/` (CSV and Parquet)
+  with `data/raw/manifest.json`; 12 sample invoice documents in `data/invoices/stage1_samples/`.
+* **Ground truth**: 283 labels covering 16 error categories (VAT, duplicates, missing PO or goods
+  receipt, price and quantity variances, invalid IBANs, master-data gaps, delayed approvals, rework,
+  overdue invoices, ...), stored only in `data/ground_truth/` and checked against an independent oracle.
+* **Quality report** separating planted findings from generator defects (current status: PASS,
+  0 defects), reproducibility checks, and a CLI with configurable sizes:
+  `python scripts/generate_synthetic_data.py --help`.
+* Details: [methodology](docs/methodology/SYNTHETIC_DATA_METHODOLOGY.md) ·
+  [data model](docs/architecture/STAGE_1_DATA_MODEL.md).
+
 Not yet implemented: data platform, process discovery, scoring/ROI, document
 intelligence, exception agent, chatbot, simulation and dashboard.
 
@@ -158,7 +176,7 @@ TransmutIQ/
 ├── src/transmutiq/           Python package
 │   ├── config/               settings, logging                       (Stage 0)
 │   ├── integrations/         LLM provider (Groq + mock)              (Stage 0)
-│   ├── data_generation/      synthetic NordWerk generator            (Stage 0 → 1)
+│   ├── data_generation/      synthetic NordWerk generator            (Stage 0; stage1/ = Stage 1)
 │   ├── data_platform/  discovery/  prioritization/  document_intelligence/
 │   └── agents/  chatbot/  simulation/                                (Stages 2–8)
 ├── data/                     raw/ bronze/ silver/ gold/ invoices/ ground_truth/
