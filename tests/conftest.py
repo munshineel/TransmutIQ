@@ -45,3 +45,25 @@ def stage1_small():  # -> Stage1Dataset (small profile for fast round-trip tests
     from transmutiq.data_generation.stage1.generator import generate_dataset
 
     return generate_dataset(GenerationConfig(**SMALL_PROFILE))
+
+
+# ---------------------------------------------------------------------------
+# Stage 2 (data platform) fixtures
+# ---------------------------------------------------------------------------
+@pytest.fixture(scope="session")
+def warehouse(tmp_path_factory: pytest.TempPathFactory):
+    """A full-refresh pipeline run over the committed Stage 1 data, in an isolated temp directory."""
+    from tests.stage2_support import Warehouse, build_warehouse
+
+    root = tmp_path_factory.mktemp("stage2_warehouse")
+    wh: Warehouse = build_warehouse(root)
+    assert wh.result.ok, wh.result.error
+    return wh
+
+
+@pytest.fixture()
+def raw_copy(tmp_path):
+    """A writable copy of data/raw (Stage 1 operational tables + manifest) inside a temp project."""
+    from tests.stage2_support import copy_raw
+
+    return copy_raw(tmp_path / "project")
