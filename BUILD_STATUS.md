@@ -8,7 +8,7 @@ stage's state changes). Read together with [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 | 0 | Project initialization and foundation | ✅ COMPLETE (2026-11-30) |
 | 1 | Complete synthetic German company data generation and ground truth | ✅ COMPLETE (2026-11-30) |
 | 2 | Bronze/Silver/Gold data platform with DuckDB and SQL | ✅ COMPLETE (2026-11-30) |
-| 3 | LLM-powered process discovery using Groq and pm4py | ⚪ NOT STARTED |
+| 3 | LLM-powered process discovery using Groq and pm4py | ✅ COMPLETE (2026-11-30) |
 | 4 | Automation opportunity scoring, ROI and Power BI-ready exports | ⚪ NOT STARTED |
 | 5 | Invoice document intelligence (XRechnung, ZUGFeRD, PDF, scans) | ⚪ NOT STARTED |
 | 6 | Intelligent AP exception agent | ⚪ NOT STARTED |
@@ -277,12 +277,126 @@ controlled evaluation.
 
 ## Stage 3 — LLM-powered process discovery using Groq and pm4py
 
-**Status:** ⚪ NOT STARTED
-**Objectives.** LLM-assisted event extraction (Pydantic-validated); pm4py
-discovery of maps, variants, frequencies, waiting times, bottlenecks, rework,
-deviations and approval delays.
-**Completed work.** —  **Pending work.** All.  **Test results.** —
-**Known issues.** —  **Next action.** Await the owner's Stage 3 prompt; input is the Stage 2 warehouse.
+**Status:** ✅ COMPLETE (started and completed 2026-11-30), awaiting the owner's review. Prompt:
+`docs/claude_prompts/STAGE_3.md`. Starting commit: `7eaa7c2` (verified on `origin/main`).
+Baseline before changes: 289 passed, 1 skipped (Python 3.13).
+
+**Objectives.** Combine recorded process events with events extracted from e-mails and tickets
+(Groq or deterministic mock), validate them, mine the log with pm4py, and publish variants, activity
+statistics, waiting times, bottlenecks, rework, deviations and approval delays in Gold, charts and exports,
+without reading the ground truth.
+
+**Files.** 42 files changed (28 added, 14 modified).
+- *Added*: `src/transmutiq/discovery/` `vocabulary.py`, `models.py`, `sources.py`, `rules.py`,
+  `extraction.py`, `normalization.py`, `mining.py`, `visualizations.py`, `quality.py`, `pipeline.py`,
+  `cli.py`; `scripts/run_process_discovery.py`; `sql/discovery/01_event_log.sql` … `08_summary.sql`;
+  `tests/stage3_support.py`, `tests/test_stage3_{extraction,event_log,pipeline,ground_truth,cli}.py`;
+  `docs/architecture/STAGE_3_PROCESS_DISCOVERY.md`, `docs/methodology/PROCESS_DISCOVERY_METHODOLOGY.md`.
+- *Modified*: `integrations/llm_provider.py` (strict structured outputs, `last_response`),
+  `integrations/__init__.py`, `discovery/__init__.py`, `data_platform/gold.py` (`sql/discovery` is a
+  later-stage directory), `data_platform/dictionary.py` (dictionary documents Stage 2 Gold only),
+  `data_platform/database.py`, `pyproject.toml`, `requirements.txt`, `.gitignore`, `tests/conftest.py`,
+  `tests/test_environment.py` (pm4py removed from the future-stage list, since Stage 3 adds it),
+  README, DECISIONS (ADR-030 to ADR-036), `docs/claude_prompts/STAGE_3.md`.
+
+**Groq integration.** Working. Existing `GroqProvider` extended with strict JSON-schema structured outputs;
+model `openai/gpt-oss-120b` (fallback `openai/gpt-oss-20b`), temperature 0, validation retry, rate-limit
+back-off, pacing, circuit breaker, DuckDB cache. Live sample run 2026-11-30
+(`--groq --limit 40 --llm-min-interval 20`): 40 records (18 e-mails, 22 tickets), 37 with events, 3 without,
+0 failed, 0 retries, 54 events (4 accepted, 2 with warnings, 21 duplicate candidates, 27 rejected for
+having no case); 69,023 prompt + 23,008 completion tokens; identical activity sets to the rules on 33 of 40
+records (82.5%); category consistency 39 of 40. The full dataset was not sent to Groq (free tier,
+8,000 tokens per minute).
+
+**Mock extraction.** Working, deterministic, no credentials; events labelled `deterministic_rules`, no model;
+the summary states that no LLM was called. Reference run (`--mock`, 2026-11-30, about 11 s): 835 of 835
+communications examined (675 e-mails, 160 tickets); 812 with events, 23 without, 0 failed.
+
+**Extracted events and validation (mock run).** 7,584 recorded + 994 extracted = 8,578 events.
+All events: 7,709 accepted, 27 accepted with warnings, 672 duplicate candidates, 170 rejected.
+Extracted only: 125 accepted, 27 with warnings, 672 duplicate candidates, 170 rejected (no case).
+Timestamp quality: 7,584 recorded, 812 source_record, 55 explicit_date, 127 upper_bound; events without a
+precise time are kept but not mined. 127 extracted events entered the mining log (payment status requested 37,
+provided 35, e-invoice import error 16, payment reminder 13, approval delay reported 12, duplicate invoice
+notified 8, payment failure reported 6). Category consistency 835 of 835 (expected by construction in mock mode).
+
+**Process discovery.** Mining log 7,711 events, 720 cases, 27 activities. pm4py 2.7.23.15: discover_dfg
+(79 edges), discover_performance_dfg, get_variants (84), Inductive Miner infrequent (noise 0.2) → process tree
+→ Petri net (35 places, 51 transitions, 110 arcs), token-based replay fitness 0.9855 (76.8% of traces fit),
+precision 0.297.
+
+**Variants.** 84; V001 277 cases (38.5%), V002 160 (22.2%), V003 60 (8.3%); 74 unusual (< 1% of cases),
+37 with rework, 54 with exceptions. SQL and pm4py variants reconcile exactly.
+
+**Activity statistics.** Invoice validated 806 events / 717 cases, Invoice registered 734, Invoice received 720,
+Supplier identified 718, Payment scheduled 700, Invoice posted 700, PO matched 696, Payment completed 681,
+Approval requested 548 / 383 cases; by month, department, outcome and supplier category in Gold.
+
+**Waiting times (observed elapsed hours, median / P90).** Received→registered 23.2 / 71.6; registered→validated
+20.1 / 66.0; validated→approval requested 5.2 / 171.3 (334 cases have no approval at all); approval
+requested→completed 20.3 / 77.2; approval completed→posted 24.6 / 88.9; posted→payment 530.7 / 1,200.9;
+end to end 665.9 / 1,363.5. Active processing time is not observable (instantaneous events).
+
+**Bottlenecks (documented rule, ADR-036).** 3: Payment scheduled → Payment status requested (28 cases,
+median 589 h); Supplier contacted → Clarification received (68 cases, median 171 h, 90% over 72 h); Approval
+requested → Approval reminder sent (24 cases, 120 h). Posted → payment is term-driven (96.3% paid by the due
+date) and not flagged. Approval delay medians by level 20.3 / 17.0 / 20.6 h.
+
+**Rework.** Repeated validation in 89 cases (12.4%), repeated registration in 16 (2.2%); loops Invoice
+corrected → Invoice validated (53 cases), Clarification received → Invoice validated (35), E-invoice import
+error reported → Invoice registered (14). Sequential approval levels are not counted as rework.
+
+**Deviations (indicators).** Long gaps 49 cases, supplier payment chases 49, no end event at snapshot 27
+(missing-event indicator), approval escalations 19; the other seven checks found none.
+
+**Gold datasets (25, `sql/discovery/`).** discovered_events, process_event_log, process_variants,
+process_cases, process_activity_statistics, _monthly, _department, _outcomes, _supplier_category,
+process_department_summary, process_transitions, process_waiting_times, process_waiting_time_summary,
+process_bottlenecks, process_approval_delays, process_approval_backlog_monthly, process_exception_delays,
+process_rework_analysis, _loops, _department, _summary, process_deviations, process_deviation_summary,
+process_discovery_quality, process_discovery_summary. Staging schema `discovery`. 38 output checks: all pass.
+
+**Visualisations and exports** (`exports/process_discovery/`, not committed): 5 pm4py maps as .dot + PNG + SVG
+(Graphviz present in the container; without it, .dot only), 8 PNG charts, 25 CSV + 25 Parquet (row-checked),
+`event_log.xes`, extraction log, quality checks, category consistency, algorithm log, Markdown quality report,
+`discovery_summary.json`, `export_manifest.json` (57 files in mock mode; 58 in Groq mode with the agreement report).
+
+**Ground-truth exclusion.** Verified by `tests/test_stage3_ground_truth.py` (5 tests, pass): discovery code and
+SQL never name label data; no label tables, columns or label ids in `discovery`/`gold` or exports; a run in a
+project containing the label folder opens no file in it (open spy); discovery runs without the folder. Plus the
+`no_label_columns` output check on every run.
+
+**Tests (executed 2026-11-30, cloud container).**
+- Python 3.13.18: `pytest` → 360 passed, 1 skipped (opt-in live Groq test), 115 s.
+- Python 3.11.18 (fresh venv, pm4py 2.7.23.15, matplotlib 3.11.2, DuckDB 2.0.1): 360 passed, 1 skipped.
+- 71 new Stage 3 tests; all 289 earlier tests unchanged except `test_future_stage_dependencies_not_required`,
+  whose forbidden list no longer contains pm4py (it is now a declared Stage 3 dependency; the other
+  future-stage packages stay forbidden).
+- `python -m compileall -q src scripts tests`: OK. `python scripts/check_secrets.py`: no secrets.
+
+**Dependencies added.** `pm4py>=2.7.11,<2.8` (AGPL-3.0, ADR-032), `matplotlib>=3.8,<4` (ADR-033).
+Graphviz is an optional system program.
+
+**Known issues / limitations.**
+- Mock rules fit the synthetic correspondence phrasing; live Groq was run on a 40-record sample only.
+- Inductive Miner precision is low (0.297): the noise-filtered model is permissive; the DFG maps are the
+  closer picture of observed behaviour.
+- After a Stage 2 full refresh, rerun Stage 3 to rebuild its tables.
+- No precision/recall against the ground truth yet (later stages).
+
+**Pending work.** None for Stage 3.
+
+**Git.** Pushed to `origin/main`: `e139128` docs: save the full Stage 3 prompt · `ec8ee54` feat: add
+LLM-assisted process event extraction · `434827c` feat: implement event validation and pm4py process
+discovery · `b942a96` feat: integrate process discovery into the Gold warehouse · `a080710` test: add process
+discovery tests · `0989486` docs: document Stage 3 discovery architecture and methodology. This status update is
+the commit that follows `0989486`.
+
+**Next action.** Stage 4 — automation opportunity prioritisation, scoring and financial ROI, after the owner
+reviews Stage 3 and sends the Stage 4 prompt. Resume: read PROJECT_BRIEF.md and this file, inspect the
+repository, run `python scripts/run_data_pipeline.py --full-refresh` then
+`python scripts/run_process_discovery.py --mock`, and build on `gold.process_*` and the Stage 2 automation
+inputs; never read `data/ground_truth/` outside a controlled evaluation.
 
 ## Stage 4 — Automation opportunity scoring, ROI and Power BI-ready exports
 
@@ -290,7 +404,7 @@ deviations and approval delays.
 **Objectives.** Scoring engine, ROI/payback with documented assumptions,
 ranked backlog, Power BI-ready exports and dashboard specs.
 **Completed work.** —  **Pending work.** All.  **Test results.** —
-**Known issues.** —  **Next action.** After Stage 3.
+**Known issues.** —  **Next action.** Next: await the owner's Stage 4 prompt; inputs are the Stage 2 and Stage 3 Gold datasets.
 
 ## Stage 5 — Invoice document intelligence
 

@@ -1,6 +1,6 @@
 # TransmutIQ Architecture
 
-Status: Stages 0–2 implemented. Components marked *(planned)* do not exist yet.
+Status: Stages 0–3 implemented. Components marked *(planned)* do not exist yet.
 
 ## Closed-loop flow
 
@@ -34,10 +34,10 @@ Status: Stages 0–2 implemented. Components marked *(planned)* do not exist yet
 | Package | Stage | Status |
 |---|---|---|
 | `config` | 0 | Implemented: typed settings, logging with secret redaction; `data_access` names protected label locations (Stage 2) |
-| `integrations` | 0 | Implemented: `LLMProvider`, `GroqProvider`, `MockLLMProvider` |
+| `integrations` | 0 | Implemented: `LLMProvider`, `GroqProvider` (strict structured outputs since Stage 3), `MockLLMProvider` |
 | `data_generation` | 0 → 1 | Initial generator implemented; full scale in Stage 1 |
 | `data_platform` | 2 | Implemented: Bronze/Silver/Gold pipeline, quality checks, exports ([details](STAGE_2_DATA_PLATFORM.md)) |
-| `discovery` | 3 | Planned |
+| `discovery` | 3 | Implemented: Groq or rule-based event extraction, validation, pm4py discovery, Gold in `sql/discovery`, charts and exports ([details](STAGE_3_PROCESS_DISCOVERY.md)) |
 | `prioritization` | 4 | Planned |
 | `document_intelligence` | 5 | Planned |
 | `agents` | 6 | Planned |
