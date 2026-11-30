@@ -468,3 +468,95 @@ case-hours. Durations are labelled observed elapsed time, never processing
 time.
 **Consequences.** Posting to payment (median 531 h, 96 % paid on time) is not
 reported as a bottleneck; supplier clarification waits and payment chases are.
+
+### ADR-037 — Measured metric library in SQL, assumptions in validated configuration
+*2026-11-30 · Stage 4 · Accepted*
+
+**Decision.** Every measured input of the prioritisation is computed by SQL into
+`gold.automation_metric_library` (one row per metric key with numerator, denominator,
+sources and definition) from Stage 2 and Stage 3 tables only. Every non-measured input
+(handling minutes, pool shares, automation shares, feasibility, complexity, costs,
+labour cost, realizable factor, scenario multipliers, weights) lives in a Pydantic-validated
+configuration (`transmutiq.prioritization.catalogue`, overridable by JSON) and is published
+with its basis in `gold.automation_scoring_assumptions`. Opportunities reference evidence by
+metric key, so the catalogue never contains a measured number.
+**Consequences.** Measured and estimated values are separable in every output
+(`evidence_type`). New opportunities need configuration only, unless they need a new metric.
+
+### ADR-038 — Manual effort from effort pools; claims capped at 100 % per pool
+*2026-11-30 · Stage 4 · Accepted*
+
+**Decision.** Event timestamps are instantaneous, so handling time is derived: measured
+units per month × assumed minutes per unit form nine effort pools (registration, supplier
+identification, validation, PO matching, GR matching, exception handling, supplier
+correspondence, status inquiries, approval administration). Opportunities claim shares of
+pools; assumed shares are validated at load time and measured shares (the exception mix) at
+run time; the sum per pool may not exceed 100 % (`DoubleCountingError`, plus a blocking
+output check). Overlapping artefacts were assigned to one pool only (e.g. *Supplier
+contacted* events are the same work as correspondence e-mails and are not counted).
+**Consequences.** Portfolio totals are plain sums without double counting. Manual hours are
+labelled `derived`, never `measured`.
+
+### ADR-039 — Normalisation and default weights
+*2026-11-30 · Stage 4 · Accepted*
+
+**Decision.** Each dimension maps to 0–100 by a configurable rule: `minmax` (manual time,
+error, rework, bottleneck, cost inverted), `minmax_log` (volume) or `fixed` bounds
+(standardisation 0–1, feasibility and complexity 1–5, complexity inverted). Ties get 50.
+Default weights: volume 15, manual time 20, error 10, rework 10, bottleneck 10,
+standardisation 10, feasibility 10, complexity 7.5, cost 7.5 (non-negative, sum 100 %
+validated). Bottleneck severity reuses the Stage 3 rule (ADR-036): only flagged linked steps
+contribute their elapsed case-hours. Ranks come from `rank()` over the score in SQL.
+**Consequences.** Measured evidence carries 75 % of the weight (manual time half-credited as
+derived). Min-max scores are relative to the evaluated set; a weight sensitivity table shows
+rank stability.
+
+### ADR-040 — Missing metrics are excluded and the weights renormalised
+*2026-11-30 · Stage 4 · Accepted*
+
+**Decision.** Default `missing_policy = renormalize`: a missing dimension is excluded and the
+remaining weights are rescaled to 100 %; `score_coverage`, `missing_dimensions`, an evidence
+quality index (measured 1, derived 0.5, estimated/missing 0) and a confidence label
+(high ≥ 0.60, medium ≥ 0.40) are published. `neutral` (50) and `zero` are configurable
+alternatives and flag the value as imputed.
+**Consequences.** No value is invented. Supplier communication and status inquiries (no
+defined error rate) are scored on 90 % of the weight with medium confidence.
+
+### ADR-041 — Financial formulas, benefit layers and edge cases
+*2026-11-30 · Stage 4 · Accepted*
+
+**Decision.** Implement the owner's formulas exactly: annual hours = monthly × 12; gross
+benefit = annual hours × hourly cost × realizable factor; net = gross − recurring;
+ROI = (gross − recurring − implementation) / implementation × 100 (documented as a
+**first-year ROI**, net of the investment); payback = implementation / (net / 12). Keep four
+layers apart: capacity released (hours, FTE), potential cost avoidance (hours × cost),
+realizable savings (× factor) and net benefit. Edge cases carry explicit statuses:
+`not_defined_zero_investment` / `immediate` (zero cost), `no_payback` (net ≤ 0, including
+zero volume), `missing_labour_estimate`, `missing_cost_assumption`. A break-even view adds the
+maximum implementation cost recovered within 36 months and the volume multiplier needed.
+**Consequences.** Released capacity is never presented as cash. With tiny benefits the
+first-year ROI is not monotonic across scenarios, so net benefit and payback are the
+comparison measures.
+
+### ADR-042 — Scenarios move assumptions only; feasibility uncertainty as a haircut
+*2026-11-30 · Stage 4 · Accepted*
+
+**Decision.** Conservative / base / optimistic scenarios multiply handling minutes (0.8/1/1.2),
+automation shares (0.8/1/1.1, capped at 0.95), costs (1.3/1/0.9 implementation, 1.2/1/0.9
+recurring) and set the realizable factor (0.3/0.5/0.7). Measured volumes never change.
+Uncertain feasibility is a confidence adjustment of the automation share (base: low 0.8;
+conservative: medium 0.85, low 0.6; optimistic none). One-way ± 20 % financial sensitivity and
+± 5-point weight sensitivity are published as Gold tables.
+**Consequences.** Scenario spread reflects assumption uncertainty only, not sampling error.
+
+### ADR-043 — Stage 4 Gold folder and exports alongside Stage 2
+*2026-11-30 · Stage 4 · Accepted*
+
+**Decision.** Stage 4 Gold SQL lives in `sql/prioritization/`, built from the staging schema
+`prioritization` written by Python. The Stage 2 pipeline lists `prioritization` with
+`discovery` as a later-stage Gold folder so incremental Stage 2 runs accept the Stage 4
+tables (regression-tested; without this, Stage 2 failed on "Gold tables without a header").
+Exports go to the shared `exports/csv|parquet|powerbi/` folders with the distinct prefix
+`automation_`, a separate `prioritization_export_manifest.json`, Power BI model and dashboard
+specification; the same read-back verification as Stage 2 is reused.
+**Consequences.** After a Stage 2 full refresh, rerun Stage 3 and then Stage 4.

@@ -13,7 +13,7 @@ the real before/after impact.
 > Any resemblance to real companies or people is coincidental. Results produced
 > by this project are results on synthetic data, not on a real business.
 
-> **Project status: Stages 0–3 complete — foundation, synthetic data, the Bronze/Silver/Gold data platform and process discovery.** Only the items listed under
+> **Project status: Stages 0–4 complete — foundation, synthetic data, the Bronze/Silver/Gold data platform, process discovery and automation prioritisation.** Only the items listed under
 > [Current implementation status](#current-implementation-status) exist today.
 > Everything else in this README describes the planned design.
 
@@ -123,8 +123,8 @@ so everything runs offline.
 | 1 | Complete synthetic German company data and ground truth | ✅ Complete |
 | 2 | Bronze/Silver/Gold data platform (DuckDB + SQL) | ✅ Complete |
 | 3 | LLM-powered process discovery (Groq + pm4py) | ✅ Complete |
-| 4 | Opportunity scoring, ROI, Power BI-ready exports | ⏳ Next |
-| 5 | Invoice document intelligence (XRechnung, ZUGFeRD, PDF, scans) | Planned |
+| 4 | Opportunity scoring, ROI, Power BI-ready exports | ✅ Complete |
+| 5 | Invoice document intelligence (XRechnung, ZUGFeRD, PDF, scans) | ⏳ Next |
 | 6 | Intelligent AP exception agent | Planned |
 | 7 | German/English invoice-status chatbot | Planned |
 | 8 | Before/after simulation and Streamlit dashboard | Planned |
@@ -224,8 +224,38 @@ Debian/Ubuntu: `sudo apt install graphviz`. Without it, the maps are written as 
 * Details: [architecture](docs/architecture/STAGE_3_PROCESS_DISCOVERY.md) ·
   [methodology](docs/methodology/PROCESS_DISCOVERY_METHODOLOGY.md).
 
-Not yet implemented: scoring/ROI, document intelligence, exception agent, chatbot,
-simulation and dashboard.
+Implemented and tested in Stage 4:
+
+* **Automation opportunity prioritisation** (`transmutiq.prioritization`): eight opportunities (invoice data
+  extraction, duplicate detection, PO matching, goods-receipt matching, VAT validation, supplier
+  communication, status inquiries, approval routing) in a configurable, Pydantic-validated catalogue, scored on
+  nine dimensions normalised to 0–100 with configurable weights (validated non-negative, summing to 100 %).
+  Measured evidence (volumes, manual touches, error and rework rates, standardisation, Stage 3 bottlenecks) comes
+  from a SQL metric library; estimates (handling minutes, automation shares, feasibility, costs) are labelled as
+  such; missing metrics are excluded explicitly, with evidence-quality and confidence indicators.
+* **Financial business case** per opportunity and scenario (conservative / base / optimistic): manual and
+  automated hours, hours saved, capacity released, potential cost avoidance, realizable savings, recurring and
+  implementation cost, net benefit, first-year ROI, payback with explicit edge-case statuses, break-even volume.
+  Effort pools are never claimed more than 100 %, so savings are not double counted.
+* **13 Gold datasets** (`sql/prioritization/`, `gold.automation_*`), 27 blocking output checks, weight and
+  financial sensitivity, CSV / Parquet / Power BI exports with read-back verification, a manifest, a Power BI
+  model and a dashboard specification.
+* **Result on the synthetic data**: purchase order matching ranks first (score 72.4), then invoice data
+  extraction (65.2). At NordWerk's synthetic volume (40 invoices per month, about 19 modelled manual hours per
+  month) no opportunity pays back on labour savings: base-scenario realizable savings are EUR 2,731 per year for
+  the portfolio against EUR 22,500 recurring and EUR 130,000 implementation cost. These are estimates, not
+  achieved savings.
+
+```bash
+python scripts/run_prioritization.py                           # scores, business case, Gold tables, exports (~2 s)
+python scripts/run_prioritization.py --write-default-config cfg.json   # editable catalogue and assumptions
+python scripts/run_prioritization.py --config cfg.json         # rerun with your weights / assumptions
+```
+
+* Details: [methodology](docs/methodology/AUTOMATION_SCORING_METHODOLOGY.md) ·
+  [business case](docs/business_case.md).
+
+Not yet implemented: document intelligence, exception agent, chatbot, simulation and dashboard.
 
 ## Repository layout
 
@@ -238,10 +268,11 @@ TransmutIQ/
 │   ├── data_generation/      synthetic NordWerk generator            (Stage 0; stage1/ = Stage 1)
 │   ├── data_platform/        Bronze/Silver/Gold pipeline, quality, exports (Stage 2)
 │   ├── discovery/            Groq/rules extraction, pm4py discovery, charts (Stage 3)
-│   ├── prioritization/  document_intelligence/
-│   └── agents/  chatbot/  simulation/                                (Stages 4–8)
+│   ├── prioritization/       opportunity scoring, ROI, payback, exports (Stage 4)
+│   ├── document_intelligence/
+│   └── agents/  chatbot/  simulation/                                (Stages 5–8)
 ├── data/                     raw/ bronze/ silver/ gold/ invoices/ ground_truth/
-├── sql/                      silver/ gold/ (Stage 2), discovery/ (Stage 3 Gold), databricks/ (untested prep)
+├── sql/                      silver/ gold/ (Stage 2), discovery/ (Stage 3), prioritization/ (Stage 4), databricks/ (untested prep)
 ├── exports/                  csv/ parquet/ powerbi/ reports/ process_discovery/ (generated, not committed)
 ├── docs/                     architecture/ methodology/ claude_prompts/
 ├── notebooks/  scripts/  tests/
