@@ -9,7 +9,7 @@ stage's state changes). Read together with [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 | 1 | Complete synthetic German company data generation and ground truth | ✅ COMPLETE (2026-11-30) |
 | 2 | Bronze/Silver/Gold data platform with DuckDB and SQL | ✅ COMPLETE (2026-11-30) |
 | 3 | LLM-powered process discovery using Groq and pm4py | ✅ COMPLETE (2026-11-30) |
-| 4 | Automation opportunity scoring, ROI and Power BI-ready exports | ⚪ NOT STARTED |
+| 4 | Automation opportunity scoring, ROI and Power BI-ready exports | ✅ COMPLETE (2026-11-30) |
 | 5 | Invoice document intelligence (XRechnung, ZUGFeRD, PDF, scans) | ⚪ NOT STARTED |
 | 6 | Intelligent AP exception agent | ⚪ NOT STARTED |
 | 7 | German/English invoice-status chatbot | ⚪ NOT STARTED |
@@ -452,3 +452,113 @@ against ground truth; integrated Streamlit dashboard.
 2. Open `docs/claude_prompts/STAGE_<n>.md` for the stage being worked on.
 3. Set up the environment (see README → Installation) and run `pytest`.
 4. Continue with the first stage that is not ✅ COMPLETE.
+
+## Stage 4 — Automation opportunity scoring, ROI calculations and Power BI-ready exports
+
+**Status:** ✅ COMPLETE (started and completed 2026-11-30), awaiting the owner's review. Prompt:
+`docs/claude_prompts/STAGE_4.md`. Starting commit: `d4d91e2` (verified on `origin/main`).
+Baseline before changes: 360 passed, 1 skipped on Python 3.13.18 and on Python 3.11.18.
+
+**Objectives.** Rank AP automation opportunities for NordWerk GmbH from measured Stage 2/3 metrics with a
+transparent weighted model, build the financial business case (hours, benefit layers, ROI, payback, scenarios)
+with documented assumptions, publish Gold datasets and Power BI-ready exports, never read ground truth.
+
+**Completed functionality.**
+- *Package* `src/transmutiq/prioritization/`: `config.py` (Pydantic: weights non-negative and summing to 100 %,
+  normalisation rules, missing policy, effort pools, opportunities, financial assumptions, scenarios, pool-share
+  cap), `catalogue.py` (default catalogue and assumptions; JSON override), `evidence.py` (metric library and
+  Stage 3 bottlenecks → dimension inputs), `scoring.py` (normalisation, weighted score, missing policy, evidence
+  quality, ranking, weight sensitivity), `financials.py` (effort pools, double-counting guard, benefit layers,
+  ROI, payback, break-even, scenarios, financial sensitivity), `pipeline.py`, `exports.py`, `cli.py`;
+  `scripts/run_prioritization.py`; console script `transmutiq-prioritize`.
+- *SQL* `sql/prioritization/01_metric_library.sql` (55 measured metrics) and `02`–`05` (Gold from the staging
+  schema `prioritization`; ranks by `rank()` over the score; tiers and recommendations by rule).
+- *Opportunities (8)*: invoice data extraction, duplicate invoice detection, purchase order matching, goods
+  receipt matching, VAT validation, supplier communication, invoice status inquiries, approval routing.
+- *Scoring*: 9 dimensions (volume, manual time, error rate, rework rate, bottleneck severity, standardisation,
+  feasibility, complexity, cost); weights 15/20/10/10/10/10/10/7.5/7.5; min-max, log min-max and fixed-bound
+  normalisation to 0–100; missing metrics excluded with renormalised weights; evidence types measured / derived
+  / estimated / missing; evidence quality and confidence labels.
+- *Modified Stage 2 files*: `data_platform/gold.py` (`prioritization` added to the later-stage Gold folders, so
+  incremental Stage 2 runs accept Stage 4 tables; regression test), `data_platform/database.py` (source regex
+  knows the `prioritization` schema). Also `pyproject.toml` (console script), `.gitignore` (Stage 4 manifest),
+  `tests/conftest.py` (session fixture). No earlier test changed.
+
+**Actual rankings (synthetic seed-42 data, base scenario).**
+
+| Rank | Opportunity | Score | Tier | Evidence | Net / yr EUR | Recommendation |
+|---:|---|---:|---|---|---:|---|
+| 1 | OPP-03 Purchase order matching | 72.40 | A | high | −2,376.28 | Design now, justify by volume, risk control or shared platform |
+| 2 | OPP-01 Invoice data extraction | 65.16 | A | high | −5,141.29 | same |
+| 3 | OPP-06 Supplier communication | 56.62 | B | medium | −2,840.64 | Bundle with higher-ranked opportunities |
+| 4 | OPP-05 VAT validation | 55.72 | B | high | −1,575.94 | Bundle |
+| 5 | OPP-02 Duplicate invoice detection | 51.46 | B | high | −1,254.20 | Bundle |
+| 6 | OPP-08 Approval routing | 48.98 | B | high | −1,931.25 | Bundle |
+| 7 | OPP-04 Goods receipt matching | 45.89 | B | high | −1,757.08 | Bundle |
+| 8 | OPP-07 Invoice status inquiries | 35.90 | C | medium | −2,892.00 | Defer |
+
+Weight sensitivity (19 alternatives): OPP-03 rank 1, OPP-04 rank 7 and OPP-07 rank 8 in every case; maximum
+movement two places.
+
+**Actual financial calculations (estimates, not achieved savings).** Modelled AP manual effort 19.43 h/month in
+9 effort pools; opportunities claim 15.48 h/month (no pool above 100 %). Portfolio:
+
+| Scenario | Hours saved / yr | FTE | Cost avoidance | Realizable savings | Recurring | Net / yr | Implementation | First-year ROI % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Conservative | 71.1 | 0.044 | 3,199.66 | 959.90 | 27,000 | −26,040.10 | 169,000 | −115.41 |
+| Base | 121.4 | 0.076 | 5,462.66 | 2,731.32 | 22,500 | −19,768.68 | 130,000 | −115.21 |
+| Optimistic | 162.6 | 0.102 | 7,315.88 | 5,121.11 | 20,250 | −15,128.89 | 117,000 | −112.93 |
+
+All 8 opportunities have `no_payback` in all scenarios (realizable benefit below the recurring cost). Base
+break-even: 12.6× (VAT validation) to 87.3× (approval routing) today's volume for a 36-month payback.
+Per-opportunity figures: `docs/business_case.md`.
+
+**Assumptions (configurable, published in `gold.automation_scoring_assumptions`).** Hourly labour cost EUR 45;
+realizable factor 0.5 (0.3 / 0.7 in the conservative / optimistic scenarios); 1,600 h per FTE; 36-month horizon;
+handling minutes 2–20 per pool; automation shares 0.40–0.80; implementation EUR 8k–35k; recurring EUR 1.5k–6k
+per year; scenario multipliers and feasibility-confidence haircuts as in ADR-042. All illustrative, not quotes.
+
+**Gold datasets (13, `sql/prioritization/`).** automation_metric_library (55 rows),
+automation_effort_pool_allocation (9), automation_opportunity_scores (72), automation_backlog (8),
+automation_scenario_analysis (24), automation_financial_estimates (8), automation_roi_comparison (8),
+automation_payback_analysis (24), automation_portfolio_summary (3), automation_feasibility_assessment (8),
+automation_scoring_assumptions (121), automation_weight_sensitivity (160), automation_financial_sensitivity (96).
+27 blocking output checks: all pass.
+
+**Exports** (`exports/`, not committed): 13 × CSV in `csv/`, 13 × Parquet in `parquet/`, 13 × Power BI CSV
+plus `prioritization_powerbi_model.json` and `prioritization_dashboard_spec.json` in `powerbi/`,
+`prioritization_export_manifest.json`, `reports/prioritization_summary.json` and
+`reports/prioritization_report.md` (44 files); every CSV/Parquet read back and compared with Gold.
+
+**Tests (executed 2026-11-30, cloud container).**
+- Python 3.13.18: `pytest` → 445 passed, 1 skipped (opt-in live Groq test), 134 s.
+- Python 3.11.18 (uv venv, DuckDB 2.0.1, pm4py 2.7.23.15): 445 passed, 1 skipped.
+- `python -m compileall -q src scripts tests`: OK. `python scripts/check_secrets.py`: no secrets.
+- 85 new Stage 4 tests (`tests/test_stage4_*.py`): scoring, weight validation, normalisation, ranking, missing
+  inputs, zero/negative financial values, ROI, payback, scenarios, double counting, Gold tables, exports,
+  repeatability, Stage 2 coexistence, ground-truth exclusion, documentation consistency. All 360 earlier tests
+  unchanged and passing.
+
+**Dependencies.** None added.
+
+**Known issues / limitations.**
+- Handling minutes, automation shares, feasibility, complexity and costs are assumptions (no active work time in
+  the event log); hours and money are labelled derived/estimated.
+- Labour benefits only; avoided duplicate payments, VAT risk and compliance value are not monetised (risk
+  exposure shown as context). Shared platform costs between opportunities are not modelled.
+- Min-max scores are relative to the evaluated opportunities; with renormalisation, OPP-06 and OPP-07 are scored
+  on 90 % of the weight (no error metric defined).
+- First-year ROI (as specified) is not monotonic across scenarios when benefits are tiny; use net benefit and
+  payback to compare.
+- After a Stage 2 full refresh, rerun Stage 3 and then Stage 4.
+
+**Git.** Pushed to `origin/main`: `956b979` docs: save the full Stage 4 prompt · `967b25a` feat: add Stage 4
+prioritisation configuration and opportunity catalogue · `04eae40` feat: implement opportunity scoring and the
+financial business case · `d509e36` feat: integrate prioritisation into the Gold warehouse with exports ·
+`cb69c4c` test: add Stage 4 prioritisation tests · `1b10598` docs: document the Stage 4 scoring methodology and
+business case. This status update is the commit that follows `1b10598`.
+
+**Next action.** Stage 5 — German invoice document intelligence (XRechnung, ZUGFeRD/Factur-X, PDF, scans), after
+the owner reviews Stage 4 and sends the Stage 5 prompt. Resume: read PROJECT_BRIEF.md and this file, rebuild with
+`run_data_pipeline.py --full-refresh`, `run_process_discovery.py --mock`, `run_prioritization.py`; add lxml /
+factur-x / pdfplumber / Tesseract only when Stage 5 begins.
