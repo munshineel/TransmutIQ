@@ -47,6 +47,7 @@ transmutiq-generate = "transmutiq.data_generation.generator:main"
 transmutiq-generate-stage1 = "transmutiq.data_generation.stage1.cli:main"
 transmutiq-pipeline = "transmutiq.data_platform.cli:main"
 transmutiq-discover = "transmutiq.discovery.cli:main"
+transmutiq-prioritize = "transmutiq.prioritization.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

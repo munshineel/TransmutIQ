@@ -225,7 +225,7 @@ def remove_database_files(path: Path) -> None:
 
 
 SQL_TABLE_RE = re.compile(r"CREATE\s+(?:OR\s+REPLACE\s+)?(?:TABLE|VIEW)\s+([a-z_]+)\.([a-z0-9_]+)", re.I)
-SQL_SOURCE_RE = re.compile(r"\b(?:FROM|JOIN)\s+(bronze|silver|gold|discovery)\.([a-z0-9_]+)", re.I)
+SQL_SOURCE_RE = re.compile(r"\b(?:FROM|JOIN)\s+(bronze|silver|gold|discovery|prioritization)\.([a-z0-9_]+)", re.I)
 
 
 def sql_files(directory: Path) -> list[Path]:
