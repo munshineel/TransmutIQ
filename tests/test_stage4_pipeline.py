@@ -87,8 +87,9 @@ def test_metric_library_values_match_the_warehouse(prioritization_run) -> None:
     manual_reg = prioritization_run.scalar("SELECT count(*) FROM silver.process_events "
                                            "WHERE activity = 'Invoice registered' AND is_manual")
     assert lib["manual_registration_events_per_month"] == pytest.approx(manual_reg / months, abs=1e-6)
-    mix = sum(v for k, v in lib.items() if k.startswith("exception_mix_"))
-    assert mix == pytest.approx(1.0, abs=1e-6)
+    shares = [v for k, v in lib.items() if k.startswith("exception_mix_")]
+    # each share is rounded to 6 decimals in SQL, so the sum may be off by up to half a unit per share
+    assert sum(shares) == pytest.approx(1.0, abs=len(shares) * 0.5e-6 + 1e-12)
 
 
 def test_bottleneck_severity_uses_stage3_flags(prioritization_run) -> None:
