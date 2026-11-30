@@ -82,3 +82,19 @@ def discovery_run(warehouse, tmp_path_factory: pytest.TempPathFactory):
     result = run_mock_discovery(db, root / "exports")
     assert result.ok, result.error
     return DiscoveryRun(root, db, root / "exports", result)
+
+
+# ---------------------------------------------------------------------------
+# Stage 4 (prioritisation) fixtures
+# ---------------------------------------------------------------------------
+@pytest.fixture(scope="session")
+def prioritization_run(discovery_run, tmp_path_factory: pytest.TempPathFactory):
+    """A Stage 4 run with exports on a private copy of the Stage 3 warehouse."""
+    from tests.stage3_support import copy_warehouse
+    from tests.stage4_support import PrioritizationRun, run_stage4
+
+    root = tmp_path_factory.mktemp("stage4_prioritization")
+    db = copy_warehouse(discovery_run.db_path, root)
+    result = run_stage4(db, root / "exports")
+    assert result.ok, result.error
+    return PrioritizationRun(root, db, root / "exports", result)
