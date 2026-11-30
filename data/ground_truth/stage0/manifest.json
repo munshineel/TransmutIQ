@@ -1,0 +1,15 @@
+{
+  "dataset": "stage0",
+  "note": "Ground-truth labels for planted errors. Never join into operational inputs of detectors.",
+  "seed": 42,
+  "labels_by_type": {
+    "duplicate_invoice": 2,
+    "incorrect_vat": 2,
+    "missing_purchase_order": 2,
+    "amount_mismatch": 2,
+    "delayed_approval": 2
+  },
+  "files_sha256": {
+    "ground_truth_labels.csv": "78c74753668759fe2f089fed2390cd304f6b431bc4fb8fdd1b5a85c51f47a34b"
+  }
+}

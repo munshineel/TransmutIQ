@@ -1,0 +1,23 @@
+{
+  "dataset": "stage0",
+  "company": "NordWerk GmbH",
+  "synthetic": true,
+  "disclaimer": "Fictional company and fully synthetic data. Not real business records.",
+  "generator_version": "0.1.0-stage0",
+  "seed": 42,
+  "counts": {
+    "suppliers": 10,
+    "purchase_orders": 18,
+    "goods_receipts": 18,
+    "invoices": 22,
+    "process_events": 137,
+    "ground_truth_labels": 10
+  },
+  "files_sha256": {
+    "suppliers.csv": "66c61563331fcef7418f1ac17d66f26493d11ed2ed0a395d180e1f2dd6f8935c",
+    "purchase_orders.csv": "3048b10e063d76a5a64ebc64b0b24dc84e4633e7d05e284bc18f12e2ba300487",
+    "goods_receipts.csv": "bab1d151b25375c146737ea441d7f9a37f87bd12cdc7381ba6b0dc793f5690fc",
+    "invoices.csv": "f895f95181844f78d3fe7ed6bc67273f5d26f758ca40b4869bc91ac4bf150345",
+    "process_events.csv": "fd8b5dc2f510db310af731f50724106d2f0b7563097f488de706ffaacd2c244b"
+  }
+}

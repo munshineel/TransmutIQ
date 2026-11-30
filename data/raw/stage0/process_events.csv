@@ -1,0 +1,138 @@
+event_id,case_id,activity,timestamp,resource,resource_role,source_system
+EV-000001,INV-100001,Invoice Received,2026-01-18T14:01:00,SYSTEM,Automated,E-Mail/Post
+EV-000002,INV-100001,Manual Data Entry,2026-01-18T20:01:00,J. Hoffmann,AP Clerk,ERP
+EV-000003,INV-100001,Match Purchase Order,2026-01-19T20:01:00,J. Hoffmann,AP Clerk,ERP
+EV-000004,INV-100001,Request Approval,2026-01-20T02:01:00,J. Hoffmann,AP Clerk,ERP Workflow
+EV-000005,INV-100001,Approve Invoice,2026-02-09T06:01:00,T. Wagner,Cost Center Manager,ERP Workflow
+EV-000006,INV-100001,Schedule Payment (simulated),2026-02-11T02:01:00,J. Hoffmann,AP Clerk,ERP
+EV-000007,INV-100002,Invoice Received,2026-01-23T12:10:00,SYSTEM,Automated,Peppol/E-Mail
+EV-000008,INV-100002,Import E-Invoice,2026-01-24T14:10:00,SYSTEM,Automated,ERP
+EV-000009,INV-100002,Match Purchase Order,2026-01-25T13:10:00,J. Hoffmann,AP Clerk,ERP
+EV-000010,INV-100002,Request Approval,2026-01-25T15:10:00,J. Hoffmann,AP Clerk,ERP Workflow
+EV-000011,INV-100002,Approve Invoice,2026-02-07T19:10:00,T. Wagner,Cost Center Manager,ERP Workflow
+EV-000012,INV-100002,Schedule Payment (simulated),2026-02-07T23:10:00,J. Hoffmann,AP Clerk,ERP
+EV-000013,INV-100003,Invoice Received,2026-01-20T11:12:00,SYSTEM,Automated,Peppol/E-Mail
+EV-000014,INV-100003,Import E-Invoice,2026-01-21T14:12:00,SYSTEM,Automated,ERP
+EV-000015,INV-100003,Match Purchase Order,2026-01-22T05:12:00,M. Yilmaz,AP Clerk,ERP
+EV-000016,INV-100003,Request Approval,2026-01-22T11:12:00,M. Yilmaz,AP Clerk,ERP Workflow
+EV-000017,INV-100003,Approve Invoice,2026-01-23T06:12:00,T. Wagner,Cost Center Manager,ERP Workflow
+EV-000018,INV-100003,Schedule Payment (simulated),2026-01-23T22:12:00,M. Yilmaz,AP Clerk,ERP
+EV-000019,INV-100004,Invoice Received,2026-01-22T08:42:00,SYSTEM,Automated,E-Mail/Post
+EV-000020,INV-100004,Manual Data Entry,2026-01-22T15:42:00,J. Hoffmann,AP Clerk,ERP
+EV-000021,INV-100004,Match Purchase Order,2026-01-23T04:42:00,J. Hoffmann,AP Clerk,ERP
+EV-000022,INV-100004,Request Approval,2026-01-23T10:42:00,J. Hoffmann,AP Clerk,ERP Workflow
+EV-000023,INV-100004,Approve Invoice,2026-01-24T17:42:00,T. Wagner,Cost Center Manager,ERP Workflow
+EV-000024,INV-100004,Schedule Payment (simulated),2026-01-24T23:42:00,J. Hoffmann,AP Clerk,ERP
+EV-000025,INV-100005,Invoice Received,2026-01-31T13:41:00,SYSTEM,Automated,E-Mail/Post
+EV-000026,INV-100005,Scan Document,2026-02-01T06:41:00,M. Yilmaz,AP Clerk,Scanner
+EV-000027,INV-100005,Manual Data Entry,2026-02-01T08:33:00,M. Yilmaz,AP Clerk,ERP
+EV-000028,INV-100005,Match Purchase Order,2026-02-02T06:33:00,M. Yilmaz,AP Clerk,ERP
+EV-000029,INV-100005,Request Approval,2026-02-02T15:33:00,M. Yilmaz,AP Clerk,ERP Workflow
+EV-000030,INV-100005,Approve Invoice,2026-02-03T02:33:00,T. Wagner,Cost Center Manager,ERP Workflow
+EV-000031,INV-100005,Schedule Payment (simulated),2026-02-03T05:33:00,M. Yilmaz,AP Clerk,ERP
+EV-000032,INV-100006,Invoice Received,2026-01-27T12:11:00,SYSTEM,Automated,Peppol/E-Mail
+EV-000033,INV-100006,Import E-Invoice,2026-01-28T07:11:00,SYSTEM,Automated,ERP
+EV-000034,INV-100006,Match Purchase Order,2026-01-28T16:11:00,J. Hoffmann,AP Clerk,ERP
+EV-000035,INV-100006,Request Approval,2026-01-28T17:11:00,J. Hoffmann,AP Clerk,ERP Workflow
+EV-000036,INV-100006,Approve Invoice,2026-01-28T23:11:00,S. Richter,Cost Center Manager,ERP Workflow
+EV-000037,INV-100006,Schedule Payment (simulated),2026-01-30T15:11:00,J. Hoffmann,AP Clerk,ERP
+EV-000038,INV-100007,Invoice Received,2026-02-04T13:46:00,SYSTEM,Automated,E-Mail/Post
+EV-000039,INV-100007,Manual Data Entry,2026-02-05T15:46:00,M. Yilmaz,AP Clerk,ERP
+EV-000040,INV-100007,Match Purchase Order,2026-02-06T02:46:00,M. Yilmaz,AP Clerk,ERP
+EV-000041,INV-100007,Request Approval,2026-02-06T09:46:00,M. Yilmaz,AP Clerk,ERP Workflow
+EV-000042,INV-100007,Approve Invoice,2026-02-07T15:46:00,K. Neumann,Head of Production,ERP Workflow
+EV-000043,INV-100007,Schedule Payment (simulated),2026-02-09T01:46:00,M. Yilmaz,AP Clerk,ERP
+EV-000044,INV-100008,Invoice Received,2026-02-12T14:57:00,SYSTEM,Automated,E-Mail/Post
+EV-000045,INV-100008,Manual Data Entry,2026-02-13T09:57:00,J. Hoffmann,AP Clerk,ERP
+EV-000046,INV-100008,Match Purchase Order,2026-02-13T16:57:00,J. Hoffmann,AP Clerk,ERP
+EV-000047,INV-100008,Request Approval,2026-02-13T21:57:00,J. Hoffmann,AP Clerk,ERP Workflow
+EV-000048,INV-100008,Approve Invoice,2026-02-15T02:57:00,S. Richter,Cost Center Manager,ERP Workflow
+EV-000049,INV-100008,Schedule Payment (simulated),2026-02-17T01:57:00,J. Hoffmann,AP Clerk,ERP
+EV-000050,INV-100009,Invoice Received,2026-02-09T08:33:00,SYSTEM,Automated,E-Mail/Post
+EV-000051,INV-100009,Manual Data Entry,2026-02-10T14:33:00,M. Yilmaz,AP Clerk,ERP
+EV-000052,INV-100009,Match Purchase Order,2026-02-11T08:33:00,M. Yilmaz,AP Clerk,ERP
+EV-000053,INV-100009,Request Approval,2026-02-11T19:33:00,M. Yilmaz,AP Clerk,ERP Workflow
+EV-000054,INV-100009,Approve Invoice,2026-02-13T03:33:00,K. Neumann,Head of Production,ERP Workflow
+EV-000055,INV-100009,Schedule Payment (simulated),2026-02-14T23:33:00,M. Yilmaz,AP Clerk,ERP
+EV-000056,INV-100010,Invoice Received,2026-02-08T13:27:00,SYSTEM,Automated,Peppol/E-Mail
+EV-000057,INV-100010,Import E-Invoice,2026-02-08T16:27:00,SYSTEM,Automated,ERP
+EV-000058,INV-100010,Match Purchase Order,2026-02-09T14:27:00,J. Hoffmann,AP Clerk,ERP
+EV-000059,INV-100010,Request Approval,2026-02-09T20:27:00,J. Hoffmann,AP Clerk,ERP Workflow
+EV-000060,INV-100010,Approve Invoice,2026-02-10T03:27:00,K. Neumann,Head of Production,ERP Workflow
+EV-000061,INV-100010,Schedule Payment (simulated),2026-02-11T01:27:00,J. Hoffmann,AP Clerk,ERP
+EV-000062,INV-100011,Invoice Received,2026-02-18T12:32:00,SYSTEM,Automated,E-Mail/Post
+EV-000063,INV-100011,Manual Data Entry,2026-02-18T22:32:00,J. Hoffmann,AP Clerk,ERP
+EV-000064,INV-100011,Match Purchase Order,2026-02-19T20:32:00,J. Hoffmann,AP Clerk,ERP
+EV-000065,INV-100011,Request Approval,2026-02-20T03:32:00,J. Hoffmann,AP Clerk,ERP Workflow
+EV-000066,INV-100011,Approve Invoice,2026-02-21T01:32:00,T. Wagner,Cost Center Manager,ERP Workflow
+EV-000067,INV-100011,Schedule Payment (simulated),2026-02-22T04:32:00,J. Hoffmann,AP Clerk,ERP
+EV-000068,INV-100012,Invoice Received,2026-02-15T16:08:00,SYSTEM,Automated,Peppol/E-Mail
+EV-000069,INV-100012,Import E-Invoice,2026-02-15T23:08:00,SYSTEM,Automated,ERP
+EV-000070,INV-100012,Match Purchase Order,2026-02-16T13:08:00,M. Yilmaz,AP Clerk,ERP
+EV-000071,INV-100012,Request Approval,2026-02-17T00:08:00,M. Yilmaz,AP Clerk,ERP Workflow
+EV-000072,INV-100012,Approve Invoice,2026-02-17T09:08:00,T. Wagner,Cost Center Manager,ERP Workflow
+EV-000073,INV-100012,Schedule Payment (simulated),2026-02-19T06:08:00,M. Yilmaz,AP Clerk,ERP
+EV-000074,INV-100013,Invoice Received,2026-02-20T12:25:00,SYSTEM,Automated,E-Mail/Post
+EV-000075,INV-100013,Scan Document,2026-02-21T06:25:00,J. Hoffmann,AP Clerk,Scanner
+EV-000076,INV-100013,Manual Data Entry,2026-02-21T10:08:00,J. Hoffmann,AP Clerk,ERP
+EV-000077,INV-100013,Match Purchase Order,2026-02-21T11:08:00,J. Hoffmann,AP Clerk,ERP
+EV-000078,INV-100013,Request Approval,2026-02-21T16:08:00,J. Hoffmann,AP Clerk,ERP Workflow
+EV-000079,INV-100013,Approve Invoice,2026-02-22T22:08:00,T. Wagner,Cost Center Manager,ERP Workflow
+EV-000080,INV-100013,Schedule Payment (simulated),2026-02-23T13:08:00,J. Hoffmann,AP Clerk,ERP
+EV-000081,INV-100014,Invoice Received,2026-02-27T13:29:00,SYSTEM,Automated,E-Mail/Post
+EV-000082,INV-100014,Manual Data Entry,2026-02-28T04:29:00,M. Yilmaz,AP Clerk,ERP
+EV-000083,INV-100014,Match Purchase Order,2026-02-28T19:29:00,M. Yilmaz,AP Clerk,ERP
+EV-000084,INV-100014,Request Approval,2026-03-01T06:29:00,M. Yilmaz,AP Clerk,ERP Workflow
+EV-000085,INV-100014,Approve Invoice,2026-03-01T14:29:00,S. Richter,Cost Center Manager,ERP Workflow
+EV-000086,INV-100014,Schedule Payment (simulated),2026-03-03T00:29:00,M. Yilmaz,AP Clerk,ERP
+EV-000087,INV-100015,Invoice Received,2026-02-24T10:42:00,SYSTEM,Automated,E-Mail/Post
+EV-000088,INV-100015,Manual Data Entry,2026-02-24T13:42:00,M. Yilmaz,AP Clerk,ERP
+EV-000089,INV-100015,Match Purchase Order,2026-02-24T23:42:00,M. Yilmaz,AP Clerk,ERP
+EV-000090,INV-100015,Request Approval,2026-02-25T08:42:00,M. Yilmaz,AP Clerk,ERP Workflow
+EV-000091,INV-100015,Approve Invoice,2026-02-26T11:42:00,K. Neumann,Head of Production,ERP Workflow
+EV-000092,INV-100015,Schedule Payment (simulated),2026-02-28T05:42:00,M. Yilmaz,AP Clerk,ERP
+EV-000093,INV-100016,Invoice Received,2026-03-03T09:52:00,SYSTEM,Automated,E-Mail/Post
+EV-000094,INV-100016,Scan Document,2026-03-04T10:52:00,M. Yilmaz,AP Clerk,Scanner
+EV-000095,INV-100016,Manual Data Entry,2026-03-04T12:02:00,M. Yilmaz,AP Clerk,ERP
+EV-000096,INV-100016,Match Purchase Order,2026-03-05T10:02:00,M. Yilmaz,AP Clerk,ERP
+EV-000097,INV-100016,Request Approval,2026-03-05T15:02:00,M. Yilmaz,AP Clerk,ERP Workflow
+EV-000098,INV-100016,Approve Invoice,2026-03-06T03:02:00,S. Richter,Cost Center Manager,ERP Workflow
+EV-000099,INV-100016,Schedule Payment (simulated),2026-03-06T17:02:00,M. Yilmaz,AP Clerk,ERP
+EV-000100,INV-100017,Invoice Received,2026-03-06T08:02:00,SYSTEM,Automated,E-Mail/Post
+EV-000101,INV-100017,Manual Data Entry,2026-03-06T16:02:00,J. Hoffmann,AP Clerk,ERP
+EV-000102,INV-100017,Request Approval,2026-03-07T00:02:00,J. Hoffmann,AP Clerk,ERP Workflow
+EV-000103,INV-100017,Approve Invoice,2026-03-07T17:02:00,K. Neumann,Head of Production,ERP Workflow
+EV-000104,INV-100017,Schedule Payment (simulated),2026-03-07T23:02:00,J. Hoffmann,AP Clerk,ERP
+EV-000105,INV-100018,Invoice Received,2026-03-05T14:56:00,SYSTEM,Automated,E-Mail/Post
+EV-000106,INV-100018,Scan Document,2026-03-06T11:56:00,M. Yilmaz,AP Clerk,Scanner
+EV-000107,INV-100018,Manual Data Entry,2026-03-06T14:33:00,M. Yilmaz,AP Clerk,ERP
+EV-000108,INV-100018,Match Purchase Order,2026-03-06T21:33:00,M. Yilmaz,AP Clerk,ERP
+EV-000109,INV-100018,Request Approval,2026-03-07T09:33:00,M. Yilmaz,AP Clerk,ERP Workflow
+EV-000110,INV-100018,Approve Invoice,2026-03-08T05:33:00,K. Neumann,Head of Production,ERP Workflow
+EV-000111,INV-100018,Schedule Payment (simulated),2026-03-09T07:33:00,M. Yilmaz,AP Clerk,ERP
+EV-000112,INV-100019,Invoice Received,2026-03-12T14:15:00,SYSTEM,Automated,Peppol/E-Mail
+EV-000113,INV-100019,Import E-Invoice,2026-03-12T19:15:00,SYSTEM,Automated,ERP
+EV-000114,INV-100019,Match Purchase Order,2026-03-13T16:15:00,M. Yilmaz,AP Clerk,ERP
+EV-000115,INV-100019,Request Approval,2026-03-14T04:15:00,M. Yilmaz,AP Clerk,ERP Workflow
+EV-000116,INV-100019,Approve Invoice,2026-03-15T19:15:00,S. Richter,Cost Center Manager,ERP Workflow
+EV-000117,INV-100019,Schedule Payment (simulated),2026-03-16T03:15:00,M. Yilmaz,AP Clerk,ERP
+EV-000118,INV-100020,Invoice Received,2026-03-13T11:11:00,SYSTEM,Automated,E-Mail/Post
+EV-000119,INV-100020,Scan Document,2026-03-14T13:11:00,M. Yilmaz,AP Clerk,Scanner
+EV-000120,INV-100020,Manual Data Entry,2026-03-14T16:19:00,M. Yilmaz,AP Clerk,ERP
+EV-000121,INV-100020,Match Purchase Order,2026-03-15T09:19:00,M. Yilmaz,AP Clerk,ERP
+EV-000122,INV-100020,Request Approval,2026-03-15T17:19:00,M. Yilmaz,AP Clerk,ERP Workflow
+EV-000123,INV-100020,Approve Invoice,2026-03-17T08:19:00,S. Richter,Cost Center Manager,ERP Workflow
+EV-000124,INV-100020,Schedule Payment (simulated),2026-03-18T21:19:00,M. Yilmaz,AP Clerk,ERP
+EV-000125,INV-100021,Invoice Received,2026-03-18T09:29:00,SYSTEM,Automated,E-Mail/Post
+EV-000126,INV-100021,Manual Data Entry,2026-03-18T14:29:00,J. Hoffmann,AP Clerk,ERP
+EV-000127,INV-100021,Match Purchase Order,2026-03-19T05:29:00,J. Hoffmann,AP Clerk,ERP
+EV-000128,INV-100021,Request Approval,2026-03-19T16:29:00,J. Hoffmann,AP Clerk,ERP Workflow
+EV-000129,INV-100021,Approve Invoice,2026-03-20T05:29:00,K. Neumann,Head of Production,ERP Workflow
+EV-000130,INV-100021,Schedule Payment (simulated),2026-03-21T18:29:00,J. Hoffmann,AP Clerk,ERP
+EV-000131,INV-100022,Invoice Received,2026-02-28T15:39:00,SYSTEM,Automated,E-Mail/Post
+EV-000132,INV-100022,Scan Document,2026-03-01T18:39:00,M. Yilmaz,AP Clerk,Scanner
+EV-000133,INV-100022,Manual Data Entry,2026-03-01T21:53:00,M. Yilmaz,AP Clerk,ERP
+EV-000134,INV-100022,Match Purchase Order,2026-03-02T14:53:00,M. Yilmaz,AP Clerk,ERP
+EV-000135,INV-100022,Request Approval,2026-03-02T21:53:00,M. Yilmaz,AP Clerk,ERP Workflow
+EV-000136,INV-100022,Approve Invoice,2026-03-03T11:53:00,K. Neumann,Head of Production,ERP Workflow
+EV-000137,INV-100022,Schedule Payment (simulated),2026-03-04T17:53:00,M. Yilmaz,AP Clerk,ERP

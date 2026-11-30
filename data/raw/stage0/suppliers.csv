@@ -1,0 +1,11 @@
+supplier_id,name,legal_form,street,postal_code,city,country,vat_id,iban,category,payment_terms_days,is_active
+SUP-1001,Brenner Stahlhandel GmbH,GmbH,Hafenstraße 12,47051,Duisburg,DE,DE204332189,DE89216687326831113321,raw_materials,30,True
+SUP-1002,Kessler Präzisionsteile GmbH,GmbH,Industriestraße 4,70173,Stuttgart,DE,DE101338908,DE38853290379443935785,components,45,True
+SUP-1003,Ostwind Logistik GmbH & Co. KG,GmbH & Co. KG,Überseering 31,28195,Bremen,DE,DE963794026,DE79667223445756332150,logistics,14,True
+SUP-1004,Lindqvist Verpackungen GmbH,GmbH,Am Kanal 7,30159,Hannover,DE,DE335116150,DE89561649556887950851,packaging,30,True
+SUP-1005,Thalberg Industriebedarf KG,KG,Werkstraße 88,44135,Dortmund,DE,DE178161849,DE19585378312479708607,maintenance_repair_operations,30,True
+SUP-1006,Vogt & Söhne Elektrotechnik GmbH,GmbH,Lorenzer Platz 3,90402,Nürnberg,DE,DE203413163,DE23473089857877444318,components,60,True
+SUP-1007,Datenwerk Nord IT-Service GmbH,GmbH,Holstenbrücke 9,24103,Kiel,DE,DE355341923,DE68816910403131575764,it_services,30,True
+SUP-1008,Grünfeld Energievertrieb GmbH,GmbH,Messeallee 21,04109,Leipzig,DE,DE376483503,DE05407423113529615275,energy,14,True
+SUP-1009,Sauber & Co. Gebäudedienste GmbH,GmbH,Weserufer 15,28217,Bremen,DE,DE664139530,DE17770056851970753705,facility_services,30,True
+SUP-1010,Hollmann Kunststofftechnik GmbH,GmbH,Niedermühlenkamp 2,33602,Bielefeld,DE,DE523884960,DE36883204636010379415,components,45,True

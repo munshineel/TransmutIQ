@@ -1,0 +1,19 @@
+po_number,supplier_id,order_date,requester,cost_center,item_description,quantity,unit_price,net_amount,currency
+PO-450001,SUP-1001,2026-01-07,P. Krüger (Produktion),CC-2100 Logistik,Stahlblech S235 2mm (t),32,1109.54,35505.28,EUR
+PO-450002,SUP-1002,2026-01-09,A. Weber (Instandhaltung),CC-2100 Logistik,Spritzgussgehäuse PA6,1413,3.74,5284.62,EUR
+PO-450003,SUP-1003,2026-01-11,P. Krüger (Produktion),CC-2100 Logistik,LKW-Transport Bremen–München (Tour),6,1100.32,6601.92,EUR
+PO-450004,SUP-1004,2026-01-15,A. Weber (Instandhaltung),CC-1200 Instandhaltung,Wellpappkarton 600x400x400,6995,1.21,8463.95,EUR
+PO-450005,SUP-1005,2026-01-19,A. Weber (Instandhaltung),CC-2100 Logistik,Hydrauliköl HLP 46 (200 l Fass),14,468.35,6556.90,EUR
+PO-450006,SUP-1006,2026-01-21,A. Weber (Instandhaltung),CC-1100 Produktion,Kugellager 6204-2RS,331,5.15,1704.65,EUR
+PO-450007,SUP-1007,2026-01-23,A. Weber (Instandhaltung),CC-3100 Verwaltung,Wartung ERP-Schnittstelle (Std.),73,100.80,7358.40,EUR
+PO-450008,SUP-1008,2026-01-28,A. Weber (Instandhaltung),CC-1100 Produktion,Erdgas Prozesswärme (MWh),99,48.86,4837.14,EUR
+PO-450009,SUP-1009,2026-01-29,P. Krüger (Produktion),CC-3100 Verwaltung,Unterhaltsreinigung Werkhalle (Monat),1,3086.44,3086.44,EUR
+PO-450010,SUP-1010,2026-02-03,P. Krüger (Produktion),CC-3100 Verwaltung,Spritzgussgehäuse PA6,914,2.50,2285.00,EUR
+PO-450011,SUP-1001,2026-02-05,A. Weber (Instandhaltung),CC-3100 Verwaltung,Stahlblech S235 2mm (t),5,974.18,4870.90,EUR
+PO-450012,SUP-1002,2026-02-09,P. Krüger (Produktion),CC-1200 Instandhaltung,Kugellager 6204-2RS,319,8.95,2855.05,EUR
+PO-450013,SUP-1003,2026-02-10,A. Weber (Instandhaltung),CC-1200 Instandhaltung,LKW-Transport Bremen–München (Tour),10,989.81,9898.10,EUR
+PO-450014,SUP-1004,2026-02-15,A. Weber (Instandhaltung),CC-2100 Logistik,Europalette neu,154,16.67,2567.18,EUR
+PO-450015,SUP-1005,2026-02-18,L. Schulz (Einkauf),CC-2100 Logistik,Hydrauliköl HLP 46 (200 l Fass),11,455.08,5005.88,EUR
+PO-450018,SUP-1008,2026-02-26,L. Schulz (Einkauf),CC-1100 Produktion,Erdgas Prozesswärme (MWh),300,65.70,19710.00,EUR
+PO-450019,SUP-1009,2026-03-02,A. Weber (Instandhaltung),CC-1200 Instandhaltung,Unterhaltsreinigung Werkhalle (Monat),3,3958.24,11874.72,EUR
+PO-450020,SUP-1010,2026-03-03,L. Schulz (Einkauf),CC-1200 Instandhaltung,Kugellager 6204-2RS,461,6.20,2858.20,EUR

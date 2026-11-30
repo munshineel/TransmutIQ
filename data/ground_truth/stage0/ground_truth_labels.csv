@@ -1,0 +1,11 @@
+label_id,error_type,invoice_id,related_id,description,expected_value,actual_value
+GT-0001,delayed_approval,INV-100001,,Approval waited 20 days (threshold 5 days),<= 5 days,484.0 hours
+GT-0002,delayed_approval,INV-100002,,Approval waited 13 days (threshold 5 days),<= 5 days,316.0 hours
+GT-0003,amount_mismatch,INV-100003,PO-450003,Price variance: invoiced unit price 8% above PO price,6601.92,7130.10
+GT-0004,incorrect_vat,INV-100005,,VAT amount does not equal net amount x 19%,1245.81,1293.20
+GT-0005,incorrect_vat,INV-100008,,VAT charged at 16% instead of the standard 19%,919.06,773.94
+GT-0006,amount_mismatch,INV-100013,PO-450013,Quantity variance: invoiced quantity exceeds goods received,7918.48,9898.10
+GT-0007,missing_purchase_order,INV-100016,,Invoice references a PO number that does not exist,,PO-990016
+GT-0008,missing_purchase_order,INV-100017,,Invoice has no PO reference,,
+GT-0009,duplicate_invoice,INV-100021,INV-100018,"Exact duplicate: same supplier, invoice number and amount re-submitted",,
+GT-0010,duplicate_invoice,INV-100022,INV-100011,"Near-duplicate: same supplier, date and amount; invoice number formatted differently",,
