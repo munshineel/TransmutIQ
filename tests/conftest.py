@@ -98,3 +98,22 @@ def prioritization_run(discovery_run, tmp_path_factory: pytest.TempPathFactory):
     result = run_stage4(db, root / "exports")
     assert result.ok, result.error
     return PrioritizationRun(root, db, root / "exports", result)
+
+
+# ---------------------------------------------------------------------------
+# Stage 5 (document intelligence) fixtures
+# ---------------------------------------------------------------------------
+@pytest.fixture(scope="session")
+def stage5_batch():
+    """All committed Stage 5 samples processed once (real OCR availability, reference date 2026-06-30)."""
+    from tests.stage5_support import run_sample_batch
+
+    return run_sample_batch()
+
+
+@pytest.fixture(scope="session")
+def stage5_cli_run(tmp_path_factory: pytest.TempPathFactory):
+    """The CLI run over the committed samples into a temporary output directory and DuckDB file."""
+    from tests.stage5_support import run_cli
+
+    return run_cli(tmp_path_factory.mktemp("stage5_cli"))
