@@ -5,8 +5,9 @@ When ``data/raw/manifest.json`` exists it is the contract: it names the tables,
 their column order, logical types, nullability, record counts and CSV SHA-256
 hashes. Without a manifest, table folders are scanned.
 
-``data/ground_truth`` is never a source. Discovery refuses any path inside it,
-and ``data/raw/stage0`` (the superseded Stage 0 prototype) is not ingested.
+Evaluation-only label data is never a source: discovery refuses any path that
+``transmutiq.config.data_access`` marks as protected, and ``data/raw/stage0``
+(the superseded Stage 0 prototype) is not ingested.
 """
 
 from __future__ import annotations
@@ -19,15 +20,14 @@ from pathlib import Path
 from typing import Any
 
 from transmutiq.config.logging_config import get_logger
-from transmutiq.data_generation.stage1.export import GroundTruthAccessError
+from transmutiq.config.data_access import EVALUATION_ONLY_DIRNAME, assert_operational_path, is_within
 from transmutiq.data_platform.database import DataPlatformError
 
 logger = get_logger(__name__)
 
 SUPPORTED_FORMATS: tuple[str, ...] = ("csv", "parquet")
-GROUND_TRUTH_DIRNAME = "ground_truth"
 # Folders under data/raw that are not Stage 1 operational tables.
-EXCLUDED_RAW_DIRS: frozenset[str] = frozenset({"stage0", GROUND_TRUTH_DIRNAME})
+EXCLUDED_RAW_DIRS: frozenset[str] = frozenset({"stage0", EVALUATION_ONLY_DIRNAME})
 MANIFEST_NAME = "manifest.json"
 
 
@@ -77,21 +77,13 @@ class SourceFile:
             return self.path.resolve().as_posix()
 
 
-def is_within(path: Path, parent: Path) -> bool:
-    try:
-        path.resolve().relative_to(parent.resolve())
-        return True
-    except ValueError:
-        return False
+def assert_source_allowed(path: Path, protected_dirs: tuple[Path, ...] = ()) -> None:
+    """Refuse evaluation-only label locations (by folder name anywhere in the path, or by location)."""
+    assert_operational_path(path, protected_dirs)
 
 
-def assert_not_ground_truth(path: Path, ground_truth_dir: Path | None = None) -> None:
-    """Refuse any path inside ``ground_truth`` (by name anywhere in the path, or by location)."""
-    resolved = path.resolve()
-    if GROUND_TRUTH_DIRNAME in {p.name for p in [resolved, *resolved.parents]}:
-        raise GroundTruthAccessError(f"refusing to ingest from a ground-truth path: {path}")
-    if ground_truth_dir is not None and is_within(resolved, ground_truth_dir):
-        raise GroundTruthAccessError(f"refusing to ingest from the ground-truth directory: {path}")
+__all__ = ["SourceFile", "ColumnSpec", "discover_sources", "assert_source_allowed", "check_schema",
+           "count_source_records", "file_sha256", "is_within", "SourceDiscoveryError", "SchemaMismatchError"]
 
 
 def file_sha256(path: Path, chunk_size: int = 1 << 20) -> str:
@@ -115,11 +107,11 @@ def load_manifest(raw_dir: Path) -> dict[str, Any] | None:
     return manifest
 
 
-def discover_sources(raw_dir: Path, fmt: str = "csv", ground_truth_dir: Path | None = None) -> list[SourceFile]:
+def discover_sources(raw_dir: Path, fmt: str = "csv", protected_dirs: tuple[Path, ...] = ()) -> list[SourceFile]:
     """Find the operational source files to ingest, in a stable (alphabetical) order."""
     if fmt not in SUPPORTED_FORMATS:
         raise SourceDiscoveryError(f"unsupported source format {fmt!r}; use one of {SUPPORTED_FORMATS}")
-    assert_not_ground_truth(raw_dir, ground_truth_dir)
+    assert_source_allowed(raw_dir, protected_dirs)
     if not raw_dir.is_dir():
         raise SourceDiscoveryError(f"source directory not found: {raw_dir}")
 
@@ -140,7 +132,7 @@ def discover_sources(raw_dir: Path, fmt: str = "csv", ground_truth_dir: Path | N
         if name in EXCLUDED_RAW_DIRS:
             continue
         path = raw_dir / name / f"{name}.{fmt}"
-        assert_not_ground_truth(path, ground_truth_dir)
+        assert_source_allowed(path, protected_dirs)
         if not path.is_file():
             raise SourceDiscoveryError(f"source file for dataset {name!r} not found: {path}")
         spec = specs.get(name, {})

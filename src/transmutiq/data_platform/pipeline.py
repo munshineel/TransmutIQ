@@ -171,6 +171,8 @@ class Pipeline:
                                      database_path=str(self.paths.database_path))
         self.db: Database | None = None
         self._step_no = 0
+        self._results: list[QualityResult] = []
+        self._reported = False
 
     # -- helpers ---------------------------------------------------------------
     def _step(self, name: str, func: Callable[[], R], detail: Callable[[R], str] | None = None) -> R:
@@ -225,16 +227,17 @@ class Pipeline:
 
             sources: list[SourceFile] = self._step(
                 "discover_sources",
-                lambda: discover_sources(paths.raw_dir, opts.source_format, paths.ground_truth_dir),
+                lambda: discover_sources(paths.raw_dir, opts.source_format, paths.protected_dirs),
                 lambda s: f"{len(s)} datasets: {', '.join(x.dataset for x in s)}")
 
             if not opts.validate_only:
                 res.ingestion = self._step(
                     "ingest_bronze",
                     lambda: ingest_bronze(db, sources, res.execution_id, paths.project_root,
-                                          incremental=not opts.full_refresh, ground_truth_dir=paths.ground_truth_dir),
+                                          incremental=not opts.full_refresh, protected_dirs=paths.protected_dirs),
                     lambda r: ", ".join(f"{x.dataset}={x.status}" for x in r))
-            results: list[QualityResult] = self._step(
+            results = self._results
+            results += self._step(
                 "validate_bronze", lambda: reconcile_bronze(db, sources, res.execution_id, paths.project_root),
                 lambda r: f"{sum(1 for x in r if x.status != 'pass')} failed of {len(r)}")
             if any(r.blocking for r in results):
@@ -273,13 +276,7 @@ class Pipeline:
 
             results += self._step("check_gold", lambda: run_checks(db, gold_checks(), res.execution_id),
                                   lambda r: f"{len(r)} checks, status {overall_status(r)}")
-            record_results(db, results)
-            res.quality_summary = summarize(results)
-            json_report, _ = write_report(results, paths.reports_dir, {
-                "execution_id": res.execution_id, "mode": res.mode, "generated_at": utc_now().isoformat(),
-                "database": paths.database_path.name, "source_format": opts.source_format,
-            })
-            res.quality_report = str(json_report)
+            self._report_quality()
             if any(r.blocking for r in results):
                 raise PipelineError("blocking Gold validation failure; see the data quality report")
 
@@ -296,11 +293,28 @@ class Pipeline:
             res.status = "failed"
             res.error = f"{type(exc).__name__}: {exc}"
             logger.error("pipeline %s failed: %s", res.execution_id, res.error)
+            try:  # still persist and write whatever checks ran, so the failure can be diagnosed
+                self._report_quality()
+            except Exception as report_exc:  # pragma: no cover - never mask the original error
+                logger.warning("could not write the data quality report: %s", report_exc)
         finally:
             res.finished_at = utc_now()
             res.duration_seconds = round(time.perf_counter() - started, 3)
             self._finish()
         return res
+
+    def _report_quality(self) -> None:
+        if self._reported or not self._results or self.db is None:
+            return
+        self._reported = True
+        res, results = self.result, self._results
+        record_results(self.db, results)
+        res.quality_summary = summarize(results)
+        json_report, _ = write_report(results, self.paths.reports_dir, {
+            "execution_id": res.execution_id, "mode": res.mode, "generated_at": utc_now().isoformat(),
+            "database": self.paths.database_path.name, "source_format": self.options.source_format,
+        })
+        res.quality_report = str(json_report)
 
     def _finish(self) -> None:
         res, db = self.result, self.db

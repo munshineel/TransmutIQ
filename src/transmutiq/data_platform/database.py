@@ -8,7 +8,7 @@ override with ``DUCKDB_PATH`` or ``--db-path``) with four schemas:
 * ``gold``     - business-ready analytical datasets, built only by SQL files in ``sql/gold``
 * ``metadata`` - ingestion log, pipeline runs, step log, quality results
 
-Ground truth is never loaded into any schema (see ``ingestion.assert_not_ground_truth``).
+Ground-truth labels are never loaded into any schema (see ``transmutiq.config.data_access``).
 """
 
 from __future__ import annotations
@@ -44,7 +44,7 @@ class PlatformPaths:
 
     project_root: Path
     raw_dir: Path
-    ground_truth_dir: Path
+    protected_dirs: tuple[Path, ...]
     database_path: Path
     sql_dir: Path
     output_dir: Path
@@ -75,7 +75,7 @@ class PlatformPaths:
         return cls(
             project_root=s.project_root,
             raw_dir=Path(raw_dir) if raw_dir else s.raw_dir,
-            ground_truth_dir=s.ground_truth_dir,
+            protected_dirs=s.protected_dirs,
             database_path=Path(database_path) if database_path else s.database_path,
             sql_dir=Path(sql_dir) if sql_dir else s.sql_dir,
             output_dir=Path(output_dir) if output_dir else s.exports_dir,
@@ -93,6 +93,9 @@ class Database:
     # -- lifecycle -------------------------------------------------------
     def connect(self, read_only: bool = False) -> duckdb.DuckDBPyConnection:
         if self._con is None:
+            if self.path.stem.lower() in SCHEMAS:
+                # DuckDB names the catalog after the file stem; 'bronze.duckdb' would make 'bronze' ambiguous.
+                raise DataPlatformError(f"the database file name must not be a schema name {SCHEMAS}: {self.path}")
             if not read_only:
                 self.path.parent.mkdir(parents=True, exist_ok=True)
             elif not self.path.exists():

@@ -97,6 +97,11 @@ class Settings(BaseSettings):
         return self.data_dir / "ground_truth"
 
     @property
+    def protected_dirs(self) -> tuple[Path, ...]:
+        """Evaluation-only directories that operational pipelines must never read."""
+        return (self.ground_truth_dir,)
+
+    @property
     def exports_dir(self) -> Path:
         return self.project_root / "exports"
 

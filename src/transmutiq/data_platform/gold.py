@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from transmutiq.config.logging_config import get_logger
-from transmutiq.data_generation.stage1.quality import LABEL_COLUMNS
+from transmutiq.config.data_access import EVALUATION_ONLY_TABLES, LABEL_COLUMN_NAMES, LABEL_NAME_FRAGMENTS
 from transmutiq.data_platform.database import Database, DataPlatformError, referenced_tables, sql_files
 from transmutiq.data_platform.quality import CheckCategory, QualityCheck, Severity
 
@@ -23,11 +23,8 @@ logger = get_logger(__name__)
 _HEADER_RE = re.compile(r"^--\s*(dataset|description|grain):\s*(.+?)\s*$", re.M)
 _STATEMENT_SPLIT_RE = re.compile(r"(?=^--\s*dataset:)", re.M)
 
-# Column or table names that would indicate ground-truth leakage into analytical outputs.
-GROUND_TRUTH_MARKERS: frozenset[str] = frozenset(LABEL_COLUMNS | {
-    "planted_errors", "communication_links", "relevant_fields", "detection_rule", "baseline_detected",
-    "independently_detectable", "expected_value", "actual_value", "interacts_with",
-})
+# Column or table names that would indicate label leakage into analytical outputs.
+LABEL_MARKERS: frozenset[str] = LABEL_COLUMN_NAMES | EVALUATION_ONLY_TABLES
 
 
 @dataclass(frozen=True)
@@ -108,7 +105,8 @@ def _currency_reconciliation(table: str, count_col: str | None, amount_col: str)
 
 
 def gold_checks() -> list[QualityCheck]:
-    gt_names = ", ".join(f"'{m}'" for m in sorted(GROUND_TRUTH_MARKERS))
+    gt_names = ", ".join(f"'{m}'" for m in sorted(LABEL_MARKERS))
+    fragments = " OR ".join(f"lower(table_name) LIKE '%{f}%'" for f in LABEL_NAME_FRAGMENTS)
     return [
         _grain("fact_invoice", "invoice_id", "SELECT count(*) FROM silver.invoices"),
         _grain("invoice_processing_times", "invoice_id", "SELECT count(*) FROM silver.invoices"),
@@ -192,12 +190,11 @@ def gold_checks() -> list[QualityCheck]:
         _check("non_negative_durations", "gold.approval_performance", Severity.MEDIUM,
                "Approval durations are not negative",
                "SELECT approval_id FROM gold.approval_performance WHERE duration_hours < 0 OR open_age_hours < 0"),
-        _check("no_ground_truth_columns", "gold", Severity.CRITICAL,
+        _check("no_label_columns", "gold", Severity.CRITICAL,
                "No Gold, Silver or Bronze table has a ground-truth label column or name",
                "SELECT table_schema || '.' || table_name || '.' || column_name FROM information_schema.columns "
                f"WHERE table_schema IN ('bronze', 'silver', 'gold') AND lower(column_name) IN ({gt_names}) "
                "UNION ALL SELECT table_schema || '.' || table_name FROM information_schema.tables "
                "WHERE table_schema IN ('bronze', 'silver', 'gold', 'metadata') "
-               "AND (lower(table_name) LIKE '%ground_truth%' OR lower(table_name) LIKE '%planted%' "
-               f"OR lower(table_name) IN ({gt_names}))"),
+               f"AND ({fragments} OR lower(table_name) IN ({gt_names}))"),
     ]

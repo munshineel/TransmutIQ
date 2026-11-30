@@ -22,7 +22,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="run_data_pipeline",
         description="Build the TransmutIQ Bronze/Silver/Gold DuckDB warehouse from the operational "
-                    "Stage 1 data (data/raw). Ground truth (data/ground_truth) is never read.",
+                    "Stage 1 data (data/raw). Ground-truth labels are never read.",
     )
     p.add_argument("--full-refresh", action="store_true",
                    help="delete the DuckDB file and rebuild every layer from the sources")

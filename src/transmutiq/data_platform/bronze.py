@@ -30,7 +30,7 @@ from transmutiq.config.logging_config import get_logger
 from transmutiq.data_platform.database import Database, DataPlatformError
 from transmutiq.data_platform.ingestion import (
     SourceFile,
-    assert_not_ground_truth,
+    assert_source_allowed,
     check_schema,
     count_source_records,
 )
@@ -139,9 +139,9 @@ def _log(db: Database, *, ingestion_id: str, execution_id: str, source: SourceFi
 
 
 def ingest_source(db: Database, source: SourceFile, execution_id: str, root: Path,
-                  incremental: bool = True, ground_truth_dir: Path | None = None) -> IngestionResult:
+                  incremental: bool = True, protected_dirs: tuple[Path, ...] = ()) -> IngestionResult:
     """Land one source file in ``bronze.<dataset>`` (replace semantics) and log the attempt."""
-    assert_not_ground_truth(source.path, ground_truth_dir)
+    assert_source_allowed(source.path, protected_dirs)
     ingestion_id = uuid.uuid4().hex
     started = time.perf_counter()
     ingested_at = utc_now()
@@ -196,9 +196,9 @@ def ingest_source(db: Database, source: SourceFile, execution_id: str, root: Pat
 
 
 def ingest_bronze(db: Database, sources: list[SourceFile], execution_id: str, root: Path,
-                  incremental: bool = True, ground_truth_dir: Path | None = None) -> list[IngestionResult]:
+                  incremental: bool = True, protected_dirs: tuple[Path, ...] = ()) -> list[IngestionResult]:
     ensure_metadata_tables(db)
-    return [ingest_source(db, s, execution_id, root, incremental, ground_truth_dir) for s in sources]
+    return [ingest_source(db, s, execution_id, root, incremental, protected_dirs) for s in sources]
 
 
 def reconcile_bronze(db: Database, sources: list[SourceFile], execution_id: str,
