@@ -93,6 +93,41 @@ def _schema_instruction(schema: type[BaseModel]) -> str:
     )
 
 
+_STRICT_UNSUPPORTED_KEYWORDS = frozenset({
+    "default", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minLength", "maxLength",
+    "pattern", "format", "minItems", "maxItems", "title", "examples",
+})
+
+
+def strict_json_schema(schema: type[BaseModel]) -> dict[str, Any]:
+    """JSON Schema for Groq strict structured outputs (constrained decoding).
+
+    Groq strict mode requires every property to be listed in ``required`` and
+    ``additionalProperties: false`` on every object; optional values are expressed
+    as nullable types. Validation keywords whose support is not documented for
+    strict mode (ranges, lengths, patterns, formats) are removed here; they stay in
+    the Pydantic model, which remains the authoritative check after decoding.
+    """
+
+    def clean(node: Any) -> Any:
+        if isinstance(node, dict):
+            out = {}
+            for key, value in node.items():
+                if key in ("properties", "$defs") and isinstance(value, dict):
+                    out[key] = {name: clean(sub) for name, sub in value.items()}  # names are not keywords
+                elif key not in _STRICT_UNSUPPORTED_KEYWORDS:
+                    out[key] = clean(value)
+            if out.get("type") == "object" or "properties" in out:
+                out["additionalProperties"] = False
+                out["required"] = list(out.get("properties", {}))
+            return out
+        if isinstance(node, list):
+            return [clean(v) for v in node]
+        return node
+
+    return clean(schema.model_json_schema())
+
+
 def _extract_json(text: str) -> Any:
     """Parse JSON, tolerating code fences or surrounding prose."""
     text = text.strip()
@@ -116,6 +151,8 @@ class LLMProvider(ABC):
     """Common interface implemented by all LLM providers."""
 
     name: str = "base"
+    #: Raw response of the most recent structured call (for provenance and cost reporting).
+    last_response: LLMResponse | None = None
 
     @property
     @abstractmethod
@@ -156,19 +193,28 @@ class LLMProvider(ABC):
         temperature: float | None = None,
         max_tokens: int | None = None,
         validation_retries: int = 1,
+        strict: bool = False,
     ) -> T:
         """Completion parsed and validated into ``schema``.
 
         If validation fails the model is asked once more (with the validation error)
-        before :class:`LLMResponseValidationError` is raised.
+        before :class:`LLMResponseValidationError` is raised. ``strict=True`` asks
+        providers that support it for constrained decoding (see :func:`strict_json_schema`);
+        the result is validated with Pydantic either way. The raw response of the last
+        call (model, token usage, attempts) is kept in :attr:`last_response`.
         """
         msgs = _normalize_messages(messages, system)
-        msgs.insert(0, ChatMessage(role="system", content=_schema_instruction(schema)))
+        if not strict:
+            # strict mode sends the schema as response_format and decoding is constrained to it,
+            # so repeating it in the prompt would only cost tokens (and rate-limit budget)
+            msgs.insert(0, ChatMessage(role="system", content=_schema_instruction(schema)))
         last_error: Exception | None = None
         for attempt in range(validation_retries + 1):
             response = self._complete(
-                msgs, temperature=temperature, max_tokens=max_tokens, response_schema=schema
+                msgs, temperature=temperature, max_tokens=max_tokens, response_schema=schema,
+                **({"strict": True} if strict else {}),
             )
+            self.last_response = response
             try:
                 return schema.model_validate(_extract_json(response.content))
             except (json.JSONDecodeError, ValidationError) as exc:
@@ -281,6 +327,7 @@ class GroqProvider(LLMProvider):
         temperature: float | None,
         max_tokens: int | None,
         response_schema: type[BaseModel] | None,
+        strict: bool = False,
     ) -> LLMResponse:
         kwargs: dict[str, Any] = {
             "temperature": self.settings.llm_temperature if temperature is None else temperature,
@@ -291,8 +338,10 @@ class GroqProvider(LLMProvider):
                 "type": "json_schema",
                 "json_schema": {
                     "name": response_schema.__name__,
-                    "schema": response_schema.model_json_schema(),
-                    "strict": False,  # Pydantic validation is the authoritative check
+                    # strict=True: constrained decoding (supported by the gpt-oss models on Groq).
+                    # Either way Pydantic validation is the authoritative check.
+                    "schema": strict_json_schema(response_schema) if strict else response_schema.model_json_schema(),
+                    "strict": strict,
                 },
             }
 
@@ -391,6 +440,7 @@ class MockLLMProvider(LLMProvider):
         temperature: float | None,
         max_tokens: int | None,
         response_schema: type[BaseModel] | None,
+        strict: bool = False,
     ) -> LLMResponse:
         self.calls.append(messages)
         digest = self._digest(messages)

@@ -11,6 +11,7 @@ from transmutiq.integrations.llm_provider import (
     LLMResponseValidationError,
     MockLLMProvider,
     get_llm_provider,
+    strict_json_schema,
 )
 
 __all__ = [
@@ -24,4 +25,5 @@ __all__ = [
     "LLMResponseValidationError",
     "MockLLMProvider",
     "get_llm_provider",
+    "strict_json_schema",
 ]
