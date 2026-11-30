@@ -17,7 +17,7 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 # Runtime dependencies of the completed stages. Later stages add theirs when they begin
-# (lxml/factur-x/pdfplumber/pytesseract in Stage 5, scikit-learn later).
+# (scikit-learn later). Stage 5 OCR uses the Tesseract *program* (optional system install, no Python wrapper).
 dependencies = [
     "groq>=1.0,<2",
     "pydantic>=2.8,<3",
@@ -34,12 +34,22 @@ dependencies = [
     # pm4py renders process maps through the Graphviz 'dot' program (optional system install).
     "pm4py>=2.7.11,<2.8",
     "matplotlib>=3.8,<4",
+    # Stage 5: invoice document intelligence (see DECISIONS.md ADR-046 and the licence table in
+    # docs/architecture/STAGE_5_DOCUMENT_INTELLIGENCE.md)
+    "lxml>=5.0,<7",          # secure, namespace-aware UBL/CII parsing (BSD-3-Clause)
+    "pdfplumber>=0.11,<0.12",  # PDF text layer with positions (MIT; pulls pdfminer.six, MIT)
+    "pypdf>=6.0,<8",         # PDF structure, encryption check, embedded files (BSD-3-Clause)
+    "pypdfium2>=4.18,<6",    # page rendering for OCR, no Poppler needed (Apache-2.0 / BSD-3-Clause)
+    "factur-x>=7.0,<8",      # Factur-X/ZUGFeRD profile detection + official XSDs, sample generation (BSD)
+    "pillow>=10,<14",        # images for OCR and scanned-style samples (MIT-CMU)
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8,<10",
     "pytest-cov>=5,<8",
+    # Stage 5: renders the synthetic sample PDFs (scripts/generate_invoice_samples.py) (BSD)
+    "reportlab>=4.0,<6",
 ]
 
 [project.scripts]
@@ -48,6 +58,7 @@ transmutiq-generate-stage1 = "transmutiq.data_generation.stage1.cli:main"
 transmutiq-pipeline = "transmutiq.data_platform.cli:main"
 transmutiq-discover = "transmutiq.discovery.cli:main"
 transmutiq-prioritize = "transmutiq.prioritization.cli:main"
+transmutiq-documents = "transmutiq.document_intelligence.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

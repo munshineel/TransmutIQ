@@ -1,7 +1,7 @@
-# TransmutIQ — runtime dependencies of the completed stages (0, 1, 2 and 3).
-# Tested on 2026-11-30 with Python 3.13 and the versions noted on the right.
-# Future-stage dependencies (lxml, factur-x, pdfplumber, pytesseract,
-# scikit-learn) are added only when their stage begins.
+# TransmutIQ — runtime dependencies of the completed stages (0 to 5).
+# Tested on 2026-11-30 with Python 3.13 and 3.11 and the versions noted on the right.
+# Future-stage dependencies (scikit-learn) are added only when their stage begins.
+# Stage 5 OCR additionally uses the Tesseract OCR *program* (optional system install; see README).
 
 groq>=1.0,<2                 # tested 1.7.0
 pydantic>=2.8,<3             # tested 2.13.5
@@ -14,7 +14,14 @@ plotly>=5.24,<8              # tested 7.2.0
 pyarrow>=17,<24              # tested 23.0.1 — Stage 1 Parquet export
 pm4py>=2.7.11,<2.8           # tested 2.7.23.15 — Stage 3 process mining (AGPL-3.0; maps need Graphviz 'dot')
 matplotlib>=3.8,<4           # tested 3.11.2 — Stage 3 static report charts
+lxml>=5.0,<7                 # tested 6.2.1 — Stage 5 secure UBL/CII XML parsing (BSD-3-Clause)
+pdfplumber>=0.11,<0.12       # tested 0.11.11 — Stage 5 PDF text layer (MIT; pdfminer.six MIT)
+pypdf>=6.0,<8                # tested 7.2.0 — Stage 5 PDF structure, encryption, embedded files (BSD-3-Clause)
+pypdfium2>=4.18,<6           # tested 5.15.2 — Stage 5 page rendering for OCR (Apache-2.0 / BSD-3-Clause)
+factur-x>=7.0,<8             # tested 7.10 — Stage 5 Factur-X/ZUGFeRD profiles + bundled official XSDs (BSD)
+pillow>=10,<14               # tested 13.0.0 — Stage 5 OCR images (MIT-CMU)
 
 # Development / testing
 pytest>=8,<10                # tested 9.1.1
 pytest-cov>=5,<8             # tested 7.1.0
+reportlab>=4.0,<6            # tested 5.1.2 — Stage 5 sample PDF generation only (BSD)
