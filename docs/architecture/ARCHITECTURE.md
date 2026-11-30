@@ -1,6 +1,6 @@
 # TransmutIQ Architecture
 
-Status: Stage 0. Components marked *(planned)* do not exist yet.
+Status: Stages 0–2 implemented. Components marked *(planned)* do not exist yet.
 
 ## Closed-loop flow
 
@@ -8,7 +8,7 @@ Status: Stage 0. Components marked *(planned)* do not exist yet.
                ┌──────────────────────────────────────────────────────────────┐
                │                      LAYER 1 — DATA PLATFORM                 │
  synthetic ──▶ │ data/raw ──▶ Bronze ──▶ Silver ──▶ Gold (SQL)  ──▶ exports/   │
- generator     │            (DuckDB + Parquet)        (planned, Stage 2)      │
+ generator     │            (DuckDB + Parquet)        (Stage 2, implemented)  │
  (Stage 0/1)   └───────────────┬───────────────────────────┬──────────────────┘
                                │                           │
                ┌───────────────▼─────────────┐   ┌─────────▼──────────────────┐
@@ -33,10 +33,10 @@ Status: Stage 0. Components marked *(planned)* do not exist yet.
 
 | Package | Stage | Status |
 |---|---|---|
-| `config` | 0 | Implemented: typed settings, logging with secret redaction |
+| `config` | 0 | Implemented: typed settings, logging with secret redaction; `data_access` names protected label locations (Stage 2) |
 | `integrations` | 0 | Implemented: `LLMProvider`, `GroqProvider`, `MockLLMProvider` |
 | `data_generation` | 0 → 1 | Initial generator implemented; full scale in Stage 1 |
-| `data_platform` | 2 | Planned |
+| `data_platform` | 2 | Implemented: Bronze/Silver/Gold pipeline, quality checks, exports ([details](STAGE_2_DATA_PLATFORM.md)) |
 | `discovery` | 3 | Planned |
 | `prioritization` | 4 | Planned |
 | `document_intelligence` | 5 | Planned |

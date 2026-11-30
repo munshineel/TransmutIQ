@@ -13,7 +13,7 @@ the real before/after impact.
 > Any resemblance to real companies or people is coincidental. Results produced
 > by this project are results on synthetic data, not on a real business.
 
-> **Project status: Stage 1 of 9 complete — foundation and synthetic data.** Only the items listed under
+> **Project status: Stages 0–2 complete — foundation, synthetic data and the Bronze/Silver/Gold data platform.** Only the items listed under
 > [Current implementation status](#current-implementation-status) exist today.
 > Everything else in this README describes the planned design.
 
@@ -121,8 +121,8 @@ so everything runs offline.
 |---|---|---|
 | 0 | Project foundation, docs, environment, Groq abstraction, initial generator | ✅ Complete |
 | 1 | Complete synthetic German company data and ground truth | ✅ Complete |
-| 2 | Bronze/Silver/Gold data platform (DuckDB + SQL) | ⏳ Next |
-| 3 | LLM-powered process discovery (Groq + pm4py) | Planned |
+| 2 | Bronze/Silver/Gold data platform (DuckDB + SQL) | ✅ Complete |
+| 3 | LLM-powered process discovery (Groq + pm4py) | ⏳ Next |
 | 4 | Opportunity scoring, ROI, Power BI-ready exports | Planned |
 | 5 | Invoice document intelligence (XRechnung, ZUGFeRD, PDF, scans) | Planned |
 | 6 | Intelligent AP exception agent | Planned |
@@ -165,8 +165,37 @@ Implemented and tested in Stage 1:
 * Details: [methodology](docs/methodology/SYNTHETIC_DATA_METHODOLOGY.md) ·
   [data model](docs/architecture/STAGE_1_DATA_MODEL.md).
 
-Not yet implemented: data platform, process discovery, scoring/ROI, document
-intelligence, exception agent, chatbot, simulation and dashboard.
+Implemented and tested in Stage 2:
+
+* **Medallion warehouse in DuckDB** (`transmutiq.data_platform`, `data/transmutiq.duckdb`, path
+  configurable with `DUCKDB_PATH` or `--db-path`): Bronze lands the 16 operational tables exactly as
+  delivered with lineage, SHA-256 checksums, manifest reconciliation and no duplicate appends; Silver
+  types and standardises them (IBAN mod-97, VAT ID check digits, invoice-number keys) and adds
+  business-anomaly flags without correcting anything; Gold builds 22 analytical datasets
+  (`fact_invoice`, dimensions, processing times, supplier and approval performance, exceptions,
+  activity statistics, automation inputs, monthly finance, AP KPIs) **in SQL only** (`sql/gold/`).
+* **Data quality framework**: technical defects (blocking) vs business anomalies (reported), stored in
+  `metadata.data_quality_results` and in a JSON/Markdown report. Reference build: PASS, 0 technical
+  failures in 243 checks; 42 business-anomaly checks flag 1,439 records.
+* **Pipeline and exports**: incremental by checksum (only changed sources reload), full refresh,
+  validate-only; CSV, Parquet and Power BI-ready exports with a manifest, all read back and verified.
+* **Ground truth stays out**: `data/ground_truth/` is never read; tests prove no label reaches DuckDB,
+  reports or exports.
+
+```bash
+python scripts/run_data_pipeline.py --full-refresh    # build data/transmutiq.duckdb and exports/ (~4 s)
+python scripts/run_data_pipeline.py                   # incremental re-run
+python scripts/run_data_pipeline.py --validate-only   # re-check the existing warehouse
+python scripts/run_data_pipeline.py --help            # all options
+```
+
+* Details: [architecture](docs/architecture/STAGE_2_DATA_PLATFORM.md) ·
+  [data quality](docs/methodology/DATA_QUALITY_METHODOLOGY.md) ·
+  [data dictionary](docs/methodology/DATA_DICTIONARY.md) ·
+  [Databricks preparation (untested)](sql/databricks/README.md).
+
+Not yet implemented: process discovery, scoring/ROI, document intelligence,
+exception agent, chatbot, simulation and dashboard.
 
 ## Repository layout
 
@@ -177,11 +206,12 @@ TransmutIQ/
 │   ├── config/               settings, logging                       (Stage 0)
 │   ├── integrations/         LLM provider (Groq + mock)              (Stage 0)
 │   ├── data_generation/      synthetic NordWerk generator            (Stage 0; stage1/ = Stage 1)
-│   ├── data_platform/  discovery/  prioritization/  document_intelligence/
-│   └── agents/  chatbot/  simulation/                                (Stages 2–8)
+│   ├── data_platform/        Bronze/Silver/Gold pipeline, quality, exports (Stage 2)
+│   ├── discovery/  prioritization/  document_intelligence/
+│   └── agents/  chatbot/  simulation/                                (Stages 3–8)
 ├── data/                     raw/ bronze/ silver/ gold/ invoices/ ground_truth/
-├── sql/                      bronze/ silver/ gold/ databricks/
-├── exports/                  csv/ parquet/ powerbi/
+├── sql/                      silver/ gold/ (Stage 2 transformations), databricks/ (untested prep)
+├── exports/                  csv/ parquet/ powerbi/ reports/ (generated, not committed)
 ├── docs/                     architecture/ methodology/ claude_prompts/
 ├── notebooks/  scripts/  tests/
 ├── PROJECT_BRIEF.md  BUILD_STATUS.md  DECISIONS.md

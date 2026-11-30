@@ -231,3 +231,135 @@ Windows checkout still holds CRLF files until it restores them once with
 `git rm -r -q --cached data && git checkout HEAD -- data`; until then the
 hash test fails with that instruction, while the loaded data is already
 correct.
+
+### ADR-020 — Medallion warehouse in one DuckDB file
+*2026-11-30 · Stage 2 · Accepted*
+
+**Context.** Stage 2 needs Bronze, Silver and Gold layers that run on a
+laptop, are easy to rebuild and can later move to Databricks.
+**Decision.** One DuckDB file (`data/transmutiq.duckdb`, configurable with
+`DUCKDB_PATH` or `--db-path`) with the schemas `bronze`, `silver`, `gold` and
+`metadata`. Parquet is an export format, not the storage layer. Orchestration
+is Python (`transmutiq.data_platform`); Silver and Gold logic is SQL files run
+in name order.
+**Consequences.** A full rebuild takes about 4 seconds and needs no server.
+The schema split maps 1:1 to Unity Catalog schemas (`sql/databricks/`).
+
+### ADR-021 — Bronze: all-VARCHAR landing with replace semantics
+*2026-11-30 · Stage 2 · Accepted*
+
+**Context.** Bronze must keep source data exactly as delivered and must
+never double-count records when the pipeline is re-run.
+**Decision.** CSV is read with the manifest's explicit column list, every
+column `VARCHAR`, no type detection; Parquet keeps its stored types. Each
+dataset is one Bronze table holding exactly one snapshot, replaced in a
+transaction when the file changes (Stage 1 files are full extracts). Lineage
+columns record row number, file, format, SHA-256, ingestion ID and time.
+Bronze counts are reconciled against an independent count and the manifest.
+**Consequences.** Malformed values reach Silver unchanged, where they are
+measured (`type_cast_failures`). Duplicate appends are impossible
+(`single_snapshot` check). History is kept in `metadata.ingestion_log`, not as
+multiple snapshots.
+
+### ADR-022 — Silver flags business anomalies and never corrects them
+*2026-11-30 · Stage 2 · Accepted*
+
+**Context.** The planted and emergent errors are what later stages must find
+and automate. Correcting them in Silver would remove the evidence.
+**Decision.** Silver standardises format only (trim, case, empty→NULL, IBAN and
+VAT ID format, CRLF→LF, typed casts). Suspicious content becomes boolean
+`dq_*` / `flag_*` columns; no row is corrected, dropped or deduplicated.
+Checks are classified as `technical_defect` (blocking when high or critical)
+or `business_anomaly` (reported, never blocking).
+**Consequences.** Silver row counts always equal Bronze. A run with many
+business anomalies still passes; a run with a broken key or reference fails.
+
+### ADR-023 — Gold only in SQL, with metadata headers
+*2026-11-30 · Stage 2 · Accepted*
+
+**Decision.** Every Gold dataset is created by a file in `sql/gold/` that
+starts with `-- dataset:`, `-- description:` and `-- grain:` comments. The
+pipeline parses these headers for the export manifest, Power BI model and
+data dictionary, and refuses files that create undeclared tables or declare
+tables they do not create. Monetary grains always include `currency`.
+Integer sums use `count(CASE ...)` or explicit `BIGINT` casts.
+**Consequences.** Gold logic is reviewable and portable (only `date_diff`,
+`strftime`, `range`, `isodow` need translation for Databricks). No HUGEINT
+columns reach Parquet or Power BI (`portable_column_types` check).
+
+### ADR-024 — Label protection routed through `config/data_access.py`
+*2026-11-30 · Stage 2 · Accepted*
+
+**Context.** The Stage 1 test that forbids ground-truth names outside
+`data_generation` and `config` (ADR-014) must keep passing, yet the pipeline
+needs to know which location to refuse.
+**Decision.** `transmutiq.config.data_access` is the only module that names
+the evaluation-only location and label markers. Source discovery and
+ingestion call `assert_operational_path()`, which refuses any path inside the
+protected directories or containing the protected folder name, even if a
+manifest lists it. Gold checks fail on label-like column names. Tests prove no
+label table, column or `GT-` identifier reaches DuckDB, reports or exports, a
+project without the label folder builds the same warehouse, and a full run
+never opens a file in it.
+**Consequences.** The Stage 1 rule stays unweakened. Precision and recall of
+the Stage 2 checks against the labels are measured only in a later,
+controlled evaluation.
+
+### ADR-025 — Generated warehouse, exports and reports are not committed
+*2026-11-30 · Stage 2 · Accepted*
+
+**Decision.** `*.duckdb`, `exports/csv|parquet|powerbi/*`, `exports/reports/`
+and `exports/export_manifest.json` are git-ignored (folders kept with
+`.gitkeep`). They are rebuilt in seconds from the committed data and SQL.
+The data dictionary is committed, and a test fails when it differs from the
+generated output.
+**Consequences.** No binary churn in Git. Anyone reproduces the exports with
+`python scripts/run_data_pipeline.py --full-refresh`.
+
+### ADR-026 — Incremental runs by checksum and transform fingerprint
+*2026-11-30 · Stage 2 · Accepted*
+
+**Decision.** In incremental mode a source is skipped when its SHA-256 and
+format equal the last successful load and its Bronze row count is intact.
+Silver and Gold are rebuilt when any source was reloaded, when a table is
+missing, or when the transform fingerprint (SHA-256 over all Silver and Gold
+SQL files plus parameters) differs from the last successful run. Checks and
+exports always run. `--full-refresh` deletes and rebuilds the database;
+`--validate-only` only re-checks.
+**Consequences.** Re-runs are fast and idempotent (tested: identical counts,
+16 `skipped_unchanged` log rows). Silver and Gold rebuilds are whole-layer,
+which is fine at this volume.
+
+### ADR-027 — DuckDB `>=1.3,<3` and the `lambda` syntax
+*2026-11-30 · Stage 2 · Accepted*
+
+**Context.** DuckDB 2.0 deprecates the arrow lambda (`x -> ...`) and removed
+`DuckDBPyRelation.fetchone()`.
+**Decision.** The IBAN and VAT ID macros use the `lambda x: ...` syntax
+(available from DuckDB 1.3), and Python code uses `con.execute().fetchone()`.
+The dependency floor is raised from `duckdb>=1.1,<3` to `duckdb>=1.3,<3`. No
+other dependency was added.
+**Consequences.** Tested with DuckDB 1.3.2 (Python 3.11) and 2.0.1 (Python
+3.11 and 3.13).
+
+### ADR-028 — Simplified expected VAT rate
+*2026-11-30 · Stage 2 · Accepted*
+
+**Decision.** `vat_rate_unexpected` compares the invoice rate with a simple
+rule: German supplier 19 %, or 7 % for the catering category; foreign
+supplier 0 % (EU reverse charge or non-EU supply). VAT IDs are validated by
+format for their own country prefix, plus the German MOD 11,10 check digit;
+VIES is not queried.
+**Consequences.** Good enough for the synthetic NordWerk data; real VAT
+determination (goods type, place of supply, special schemes) is out of scope
+and documented as a limitation.
+
+### ADR-029 — Databricks prepared, not required
+*2026-11-30 · Stage 2 · Accepted*
+
+**Decision.** `sql/databricks/` holds schema DDL, a Bronze `read_files`
+template, SQL UDF equivalents of every Silver macro, a translated Gold
+example and a mapping of every DuckDB-specific construct. PySpark is not
+installed; the approach is documented only.
+**Consequences.** Nothing in that folder is tested; the README says so. The
+DuckDB pipeline remains the reference implementation.
