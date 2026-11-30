@@ -1,6 +1,6 @@
-# TransmutIQ — runtime dependencies of the completed stages (0, 1 and 2).
+# TransmutIQ — runtime dependencies of the completed stages (0, 1, 2 and 3).
 # Tested on 2026-11-30 with Python 3.13 and the versions noted on the right.
-# Future-stage dependencies (pm4py, lxml, factur-x, pdfplumber, pytesseract,
+# Future-stage dependencies (lxml, factur-x, pdfplumber, pytesseract,
 # scikit-learn) are added only when their stage begins.
 
 groq>=1.0,<2                 # tested 1.7.0
@@ -12,6 +12,8 @@ pandas>=2.2,<4               # tested 3.0.5
 streamlit>=1.40,<2           # tested 1.67.0
 plotly>=5.24,<8              # tested 7.2.0
 pyarrow>=17,<24              # tested 23.0.1 — Stage 1 Parquet export
+pm4py>=2.7.11,<2.8           # tested 2.7.23.15 — Stage 3 process mining (AGPL-3.0; maps need Graphviz 'dot')
+matplotlib>=3.8,<4           # tested 3.11.2 — Stage 3 static report charts
 
 # Development / testing
 pytest>=8,<10                # tested 9.1.1

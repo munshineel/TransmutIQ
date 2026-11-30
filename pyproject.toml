@@ -17,7 +17,7 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 # Runtime dependencies of the completed stages. Later stages add theirs when they begin
-# (pm4py in Stage 3, lxml/factur-x/pdfplumber/pytesseract in Stage 5, scikit-learn later).
+# (lxml/factur-x/pdfplumber/pytesseract in Stage 5, scikit-learn later).
 dependencies = [
     "groq>=1.0,<2",
     "pydantic>=2.8,<3",
@@ -30,6 +30,10 @@ dependencies = [
     "plotly>=5.24,<8",
     # Stage 1: Parquet export of the synthetic dataset
     "pyarrow>=17,<24",
+    # Stage 3: process mining (AGPL-3.0, see DECISIONS.md ADR-031) and static report charts.
+    # pm4py renders process maps through the Graphviz 'dot' program (optional system install).
+    "pm4py>=2.7.11,<2.8",
+    "matplotlib>=3.8,<4",
 ]
 
 [project.optional-dependencies]
@@ -42,6 +46,7 @@ dev = [
 transmutiq-generate = "transmutiq.data_generation.generator:main"
 transmutiq-generate-stage1 = "transmutiq.data_generation.stage1.cli:main"
 transmutiq-pipeline = "transmutiq.data_platform.cli:main"
+transmutiq-discover = "transmutiq.discovery.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

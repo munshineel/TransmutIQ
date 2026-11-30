@@ -44,11 +44,11 @@ def test_all_sources_compile() -> None:
 
 
 def test_future_stage_dependencies_not_required() -> None:
-    """Stage 0 must not depend on later-stage libraries."""
+    """Dependencies of stages not yet built must not be declared (pm4py arrived in Stage 3)."""
     names = set()
     for line in (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines():
         line = line.split("#")[0].strip()
         if line:
             names.add(line.split(">")[0].split("<")[0].split("=")[0].strip().lower())
     assert names, "requirements.txt is empty"
-    assert not names & {"pm4py", "pdfplumber", "pytesseract", "scikit-learn", "factur-x", "lxml"}
+    assert not names & {"pdfplumber", "pytesseract", "scikit-learn", "factur-x", "lxml"}
