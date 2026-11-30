@@ -16,7 +16,7 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Operating System :: OS Independent",
 ]
-# Stage 0 runtime dependencies only. Later stages add theirs when they begin
+# Runtime dependencies of the completed stages. Later stages add theirs when they begin
 # (pm4py in Stage 3, lxml/factur-x/pdfplumber/pytesseract in Stage 5, scikit-learn later).
 dependencies = [
     "groq>=1.0,<2",
@@ -27,6 +27,8 @@ dependencies = [
     "pandas>=2.2,<4",
     "streamlit>=1.40,<2",
     "plotly>=5.24,<8",
+    # Stage 1: Parquet export of the synthetic dataset
+    "pyarrow>=17,<24",
 ]
 
 [project.optional-dependencies]
@@ -37,6 +39,7 @@ dev = [
 
 [project.scripts]
 transmutiq-generate = "transmutiq.data_generation.generator:main"
+transmutiq-generate-stage1 = "transmutiq.data_generation.stage1.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
