@@ -29,3 +29,18 @@ def dataset():  # -> SyntheticDataset
     from transmutiq.data_generation.generator import NordWerkGenerator
 
     return NordWerkGenerator(seed=42).generate()
+
+
+@pytest.fixture(scope="session")
+def stage1_dataset():  # -> Stage1Dataset (default configuration, seed 42)
+    from transmutiq.data_generation.stage1.generator import generate_dataset
+
+    return generate_dataset()
+
+
+@pytest.fixture(scope="session")
+def stage1_small():  # -> Stage1Dataset (small profile for fast round-trip tests)
+    from transmutiq.data_generation.stage1.config import SMALL_PROFILE, GenerationConfig
+    from transmutiq.data_generation.stage1.generator import generate_dataset
+
+    return generate_dataset(GenerationConfig(**SMALL_PROFILE))
