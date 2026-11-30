@@ -6,7 +6,7 @@ stage's state changes). Read together with [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 | Stage | Title | Status |
 |---|---|---|
 | 0 | Project initialization and foundation | ✅ COMPLETE (2026-11-30) |
-| 1 | Complete synthetic German company data generation and ground truth | ⚪ NOT STARTED |
+| 1 | Complete synthetic German company data generation and ground truth | ✅ COMPLETE (2026-11-30) |
 | 2 | Bronze/Silver/Gold data platform with DuckDB and SQL | ⚪ NOT STARTED |
 | 3 | LLM-powered process discovery using Groq and pm4py | ⚪ NOT STARTED |
 | 4 | Automation opportunity scoring, ROI and Power BI-ready exports | ⚪ NOT STARTED |
@@ -72,12 +72,98 @@ prompt to docs/claude_prompts/STAGE_1.md and build on src/transmutiq/data_genera
 
 ## Stage 1 — Complete synthetic German company data generation and ground truth
 
-**Status:** ⚪ NOT STARTED
-**Objectives.** Full-scale NordWerk GmbH dataset (suppliers and master records,
-invoices, POs, goods receipts, employees and approval roles, e-mails, support
-tickets, process events) with planted errors and separate ground truth.
-**Completed work.** —  **Pending work.** All.  **Test results.** —
-**Known issues.** —  **Next action.** Await the detailed Stage 1 prompt.
+**Status:** ✅ COMPLETE (started and completed 2026-11-30)
+
+**Objectives.** Full-scale, reproducible synthetic AP history for the fictional
+NordWerk GmbH with 16 planted error categories, separate ground truth, a data
+quality report, CSV/Parquet export, a configurable CLI and tests.
+Prompt: [docs/claude_prompts/STAGE_1.md](docs/claude_prompts/STAGE_1.md).
+
+**Completed work.**
+- Package `src/transmutiq/data_generation/stage1/`: `models.py` (Pydantic
+  models), `config.py` (`GenerationConfig`, small profile, error rates),
+  `reference.py`, `identifiers.py` (IBAN / VAT-ID / BIC), `specs.py`,
+  `generator.py` (generation, planting, as-is AP simulation), `communications.py`
+  (DE/EN templates), `quality.py` (oracle and quality report), `export.py`
+  (CSV/Parquet, manifests, loaders with ground-truth guard), `documents.py`
+  (sample invoices), `cli.py`.
+- `scripts/generate_synthetic_data.py`; console script `transmutiq-generate-stage1`.
+- Generated dataset committed: `data/raw/<table>/` (CSV + Parquet,
+  `manifest.json`), `data/ground_truth/` (labels, communication links,
+  generation metadata, quality report), `data/invoices/stage1_samples/`.
+  Stage 0 data in `data/raw/stage0` and `data/ground_truth/stage0` unchanged.
+- Docs: `docs/methodology/SYNTHETIC_DATA_METHODOLOGY.md`,
+  `docs/architecture/STAGE_1_DATA_MODEL.md`, ADR-013 to ADR-018, README.
+- Dependency added: `pyarrow>=17,<24` (tested 23.0.1). Stage 0 change: two
+  supplier categories (office supplies, catering) added to `SupplierCategory`.
+
+**Dataset (seed 42, 2025-01-01 to 2026-06-30, snapshot 2026-06-30).**
+
+| Entity | Records | Minimum |
+|---|---:|---:|
+| Suppliers / supplier master records | 120 / 120 | 100 / 100 |
+| Employees / departments | 30 / 5 | 25 / 5 |
+| Purchase orders (+ 585 lines) | 320 | 200 |
+| Goods receipts (+ 713 lines) | 360 | 200 |
+| Invoices (+ 1,308 lines) | 720 | 500 |
+| Approvals | 567 | 200 |
+| Payments (simulated) | 700 | 200 |
+| E-mails / support tickets | 675 / 160 | 200 / 100 |
+| Process events (52 variants) | 7,584 | 2,000 |
+| Ground-truth records (all 16 categories) | 283 (176 planted, 107 emergent) | — |
+| Communication links (ground truth) | 835 | — |
+
+Labels by category: delayed_approval 24, duplicate_invoice 14,
+duplicate_payment_reference 7, goods_receipt_discrepancy 11,
+inconsistent_supplier_information 15, incorrect_invoice_reference 9,
+incorrect_line_item_totals 10, incorrect_vat_amount 12, incorrect_vat_rate 12,
+invalid_iban 8, invoice_po_amount_mismatch 15, missing_goods_receipt 9,
+missing_purchase_order 11, missing_supplier_master_data 6, overdue_invoice 31,
+rework_loop 89.
+
+**Quality report (seed 42).** PASS: 0 generator defects, 0 duplicate keys,
+0 unexpected integrity or financial findings (all broken references and wrong
+amounts are explained by labels), 0 invalid dates, 0 oracle disagreements,
+0 leakage findings, all minimums met. Also PASS with 0 defects for seeds 1, 7
+and 2026 (small profile), custom sizes, and a 2,500-invoice run.
+
+**Reproducibility.** Regenerating with the same configuration gives identical
+records (tested); the committed dataset equals the generator output (tested,
+on Python 3.13 and 3.11); two CLI runs produced byte-identical CSV and JSON
+files apart from `run_metadata.json`; a different seed gives different data.
+Parquet is written and round-trips (logically identical; bytes depend on the
+pyarrow version, so not hashed).
+
+**Test results (executed 2026-11-30, cloud container).**
+- Python 3.13.18: `pytest` → 191 passed, 1 skipped (opt-in live Groq test).
+- Python 3.11.18 (fresh venv, `pip install -e ".[dev]"`): 191 passed, 1 skipped.
+- Stage 1 test files alone (`tests/test_stage1_*.py`): 79 tests, all passed.
+- `python -m compileall -q src scripts tests`: OK.
+- `python scripts/check_secrets.py`: no secrets found; `.env` ignored.
+
+**Known issues / limitations.**
+- Data is synthetic; distributions are design choices, not real-company estimates.
+- Sample UBL files are simplified, not validated against the XRechnung schematron;
+  real PDF/ZUGFeRD files and scanned images are Stage 5 work.
+- The e-mail count (675) exceeds the configured base (420) because supplier
+  queries produce replies; this is intended.
+- The seed-42 dataset contains no CHF invoices (the generator supports them).
+
+**Git.** Pushed to `origin/main` (https://github.com/munshineel/TransmutIQ) and
+verified with `git fetch` (local HEAD = `origin/main` = `1fa45c1`):
+`50421cb` docs: save the full Stage 1 prompt ·
+`94a0a87` feat(stage1): add validated data models, configuration and identifier helpers ·
+`1a3cd20` feat(stage1): generate the NordWerk AP dataset with planted errors and ground truth ·
+`acc0677` feat(stage1): add CSV/Parquet export, sample invoice documents and CLI ·
+`3ee227d` test(stage1): cover models, counts, integrity, ground truth, quality, export and CLI ·
+`78f559f` data: add the generated Stage 1 dataset (seed 42) ·
+`1fa45c1` docs: document Stage 1 methodology, data model and decisions.
+This status update is the commit that follows `1fa45c1`.
+
+**Next action.** Stage 2 — Bronze/Silver/Gold data platform with DuckDB and SQL,
+after the owner reviews Stage 1 and sends the Stage 2 prompt. Resume: read
+PROJECT_BRIEF.md and this file, then docs/claude_prompts/STAGE_2.md; ingest from
+`data/raw/` only (never `data/ground_truth/`).
 
 ## Stage 2 — Bronze/Silver/Gold data platform with DuckDB and SQL
 
@@ -85,7 +171,7 @@ tickets, process events) with planted errors and separate ground truth.
 **Objectives.** Medallion layers on DuckDB/Parquet; Gold transformations in
 SQL; optional Databricks preparation.
 **Completed work.** —  **Pending work.** All.  **Test results.** —
-**Known issues.** —  **Next action.** After Stage 1.
+**Known issues.** —  **Next action.** Await the owner's Stage 2 prompt.
 
 ## Stage 3 — LLM-powered process discovery using Groq and pm4py
 
