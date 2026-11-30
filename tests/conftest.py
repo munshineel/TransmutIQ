@@ -67,3 +67,18 @@ def raw_copy(tmp_path):
     from tests.stage2_support import copy_raw
 
     return copy_raw(tmp_path / "project")
+
+
+# ---------------------------------------------------------------------------
+# Stage 3 (process discovery) fixtures
+# ---------------------------------------------------------------------------
+@pytest.fixture(scope="session")
+def discovery_run(warehouse, tmp_path_factory: pytest.TempPathFactory):
+    """A mock-mode discovery run on a private copy of the Stage 2 warehouse (the session warehouse stays Stage 2-only)."""
+    from tests.stage3_support import DiscoveryRun, copy_warehouse, run_mock_discovery
+
+    root = tmp_path_factory.mktemp("stage3_discovery")
+    db = copy_warehouse(warehouse.db_path, root)
+    result = run_mock_discovery(db, root / "exports")
+    assert result.ok, result.error
+    return DiscoveryRun(root, db, root / "exports", result)
