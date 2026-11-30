@@ -13,7 +13,7 @@ the real before/after impact.
 > Any resemblance to real companies or people is coincidental. Results produced
 > by this project are results on synthetic data, not on a real business.
 
-> **Project status: Stages 0–2 complete — foundation, synthetic data and the Bronze/Silver/Gold data platform.** Only the items listed under
+> **Project status: Stages 0–3 complete — foundation, synthetic data, the Bronze/Silver/Gold data platform and process discovery.** Only the items listed under
 > [Current implementation status](#current-implementation-status) exist today.
 > Everything else in this README describes the planned design.
 
@@ -66,9 +66,9 @@ decisions are simulated.
 | Core | Python 3.11+, SQL, Pydantic v2, pydantic-settings |
 | Data | DuckDB, Pandas, Parquet |
 | AI | Groq API (default `openai/gpt-oss-120b`), deterministic mock provider |
-| Process mining | pm4py *(added in Stage 3)* |
+| Process mining | pm4py (Stage 3), Graphviz *(optional, renders process maps)* |
 | Documents | lxml, Factur-X, pdfplumber, Tesseract *(added in Stage 5)* |
-| App & viz | Streamlit, Plotly |
+| App & viz | matplotlib (Stage 3 charts), Streamlit, Plotly *(Stage 8)* |
 | Quality | pytest, pytest-cov |
 | Optional / future | Databricks Free Edition, Power BI, Azure, Docker, CI/CD |
 
@@ -122,8 +122,8 @@ so everything runs offline.
 | 0 | Project foundation, docs, environment, Groq abstraction, initial generator | ✅ Complete |
 | 1 | Complete synthetic German company data and ground truth | ✅ Complete |
 | 2 | Bronze/Silver/Gold data platform (DuckDB + SQL) | ✅ Complete |
-| 3 | LLM-powered process discovery (Groq + pm4py) | ⏳ Next |
-| 4 | Opportunity scoring, ROI, Power BI-ready exports | Planned |
+| 3 | LLM-powered process discovery (Groq + pm4py) | ✅ Complete |
+| 4 | Opportunity scoring, ROI, Power BI-ready exports | ⏳ Next |
 | 5 | Invoice document intelligence (XRechnung, ZUGFeRD, PDF, scans) | Planned |
 | 6 | Intelligent AP exception agent | Planned |
 | 7 | German/English invoice-status chatbot | Planned |
@@ -194,8 +194,38 @@ python scripts/run_data_pipeline.py --help            # all options
   [data dictionary](docs/methodology/DATA_DICTIONARY.md) ·
   [Databricks preparation (untested)](sql/databricks/README.md).
 
-Not yet implemented: process discovery, scoring/ROI, document intelligence,
-exception agent, chatbot, simulation and dashboard.
+Implemented and tested in Stage 3:
+
+* **Process discovery** (`transmutiq.discovery`): the 7,584 recorded process events are combined with events
+  extracted from the 835 e-mails and support tickets, validated (accepted, accepted with warnings, rejected,
+  duplicate candidate; nothing deleted) and mined with **pm4py**: directly-follows graphs, variants,
+  Inductive Miner process tree and Petri net, token-based replay. Timestamps are never invented: an event is
+  mined only when its time is recorded, is the communication itself, or is stated in the text.
+* **Two extractors, one contract**: Groq (`openai/gpt-oss-120b`, strict JSON schema, retries, rate-limit
+  pacing, cache, circuit breaker) or deterministic rules (mock mode, no credentials, clearly labelled).
+  Reference mock run: 994 events extracted, 127 mined; mining log 7,711 events, 720 cases, 27 activities,
+  84 variants; 3 bottlenecks by a documented rule. A bounded live Groq sample (40 records) agreed with the
+  rules on 82.5% of records.
+* **25 Gold datasets in SQL** (`sql/discovery/`): event logs, variants, activity statistics, waiting times,
+  bottlenecks, approval delays, rework, deviations and a quality summary; 38 output checks per run.
+* **Outputs** in `exports/process_discovery/`: process maps (PNG/SVG with Graphviz, `.dot` otherwise),
+  8 charts, CSV/Parquet, XES event log, JSON summary and a Markdown quality report. Ground truth is never read.
+
+```bash
+python scripts/run_process_discovery.py --mock          # full run without credentials (~11 s)
+python scripts/run_process_discovery.py --groq --limit 40 --llm-min-interval 20   # bounded live Groq sample
+python scripts/run_process_discovery.py --help
+```
+
+Process maps need the Graphviz `dot` program (optional). Windows: `winget install graphviz` (or the
+installer from graphviz.org, adding its `bin` folder to `PATH`); macOS: `brew install graphviz`;
+Debian/Ubuntu: `sudo apt install graphviz`. Without it, the maps are written as `.dot` files only.
+
+* Details: [architecture](docs/architecture/STAGE_3_PROCESS_DISCOVERY.md) ·
+  [methodology](docs/methodology/PROCESS_DISCOVERY_METHODOLOGY.md).
+
+Not yet implemented: scoring/ROI, document intelligence, exception agent, chatbot,
+simulation and dashboard.
 
 ## Repository layout
 
@@ -207,11 +237,12 @@ TransmutIQ/
 │   ├── integrations/         LLM provider (Groq + mock)              (Stage 0)
 │   ├── data_generation/      synthetic NordWerk generator            (Stage 0; stage1/ = Stage 1)
 │   ├── data_platform/        Bronze/Silver/Gold pipeline, quality, exports (Stage 2)
-│   ├── discovery/  prioritization/  document_intelligence/
-│   └── agents/  chatbot/  simulation/                                (Stages 3–8)
+│   ├── discovery/            Groq/rules extraction, pm4py discovery, charts (Stage 3)
+│   ├── prioritization/  document_intelligence/
+│   └── agents/  chatbot/  simulation/                                (Stages 4–8)
 ├── data/                     raw/ bronze/ silver/ gold/ invoices/ ground_truth/
-├── sql/                      silver/ gold/ (Stage 2 transformations), databricks/ (untested prep)
-├── exports/                  csv/ parquet/ powerbi/ reports/ (generated, not committed)
+├── sql/                      silver/ gold/ (Stage 2), discovery/ (Stage 3 Gold), databricks/ (untested prep)
+├── exports/                  csv/ parquet/ powerbi/ reports/ process_discovery/ (generated, not committed)
 ├── docs/                     architecture/ methodology/ claude_prompts/
 ├── notebooks/  scripts/  tests/
 ├── PROJECT_BRIEF.md  BUILD_STATUS.md  DECISIONS.md

@@ -363,3 +363,108 @@ example and a mapping of every DuckDB-specific construct. PySpark is not
 installed; the approach is documented only.
 **Consequences.** Nothing in that folder is tested; the README says so. The
 DuckDB pipeline remains the reference implementation.
+
+## Stage 3 — Process discovery
+
+### ADR-030 — Event model with explicit timestamp quality
+*2026-11-30 · Stage 3 · Accepted*
+
+**Context.** Communications describe events whose time is often not the send
+time ("waiting since 07.03.", "the bank returned the payment"). Mining needs
+precise times; inventing them would fabricate process behaviour.
+**Decision.** The extractor reports only a *timestamp basis*; code resolves the
+time. `timestamp_quality` is one of recorded, source_record, explicit_datetime
+(mined) or explicit_date, upper_bound, unknown (kept, not mined). Stated dates
+must be written in the text and must not lie after the message. Every event
+carries full provenance (source type and record, method, model, prompt
+version, evidence, case-link method) and a validation status: accepted,
+accepted_with_warnings, rejected or duplicate_candidate. Nothing is deleted.
+**Consequences.** Only 127 of 994 extracted events (mock run) are mined; the
+rest stay visible in `gold.discovered_events` with the reason.
+
+### ADR-031 — Deterministic rules as mock mode; Groq with strict JSON schema
+*2026-11-30 · Stage 3 · Accepted*
+
+**Context.** The pipeline must run without credentials, reproducibly, and must
+never present mock output as LLM output. The generic `MockLLMProvider`
+fills strings with placeholders, which cannot represent real events.
+**Decision.** Mock mode uses a deterministic phrase-rule extractor
+(`discovery/rules.py`) that returns the same `EventCandidate` model as Groq and
+passes the same resolution and validation; events are labelled
+`deterministic_rules` with no model. The existing `GroqProvider` is extended
+(not duplicated) with strict structured outputs (`strict_json_schema`,
+`complete_structured(strict=True)`), model `openai/gpt-oss-120b`, temperature 0,
+one validation retry, a circuit breaker after 5 consecutive failures, pacing
+(`--llm-min-interval`) and a content-hashed DuckDB cache. The extractor never
+sees the mailbox/ticket category, which is used afterwards only for a
+category-consistency plausibility check. Groq runs also run the rules on the
+same records and report agreement.
+**Consequences.** Full-dataset runs use mock mode; live Groq is run on a
+bounded sample because of the free-tier limit (8,000 tokens per minute). The
+rules fit the synthetic phrasing and would need rework for real mail.
+
+### ADR-032 — pm4py for discovery, Graphviz optional
+*2026-11-30 · Stage 3 · Accepted*
+
+**Decision.** Add `pm4py>=2.7.11,<2.8` (tested 2.7.23.15) for log
+construction, DFG, performance DFG, variants, Inductive Miner, Petri net
+conversion and token-based replay. pm4py is AGPL-3.0; TransmutIQ is a
+non-distributed portfolio project, and this is recorded so the licence is
+reviewed before any commercial use. pm4py's map renderers need the Graphviz
+`dot` binary, which is not a Python package: when it is missing the pipeline
+writes `.dot` sources only and notes how to install it (`winget install
+graphviz` on Windows).
+**Consequences.** Maps render as PNG/SVG where Graphviz is installed (it is in
+the build container); all other outputs never depend on it.
+
+### ADR-033 — matplotlib for static charts
+*2026-11-30 · Stage 3 · Accepted*
+
+**Context.** Plotly is already planned for the Stage 8 dashboard, but writing
+static PNGs with Plotly needs Kaleido and a headless browser.
+**Decision.** Add `matplotlib>=3.8,<4` (tested 3.11.2; already a transitive
+dependency of pm4py) with the non-interactive Agg backend for the 8 Stage 3
+charts.
+**Consequences.** No browser dependency; charts render identically on Windows,
+macOS and Linux.
+
+### ADR-034 — Stage 3 Gold in `sql/discovery/`, coexisting with Stage 2
+*2026-11-30 · Stage 3 · Accepted*
+
+**Decision.** All 25 Stage 3 Gold datasets are SQL files in `sql/discovery/`
+with the Stage 2 metadata headers; Python writes only `discovery.*` staging
+tables (event log, extraction log and cache, pm4py results, run info). The
+Stage 2 Gold runner lists `discovery` as a later-stage directory: it neither
+runs those files nor flags their tables as undeclared, and the data dictionary
+documents Stage 2 Gold only. Each run replaces its outputs; the extraction cache
+and run history persist.
+**Consequences.** Stage 2 reruns leave Stage 3 tables untouched (tested);
+Stage 3 reruns do not inflate counts (tested). After a Stage 2 full refresh,
+rerun Stage 3 to refresh its tables.
+
+### ADR-035 — Duplicates across sources and approval levels
+*2026-11-30 · Stage 3 · Accepted*
+
+**Decision.** An extracted event is a duplicate candidate of a higher-priority
+event (operational first) of the same case and the same business event within
+120 minutes (same date for date-only events; 30 days before the bound for
+upper-bound events). Two pairs of activities count as the same business event
+(goods-receipt request/confirmation vs internal clarification
+request/received). The approval level ("Stufe N") is parsed so that
+sequential approval levels are not counted as rework.
+**Consequences.** Without the level, 135 multi-level cases were wrongly
+reported as repeated approvals. Identical genuine events inside the window
+would be flagged (never deleted).
+
+### ADR-036 — Documented bottleneck rule with term-driven waits
+*2026-11-30 · Stage 3 · Accepted*
+
+**Decision.** `is_bottleneck = affected cases >= 20 AND (median >= 48 h OR
+(P90 >= 120 h AND share over 72 h >= 25 %)) AND NOT term_driven_wait`, where a
+payment step is term-driven if at least 90 % of payments are made on or before
+the due date. Thresholds are `DiscoveryOptions` fields passed to SQL as
+variables and recorded in the run summary; bottlenecks are ranked by elapsed
+case-hours. Durations are labelled observed elapsed time, never processing
+time.
+**Consequences.** Posting to payment (median 531 h, 96 % paid on time) is not
+reported as a bottleneck; supplier clarification waits and payment chases are.
