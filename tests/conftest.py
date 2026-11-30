@@ -15,7 +15,8 @@ def _isolate_settings(request: pytest.FixtureRequest, monkeypatch: pytest.Monkey
     get_settings.cache_clear()
     if request.node.get_closest_marker("live"):
         return
-    for var in ("GROQ_API_KEY", "LLM_MODE", "GROQ_MODEL", "GROQ_FALLBACK_MODEL", "LOG_LEVEL", "RANDOM_SEED"):
+    for var in ("GROQ_API_KEY", "LLM_MODE", "GROQ_MODEL", "GROQ_FALLBACK_MODEL", "LOG_LEVEL", "RANDOM_SEED",
+                "DUCKDB_PATH"):
         monkeypatch.delenv(var, raising=False)
     get_settings.cache_clear()
 

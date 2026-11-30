@@ -54,6 +54,8 @@ class Settings(BaseSettings):
 
     # --- Paths (overridable, default to the repository layout) ---
     project_root: Path = Field(default=PROJECT_ROOT)
+    # Stage 2: persistent DuckDB warehouse. Relative paths resolve against project_root.
+    duckdb_path: Path = Field(default=Path("data") / "transmutiq.duckdb")
 
     @field_validator("groq_api_key", mode="before")
     @classmethod
@@ -97,6 +99,16 @@ class Settings(BaseSettings):
     @property
     def exports_dir(self) -> Path:
         return self.project_root / "exports"
+
+    @property
+    def database_path(self) -> Path:
+        """Absolute path of the DuckDB warehouse (``DUCKDB_PATH`` overrides the default)."""
+        path = Path(self.duckdb_path)
+        return path if path.is_absolute() else self.project_root / path
+
+    @property
+    def sql_dir(self) -> Path:
+        return self.project_root / "sql"
 
     def safe_summary(self) -> dict[str, object]:
         """A loggable summary that never contains secret values."""

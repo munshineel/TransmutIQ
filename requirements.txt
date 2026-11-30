@@ -1,4 +1,4 @@
-# TransmutIQ — runtime dependencies of the completed stages (0 and 1).
+# TransmutIQ — runtime dependencies of the completed stages (0, 1 and 2).
 # Tested on 2026-11-30 with Python 3.13 and the versions noted on the right.
 # Future-stage dependencies (pm4py, lxml, factur-x, pdfplumber, pytesseract,
 # scikit-learn) are added only when their stage begins.
@@ -7,7 +7,7 @@ groq>=1.0,<2                 # tested 1.7.0
 pydantic>=2.8,<3             # tested 2.13.5
 pydantic-settings>=2.4,<3    # tested 2.16.3
 python-dotenv>=1.0,<2        # tested 1.2.3
-duckdb>=1.1,<3               # tested 2.0.1
+duckdb>=1.3,<3               # tested 2.0.1 — Stage 2 needs >=1.3 (lambda syntax)
 pandas>=2.2,<4               # tested 3.0.5
 streamlit>=1.40,<2           # tested 1.67.0
 plotly>=5.24,<8              # tested 7.2.0
