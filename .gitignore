@@ -55,3 +55,6 @@ tmp/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# --- Stage 3 generated outputs (rebuild with: python scripts/run_process_discovery.py) ---
+exports/process_discovery/

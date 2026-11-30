@@ -534,15 +534,21 @@ def generate_data_dictionary(db: Database, sql_dir: Path, manifest_path: Path) -
         "## Contents",
         "",
     ]
+    def tables_of(schema: str) -> list[str]:
+        # Stage 2 scope: Gold tables declared in sql/gold (Stage 3 tables are documented in
+        # docs/architecture/STAGE_3_PROCESS_DISCOVERY.md and the Stage 3 export manifest).
+        names = db.list_tables(schema)
+        return [t for t in names if t in gold] if schema == "gold" else names
+
     for schema in ("bronze", "silver", "gold"):
-        tables = db.list_tables(schema)
+        tables = tables_of(schema)
         lines.append(f"* **{LAYER_TEXT[schema][0]}** ({len(tables)} tables): "
                      + ", ".join(f"[{schema}.{t}](#{schema}{t.replace('_', '')})" for t in tables))
     lines.append("")
     for schema in ("bronze", "silver", "gold"):
         title, text = LAYER_TEXT[schema]
         lines += [f"## {title} layer", "", text, ""]
-        for table in db.list_tables(schema):
+        for table in tables_of(schema):
             source_table = table if table in contract else None
             if schema == "bronze":
                 source = f"`data/raw/{table}/{table}.csv` (or `.parquet`)"

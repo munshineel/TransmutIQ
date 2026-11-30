@@ -23,6 +23,9 @@ logger = get_logger(__name__)
 _HEADER_RE = re.compile(r"^--\s*(dataset|description|grain):\s*(.+?)\s*$", re.M)
 _STATEMENT_SPLIT_RE = re.compile(r"(?=^--\s*dataset:)", re.M)
 
+#: SQL folders (siblings of sql/gold) whose files declare Gold datasets owned by later stages.
+LATER_STAGE_GOLD_DIRS: tuple[str, ...] = ("discovery",)
+
 # Column or table names that would indicate label leakage into analytical outputs.
 LABEL_MARKERS: frozenset[str] = LABEL_COLUMN_NAMES | EVALUATION_ONLY_TABLES
 
@@ -69,7 +72,11 @@ def run_gold(db: Database, sql_dir: Path) -> list[GoldDataset]:
     missing = [d.table for d in datasets if not db.table_exists("gold", d.name)]
     if missing:
         raise DataPlatformError(f"Gold SQL declared datasets that were not created: {missing}")
-    undeclared = sorted(set(db.list_tables("gold")) - {d.name for d in datasets})
+    # Gold tables of later stages (Stage 3: sql/discovery) are declared in their own SQL folders and are
+    # rebuilt by their own pipelines; they are not "undeclared" and are left untouched here.
+    later_stage = {d.name for sub in LATER_STAGE_GOLD_DIRS if (sql_dir.parent / sub).is_dir()
+                   for d in parse_gold_datasets(sql_dir.parent / sub)}
+    undeclared = sorted(set(db.list_tables("gold")) - {d.name for d in datasets} - later_stage)
     if undeclared:
         raise DataPlatformError(f"Gold tables without a '-- dataset:' header: {undeclared}")
     logger.info("gold: %d datasets built", len(datasets))
