@@ -66,6 +66,9 @@ class SupplierCategory(str, Enum):
     PACKAGING = "packaging"
     ENERGY = "energy"
     FACILITY_SERVICES = "facility_services"
+    # Added in Stage 1 (Stage 0 does not use them):
+    OFFICE_SUPPLIES = "office_supplies"
+    CATERING = "catering"  # canteen food supplies -> reduced 7% VAT in Germany
 
 
 class InvoiceFormat(str, Enum):
