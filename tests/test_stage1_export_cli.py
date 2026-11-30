@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -190,3 +193,51 @@ def test_committed_dataset_matches_generator() -> None:
     regenerated = generate_dataset(GenerationConfig(**manifest["configuration"]))
     assert committed.model_dump() == regenerated.model_dump()
     assert manifest["synthetic"] is True
+
+
+# --- line endings (Windows checkouts) ---------------------------------------------------------------
+def test_generated_text_never_contains_carriage_returns(stage1_small: Stage1Dataset) -> None:
+    """CRLF normalisation on load is only lossless if the generator never writes '\r' itself."""
+    dumped = json.dumps(stage1_small.model_dump(mode="json"), ensure_ascii=False)
+    assert "\\r" not in dumped
+
+
+def test_csv_load_is_immune_to_crlf_conversion(written: Path, stage1_small: Stage1Dataset,
+                                                 tmp_path: Path) -> None:
+    """Regression: Git with core.autocrlf=true turns LF into CRLF, also inside quoted e-mail bodies."""
+    shutil.copytree(written, tmp_path / "crlf")
+    converted = 0
+    for path in (tmp_path / "crlf").rglob("*.csv"):
+        data = path.read_bytes()
+        path.write_bytes(data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+        converted += data.count(b"\n")
+    assert converted and b"\r\n" in (tmp_path / "crlf" / "raw" / "emails" / "emails.csv").read_bytes()
+    assert load_dataset(tmp_path / "crlf", "csv").model_dump() == stage1_small.model_dump()
+
+
+def _in_git_checkout() -> bool:
+    return shutil.which("git") is not None and (ROOT / ".git").exists()
+
+
+@pytest.mark.skipif(not _in_git_checkout(), reason="not a git checkout")
+def test_git_never_converts_line_endings_in_data() -> None:
+    for rel in ("data/raw/emails/emails.csv", "data/ground_truth/planted_errors/planted_errors.csv",
+                "data/raw/manifest.json"):
+        out = subprocess.run(["git", "check-attr", "text", "--", rel], cwd=ROOT, capture_output=True, text=True)
+        assert out.stdout.strip().endswith("text: unset"), out.stdout
+
+
+def test_committed_csv_files_match_manifest_hashes() -> None:
+    """The committed CSVs must be byte-identical to what the generator wrote (hashes in the manifest)."""
+    manifest_path = ROOT / "data" / "raw" / "manifest.json"
+    if not manifest_path.exists():
+        pytest.skip("Stage 1 dataset not generated yet")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    changed = [entry["files"]["csv"]["path"] for entry in manifest["tables"].values()
+               if hashlib.sha256((ROOT / "data" / entry["files"]["csv"]["path"]).read_bytes()).hexdigest()
+               != entry["files"]["csv"]["sha256"]]
+    assert changed == [], (
+        f"{len(changed)} CSV files differ from data/raw/manifest.json (e.g. {changed[:3]}). If they contain CRLF "
+        "line endings from an older Windows checkout, restore the committed bytes with: "
+        "git rm -r -q --cached data && git checkout HEAD -- data   (overwrites local edits under data/ only)."
+    )

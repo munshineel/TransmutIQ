@@ -1,0 +1,5 @@
+# Generated datasets must be checked out byte-for-byte as committed.
+# Without this, Git on Windows (core.autocrlf=true) rewrites LF to CRLF, which
+# changes multi-line CSV fields (e-mail bodies) and invalidates the SHA-256
+# hashes recorded in data/raw/manifest.json. See DECISIONS.md ADR-019.
+data/** -text

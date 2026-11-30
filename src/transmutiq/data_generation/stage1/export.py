@@ -255,10 +255,22 @@ def run_metadata() -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 # Readers
 # ---------------------------------------------------------------------------
+def _cell(value: str) -> str | None:
+    r"""Empty string -> None; CRLF inside a field -> LF.
+
+    The generator only ever writes ``\n``. A Windows checkout with
+    ``core.autocrlf=true`` (or a file re-saved by an editor) turns line breaks
+    inside quoted multi-line fields, such as e-mail bodies, into ``\r\n``.
+    Normalising here keeps loaded records identical to the generated ones.
+    """
+    if value == "":
+        return None
+    return value.replace("\r\n", "\n") if "\r" in value else value
+
+
 def _read_csv(path: Path, model: type[BaseModel]) -> list[Any]:
     with path.open("r", encoding="utf-8", newline="") as handle:
-        return [model.model_validate({k: (None if v == "" else v) for k, v in row.items()})
-                for row in csv.DictReader(handle)]
+        return [model.model_validate({k: _cell(v) for k, v in row.items()}) for row in csv.DictReader(handle)]
 
 
 def read_parquet_table(path: Path, model: type[BaseModel]) -> list[Any]:
