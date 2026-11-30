@@ -160,6 +160,21 @@ verified with `git fetch` (local HEAD = `origin/main` = `1fa45c1`):
 `1fa45c1` docs: document Stage 1 methodology, data model and decisions.
 This status update is the commit that follows `1fa45c1`.
 
+**Post-completion fix (2026-11-30): Windows line endings.** The owner reported
+`test_committed_dataset_matches_generator` failing on Windows (Python 3.11.3)
+after `pip install -e ".[dev]"`. Root cause: Git's Windows default
+`core.autocrlf=true` converted the committed CSVs to CRLF, including line
+breaks inside quoted e-mail bodies, so all 675 `emails.body` values loaded
+with `\r\n` (no other table or field differed; dependency versions, pandas,
+pyarrow, timestamps and hash seeds were ruled out). Reproduced in an
+`autocrlf=true` checkout. Fix (ADR-019): `.gitattributes` (`data/** -text`),
+CRLF normalisation inside CSV fields on load, and 4 regression tests. Dataset
+and seed unchanged. Results after the fix: Python 3.13.18 and 3.11.18 →
+195 passed, 1 skipped; simulated Windows (`autocrlf=true`) fresh clone →
+195 passed, 1 skipped; an existing CRLF checkout passes the dataset test right
+after `git pull` and needs `git rm -r -q --cached data && git checkout HEAD -- data`
+once to restore byte-exact files (the hash test says so).
+
 **Next action.** Stage 2 — Bronze/Silver/Gold data platform with DuckDB and SQL,
 after the owner reviews Stage 1 and sends the Stage 2 prompt. Resume: read
 PROJECT_BRIEF.md and this file, then docs/claude_prompts/STAGE_2.md; ingest from

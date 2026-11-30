@@ -206,3 +206,28 @@ console script) exposes them. Invalid arguments exit with code 2 and write
 nothing; a failed quality gate exits with code 1.
 **Consequences.** Larger or different datasets need no code change. The
 default configuration exceeds every Stage 1 minimum.
+
+### ADR-019 — Byte-exact data checkouts on every platform
+*2026-11-30 · Stage 1 fix · Accepted*
+
+**Context.** On Windows, Git's default `core.autocrlf=true` rewrote the LF line
+endings of the committed CSVs to CRLF on checkout. The CSV reader keeps line
+breaks inside quoted fields verbatim, so every multi-line e-mail body loaded
+with `\r\n` instead of `\n`, and `test_committed_dataset_matches_generator`
+failed (675 records in `emails`, field `body`; all other fields matched). The
+CSV SHA-256 hashes in `data/raw/manifest.json` no longer matched either.
+Dependency versions, pandas, pyarrow, timestamps and hash randomisation were
+ruled out: the test reads CSV only, and generation is identical under
+different `PYTHONHASHSEED` values.
+**Decision.** (1) `.gitattributes` marks `data/**` as `-text`, so Git never
+converts line endings in generated data on any platform. (2) The CSV loader
+normalises `\r\n` to `\n` inside fields; this is lossless because the
+generator never writes `\r` (enforced by a test). (3) Regression tests: a
+CRLF-converted copy loads identically, the git attribute is set, and the
+committed CSVs match the manifest hashes. The seed-42 dataset was not
+regenerated or changed.
+**Consequences.** Fresh clones are byte-identical everywhere. An existing
+Windows checkout still holds CRLF files until it restores them once with
+`git rm -r -q --cached data && git checkout HEAD -- data`; until then the
+hash test fails with that instruction, while the loaded data is already
+correct.
