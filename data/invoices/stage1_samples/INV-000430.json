@@ -1,0 +1,63 @@
+{
+  "document_type": "invoice",
+  "synthetic": true,
+  "format": "zugferd_pdf",
+  "language": "de",
+  "invoice_number": "RE-2025-00534",
+  "invoice_date": "2025-12-09",
+  "due_date": "2026-01-08",
+  "currency": "EUR",
+  "seller": {
+    "name": "Overbeck Frischedienst e.K.",
+    "street": "Pagenstecherstraße 93",
+    "postal_code": "49090",
+    "city": "Osnabrück",
+    "country": "DE",
+    "vat_id": "DE662960267",
+    "iban": "DE61526597355902930919",
+    "bic": "ETVBDEBB",
+    "bank": "Elbtal Volksbank eG (fiktiv)",
+    "contact_email": "jan.sommer@overbeck-frischedienst.example"
+  },
+  "buyer": {
+    "name": "NordWerk GmbH",
+    "street": "Hafenkante 27",
+    "postal_code": "28217",
+    "city": "Bremen",
+    "country": "DE",
+    "vat_id": "DE293847560"
+  },
+  "purchase_order_reference": "4500014009",
+  "delivery_note_reference": "LS-2025-07880",
+  "payment_terms": "Zahlbar innerhalb von 30 Tagen ohne Abzug",
+  "lines": [
+    {
+      "position": 1,
+      "description": "Brot- und Backwaren Kantine",
+      "quantity": "1",
+      "unit": "Lieferung",
+      "unit_price": "442.46",
+      "net_amount": "442.46",
+      "vat_rate": "0.07",
+      "vat_amount": "30.97",
+      "gross_amount": "473.43"
+    },
+    {
+      "position": 2,
+      "description": "Kantinenlebensmittel Frischware",
+      "quantity": "2",
+      "unit": "Lieferung",
+      "unit_price": "735.32",
+      "net_amount": "1470.64",
+      "vat_rate": "0.07",
+      "vat_amount": "102.94",
+      "gross_amount": "1573.58"
+    }
+  ],
+  "totals": {
+    "net_amount": "1913.10",
+    "vat_rate": "0.07",
+    "vat_amount": "133.92",
+    "gross_amount": "2047.02"
+  }
+}

@@ -1,0 +1,25 @@
+Steinbach Arbeitsschutz GmbH
+Lorenzer Platz 22 · 90431 Nürnberg · DE
+USt-IdNr.: DE565609182
+
+NordWerk GmbH
+Hafenkante 27
+28217 Bremen
+
+RECHNUNG  Nr. 100654
+Rechnungsdatum: 22.10.2025
+Fällig am: 21.11.2025
+Ihre Bestellung: 4500013545
+Lieferschein: LS-2025-01741
+
+Pos Bezeichnung                                        Menge     Einzelpreis             Netto
+1   Schutzhandschuhe EN 388                      4.6E+2 Paar        2,66 EUR      1.223,60 EUR
+
+                                                 Nettobetrag      1.223,60 EUR
+                                                   USt. 19 %        232,48 EUR
+                                             Rechnungsbetrag      1.456,08 EUR
+
+14 Tage 2 % Skonto, 30 Tage netto
+Bankverbindung: Mittelstandsbank Weser eG (fiktiv) · IBAN DE47 3018 8018 7073 7172 03 · BIC MBWEDE2X
+
+-- Synthetic document generated for the fictional company NordWerk GmbH --

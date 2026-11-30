@@ -1,0 +1,25 @@
+Grünfeld Gasversorgung AG
+Großer Grasbrook 58 · 21079 Hamburg · DE
+USt-IdNr.: DE482790161
+
+NordWerk GmbH
+Hafenkante 27
+28217 Bremen
+
+RECHNUNG  Nr. 100359
+Rechnungsdatum: 01.10.2025
+Fällig am: 15.10.2025
+Ihre Bestellung: 4500013009
+
+Pos Bezeichnung                                        Menge     Einzelpreis             Netto
+1   Strom Grundlast Werk Bremen                      428 MWh      152,96 EUR     65.466,88 EUR
+2   Erdgas Prozesswärme                              299 MWh       46,13 EUR     13.792,87 EUR
+
+                                                 Nettobetrag     79.259,75 EUR
+                                                   USt. 19 %     15.059,35 EUR
+                                             Rechnungsbetrag     94.319,10 EUR
+
+Zahlbar innerhalb von 14 Tagen ohne Abzug
+Bankverbindung: Süddeutsche Industriebank AG (fiktiv) · IBAN DE17 8006 8756 9584 8756 45 · BIC SDIBDEBB
+
+-- Synthetic document generated for the fictional company NordWerk GmbH --

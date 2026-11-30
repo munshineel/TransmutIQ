@@ -1,0 +1,13 @@
+invoice_id,format,files
+INV-000039,scanned_pdf,INV-000039.json;INV-000039.txt
+INV-000130,xrechnung_xml,INV-000130.json;INV-000130.txt;INV-000130.xml
+INV-000216,scanned_pdf,INV-000216.json;INV-000216.txt
+INV-000254,xrechnung_xml,INV-000254.json;INV-000254.txt;INV-000254.xml
+INV-000269,pdf,INV-000269.json;INV-000269.txt
+INV-000291,pdf,INV-000291.json;INV-000291.txt
+INV-000307,zugferd_pdf,INV-000307.json;INV-000307.txt
+INV-000336,xrechnung_xml,INV-000336.json;INV-000336.txt;INV-000336.xml
+INV-000430,zugferd_pdf,INV-000430.json;INV-000430.txt
+INV-000595,pdf,INV-000595.json;INV-000595.txt
+INV-000604,scanned_pdf,INV-000604.json;INV-000604.txt
+INV-000650,zugferd_pdf,INV-000650.json;INV-000650.txt

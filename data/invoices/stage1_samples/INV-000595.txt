@@ -1,0 +1,25 @@
+Ahrens Antriebstechnik KG
+Industriestraße 30 · 70565 Stuttgart · DE
+USt-IdNr.: DE794296856
+
+NordWerk GmbH
+Hafenkante 27
+28217 Bremen
+
+RECHNUNG  Nr. RE-2026-00869
+Rechnungsdatum: 22.03.2026
+Fällig am: 21.04.2026
+Ihre Bestellung: 4500014724
+Lieferschein: LS-2026-05773
+
+Pos Bezeichnung                                        Menge     Einzelpreis             Netto
+1   Spritzgussgehäuse PA6-GF30                       726 Stk        3,27 EUR      2.374,02 EUR
+
+                                                 Nettobetrag      2.374,02 EUR
+                                                   USt. 19 %        451,06 EUR
+                                             Rechnungsbetrag      2.825,08 EUR
+
+14 Tage 2 % Skonto, 30 Tage netto
+Bankverbindung: Rhein-Ruhr Sparkasse (fiktiv) · IBAN DE45 7620 6900 0454 7516 42 · BIC RRSKDEXX
+
+-- Synthetic document generated for the fictional company NordWerk GmbH --

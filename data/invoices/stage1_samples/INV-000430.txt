@@ -1,0 +1,26 @@
+Overbeck Frischedienst e.K.
+Pagenstecherstraße 93 · 49090 Osnabrück · DE
+USt-IdNr.: DE662960267
+
+NordWerk GmbH
+Hafenkante 27
+28217 Bremen
+
+RECHNUNG  Nr. RE-2025-00534
+Rechnungsdatum: 09.12.2025
+Fällig am: 08.01.2026
+Ihre Bestellung: 4500014009
+Lieferschein: LS-2025-07880
+
+Pos Bezeichnung                                        Menge     Einzelpreis             Netto
+1   Brot- und Backwaren Kantine                  1 Lieferung      442,46 EUR        442,46 EUR
+2   Kantinenlebensmittel Frischware              2 Lieferung      735,32 EUR      1.470,64 EUR
+
+                                                 Nettobetrag      1.913,10 EUR
+                                                    USt. 7 %        133,92 EUR
+                                             Rechnungsbetrag      2.047,02 EUR
+
+Zahlbar innerhalb von 30 Tagen ohne Abzug
+Bankverbindung: Elbtal Volksbank eG (fiktiv) · IBAN DE61 5265 9735 5902 9309 19 · BIC ETVBDEBB
+
+-- Synthetic document generated for the fictional company NordWerk GmbH --

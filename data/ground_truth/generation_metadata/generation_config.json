@@ -1,0 +1,40 @@
+{
+  "seed": 42,
+  "generator_version": "1.0.0-stage1",
+  "configuration": {
+    "seed": 42,
+    "suppliers": 120,
+    "employees": 30,
+    "purchase_orders": 320,
+    "goods_receipts": 360,
+    "invoices": 720,
+    "emails": 420,
+    "support_tickets": 160,
+    "period_start": "2025-01-01",
+    "period_end": "2026-06-30",
+    "goods_po_share": 0.6,
+    "domestic_supplier_share": 0.8,
+    "error_rates": {
+      "duplicate_invoice": 0.02,
+      "incorrect_vat_rate": 0.015,
+      "incorrect_vat_amount": 0.015,
+      "missing_purchase_order": 0.015,
+      "goods_receipt_discrepancy": 0.015,
+      "invoice_po_amount_mismatch": 0.02,
+      "invalid_iban": 0.01,
+      "missing_supplier_master_data": 0.05,
+      "delayed_approval": 0.035,
+      "rework_loop": 0.015,
+      "overdue_invoice": 0.01,
+      "incorrect_invoice_reference": 0.012,
+      "duplicate_payment_reference": 0.01,
+      "inconsistent_supplier_information": 0.012,
+      "missing_goods_receipt": 0.012,
+      "incorrect_line_item_totals": 0.012
+    },
+    "min_planted_per_category": 3,
+    "approval_sla_days": 5,
+    "price_tolerance": "0.02",
+    "sample_documents": 12
+  }
+}

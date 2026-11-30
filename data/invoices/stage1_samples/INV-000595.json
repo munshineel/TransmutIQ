@@ -1,0 +1,52 @@
+{
+  "document_type": "invoice",
+  "synthetic": true,
+  "format": "pdf",
+  "language": "de",
+  "invoice_number": "RE-2026-00869",
+  "invoice_date": "2026-03-22",
+  "due_date": "2026-04-21",
+  "currency": "EUR",
+  "seller": {
+    "name": "Ahrens Antriebstechnik KG",
+    "street": "Industriestraße 30",
+    "postal_code": "70565",
+    "city": "Stuttgart",
+    "country": "DE",
+    "vat_id": "DE794296856",
+    "iban": "DE45762069000454751642",
+    "bic": "RRSKDEXX",
+    "bank": "Rhein-Ruhr Sparkasse (fiktiv)",
+    "contact_email": "sarah.krueger@ahrens-antriebstechnik.example"
+  },
+  "buyer": {
+    "name": "NordWerk GmbH",
+    "street": "Hafenkante 27",
+    "postal_code": "28217",
+    "city": "Bremen",
+    "country": "DE",
+    "vat_id": "DE293847560"
+  },
+  "purchase_order_reference": "4500014724",
+  "delivery_note_reference": "LS-2026-05773",
+  "payment_terms": "14 Tage 2 % Skonto, 30 Tage netto",
+  "lines": [
+    {
+      "position": 1,
+      "description": "Spritzgussgehäuse PA6-GF30",
+      "quantity": "726",
+      "unit": "Stk",
+      "unit_price": "3.27",
+      "net_amount": "2374.02",
+      "vat_rate": "0.19",
+      "vat_amount": "451.06",
+      "gross_amount": "2825.08"
+    }
+  ],
+  "totals": {
+    "net_amount": "2374.02",
+    "vat_rate": "0.19",
+    "vat_amount": "451.06",
+    "gross_amount": "2825.08"
+  }
+}

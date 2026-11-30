@@ -1,0 +1,63 @@
+{
+  "document_type": "invoice",
+  "synthetic": true,
+  "format": "xrechnung_xml",
+  "language": "de",
+  "invoice_number": "100186",
+  "invoice_date": "2025-09-06",
+  "due_date": "2025-10-06",
+  "currency": "EUR",
+  "seller": {
+    "name": "Nordlicht Hydraulik e.K.",
+    "street": "Industriepark 62",
+    "postal_code": "34117",
+    "city": "Kassel",
+    "country": "DE",
+    "vat_id": "DE257391566",
+    "iban": "DE37228513093708942349",
+    "bic": "NSHBDEHH",
+    "bank": "Nordsee Handelsbank AG (fiktiv)",
+    "contact_email": "lukas.wagner@nordlicht-hydraulik.example"
+  },
+  "buyer": {
+    "name": "NordWerk GmbH",
+    "street": "Hafenkante 27",
+    "postal_code": "28217",
+    "city": "Bremen",
+    "country": "DE",
+    "vat_id": "DE293847560"
+  },
+  "purchase_order_reference": "4500013014",
+  "delivery_note_reference": "LS-2025-03671",
+  "payment_terms": "14 Tage 2 % Skonto, 30 Tage netto",
+  "lines": [
+    {
+      "position": 1,
+      "description": "Induktiver Sensor M12",
+      "quantity": "227",
+      "unit": "Stk",
+      "unit_price": "33.46",
+      "net_amount": "7595.42",
+      "vat_rate": "0.19",
+      "vat_amount": "1443.13",
+      "gross_amount": "9038.55"
+    },
+    {
+      "position": 2,
+      "description": "O-Ring-Sortiment NBR 70",
+      "quantity": "11",
+      "unit": "Satz",
+      "unit_price": "28.38",
+      "net_amount": "312.18",
+      "vat_rate": "0.19",
+      "vat_amount": "59.31",
+      "gross_amount": "371.49"
+    }
+  ],
+  "totals": {
+    "net_amount": "7907.60",
+    "vat_rate": "0.19",
+    "vat_amount": "1502.44",
+    "gross_amount": "9410.04"
+  }
+}

@@ -1,0 +1,25 @@
+Hollmann Energievertrieb AG
+Gewerbepark Nord 10 · 47229 Duisburg · DE
+USt-IdNr.: DE317520030
+
+NordWerk GmbH
+Hafenkante 27
+28217 Bremen
+
+RECHNUNG  Nr. 100898
+Rechnungsdatum: 29.05.2025
+Fällig am: 28.06.2025
+Ihre Bestellung: 4500012298
+
+Pos Bezeichnung                                        Menge     Einzelpreis             Netto
+1   Erdgas Prozesswärme                              244 MWh       80,75 EUR     19.703,00 EUR
+2   Strom Grundlast Werk Bremen                      146 MWh      159,91 EUR     23.346,86 EUR
+
+                                                 Nettobetrag     43.049,86 EUR
+                                                   USt. 19 %      8.179,47 EUR
+                                             Rechnungsbetrag     51.229,33 EUR
+
+Zahlbar innerhalb von 30 Tagen ohne Abzug
+Bankverbindung: Süddeutsche Industriebank AG (fiktiv) · IBAN DE43 8401 4637 3833 9449 88 · BIC SDIBDE2X
+
+-- Synthetic document generated for the fictional company NordWerk GmbH --

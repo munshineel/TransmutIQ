@@ -1,0 +1,31 @@
+employee_id,first_name,last_name,email,phone,department_id,role,job_title,manager_id,approval_level,approval_limit_eur,hire_date,is_active,location
+EMP-0001,Ole,Albrecht,ole.albrecht@nordwerk-gmbh.example,+49 421 5550-100,DEP-FIN,cfo,Kaufmännische Geschäftsführung (CFO),,3,1000000.00,2020-06-19,True,Bremen
+EMP-0002,Jan,Pohl,jan.pohl@nordwerk-gmbh.example,+49 421 5550-101,DEP-FIN,head_of_finance,Leitung Finanzen und Controlling,EMP-0001,2,50000.00,2015-09-12,True,Bremen
+EMP-0003,Miriam,Wolf,miriam.wolf@nordwerk-gmbh.example,+49 421 5550-102,DEP-FIN,controller,Controller/in,EMP-0002,0,,2013-07-22,True,Bremen
+EMP-0004,Elif,Hartmann,elif.hartmann@nordwerk-gmbh.example,+49 421 5550-103,DEP-AP,ap_team_lead,Teamleitung Kreditorenbuchhaltung,EMP-0002,0,,2008-01-13,True,Bremen
+EMP-0005,Claudia,Brandt,claudia.brandt@nordwerk-gmbh.example,+49 421 5550-104,DEP-AP,ap_clerk,Sachbearbeiter/in Kreditorenbuchhaltung,EMP-0004,0,,2005-02-06,True,Bremen
+EMP-0006,Tim,Lange,tim.lange@nordwerk-gmbh.example,+49 421 5550-105,DEP-AP,ap_clerk,Sachbearbeiter/in Kreditorenbuchhaltung,EMP-0004,0,,2007-09-10,True,Bremen
+EMP-0007,Ole,Kühn,ole.kuehn@nordwerk-gmbh.example,+49 421 5550-106,DEP-AP,ap_clerk,Sachbearbeiter/in Kreditorenbuchhaltung,EMP-0004,0,,2018-11-07,True,Bremen
+EMP-0008,Lukas,Kowalski,lukas.kowalski@nordwerk-gmbh.example,+49 421 5550-107,DEP-PRC,procurement_manager,Leitung Einkauf,EMP-0001,1,10000.00,2007-09-08,True,Bremen
+EMP-0009,Mehmet,Krüger,mehmet.krueger@nordwerk-gmbh.example,+49 421 5550-108,DEP-PRC,buyer,Einkäufer/in,EMP-0008,0,,2006-06-23,True,Bremen
+EMP-0010,Sophie,Richter,sophie.richter@nordwerk-gmbh.example,+49 421 5550-109,DEP-PRC,buyer,Einkäufer/in,EMP-0008,0,,2014-02-24,True,Bremen
+EMP-0011,Stefan,Krüger,stefan.krueger@nordwerk-gmbh.example,+49 421 5550-110,DEP-WH,warehouse_lead,Leitung Wareneingang und Lager,EMP-0014,1,10000.00,2024-11-01,True,Bremen
+EMP-0012,Marek,Franke,marek.franke@nordwerk-gmbh.example,+49 421 5550-111,DEP-WH,warehouse_clerk,Lagerist/in Wareneingang,EMP-0011,0,,2020-02-14,True,Bremen
+EMP-0013,Stefan,Pohl,stefan.pohl@nordwerk-gmbh.example,+49 421 5550-112,DEP-WH,warehouse_clerk,Lagerist/in Wareneingang,EMP-0011,0,,2015-07-06,True,Bremen
+EMP-0014,Paul,Neumann,paul.neumann@nordwerk-gmbh.example,+49 421 5550-113,DEP-OPS,plant_manager,Werksleitung,EMP-0001,1,25000.00,2023-03-14,True,Bremen
+EMP-0015,Ole,Klein,ole.klein@nordwerk-gmbh.example,+49 421 5550-114,DEP-OPS,cost_center_manager,Kostenstellenverantwortliche/r Produktion,EMP-0014,1,10000.00,2022-04-21,True,Bremen
+EMP-0016,Andreas,Richter,andreas.richter@nordwerk-gmbh.example,+49 421 5550-115,DEP-OPS,cost_center_manager,Kostenstellenverantwortliche/r Instandhaltung,EMP-0014,1,10000.00,2010-11-12,True,Bremen
+EMP-0017,Anna,Klein,anna.klein@nordwerk-gmbh.example,+49 421 5550-116,DEP-OPS,cost_center_manager,Kostenstellenverantwortliche/r Qualitätssicherung,EMP-0014,1,10000.00,2019-12-02,True,Bremen
+EMP-0018,Tobias,Becker,tobias.becker@nordwerk-gmbh.example,+49 421 5550-117,DEP-OPS,production_planner,Produktionsplaner/in,EMP-0014,0,,2013-02-07,True,Bremen
+EMP-0019,Jan,Lehmann,jan.lehmann@nordwerk-gmbh.example,+49 421 5550-118,DEP-AP,ap_clerk,Sachbearbeiter/in Kreditorenbuchhaltung,EMP-0004,0,,2020-08-20,True,Bremen
+EMP-0020,Moritz,Kowalski,moritz.kowalski@nordwerk-gmbh.example,+49 421 5550-119,DEP-AP,ap_clerk,Sachbearbeiter/in Kreditorenbuchhaltung,EMP-0004,0,,2017-10-24,True,Bremen
+EMP-0021,Andreas,Franke,andreas.franke@nordwerk-gmbh.example,+49 421 5550-120,DEP-PRC,buyer,Einkäufer/in,EMP-0008,0,,2006-07-19,True,Bremen
+EMP-0022,Lea,Yilmaz,lea.yilmaz@nordwerk-gmbh.example,+49 421 5550-121,DEP-WH,warehouse_clerk,Lagerist/in Wareneingang,EMP-0011,0,,2008-11-21,True,Bremen
+EMP-0023,Frank,Koch,frank.koch@nordwerk-gmbh.example,+49 421 5550-122,DEP-OPS,cost_center_manager,Kostenstellenverantwortliche/r Montage,EMP-0014,1,10000.00,2020-07-21,True,Bremen
+EMP-0024,Ayse,Wolf,ayse.wolf@nordwerk-gmbh.example,+49 421 5550-123,DEP-AP,ap_clerk,Sachbearbeiter/in Kreditorenbuchhaltung,EMP-0004,0,,2014-09-11,True,Bremen
+EMP-0025,Niklas,Wagner,niklas.wagner@nordwerk-gmbh.example,+49 421 5550-124,DEP-PRC,buyer,Einkäufer/in,EMP-0008,0,,2007-08-22,True,Bremen
+EMP-0026,Jan,Becker,jan.becker@nordwerk-gmbh.example,+49 421 5550-125,DEP-WH,warehouse_clerk,Lagerist/in Wareneingang,EMP-0011,0,,2007-11-19,True,Bremen
+EMP-0027,Simon,Yilmaz,simon.yilmaz@nordwerk-gmbh.example,+49 421 5550-126,DEP-OPS,production_planner,Produktionsplaner/in,EMP-0014,0,,2024-12-06,True,Bremen
+EMP-0028,Claudia,Neumann,claudia.neumann@nordwerk-gmbh.example,+49 421 5550-127,DEP-FIN,controller,Controller/in,EMP-0002,0,,2008-09-26,True,Bremen
+EMP-0029,Anna,Neumann,anna.neumann@nordwerk-gmbh.example,+49 421 5550-128,DEP-AP,ap_clerk,Sachbearbeiter/in Kreditorenbuchhaltung,EMP-0004,0,,2015-02-20,True,Bremen
+EMP-0030,Mehmet,Kühn,mehmet.kuehn@nordwerk-gmbh.example,+49 421 5550-129,DEP-OPS,production_planner,Produktionsplaner/in,EMP-0014,0,,2015-01-02,True,Bremen

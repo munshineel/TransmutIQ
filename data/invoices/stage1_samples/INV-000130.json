@@ -1,0 +1,63 @@
+{
+  "document_type": "invoice",
+  "synthetic": true,
+  "format": "xrechnung_xml",
+  "language": "de",
+  "invoice_number": "100898",
+  "invoice_date": "2025-05-29",
+  "due_date": "2025-06-28",
+  "currency": "EUR",
+  "seller": {
+    "name": "Hollmann Energievertrieb AG",
+    "street": "Gewerbepark Nord 10",
+    "postal_code": "47229",
+    "city": "Duisburg",
+    "country": "DE",
+    "vat_id": "DE317520030",
+    "iban": "DE43840146373833944988",
+    "bic": "SDIBDE2X",
+    "bank": "Süddeutsche Industriebank AG (fiktiv)",
+    "contact_email": "anna.lange@hollmann-energievertrieb.example"
+  },
+  "buyer": {
+    "name": "NordWerk GmbH",
+    "street": "Hafenkante 27",
+    "postal_code": "28217",
+    "city": "Bremen",
+    "country": "DE",
+    "vat_id": "DE293847560"
+  },
+  "purchase_order_reference": "4500012298",
+  "delivery_note_reference": null,
+  "payment_terms": "Zahlbar innerhalb von 30 Tagen ohne Abzug",
+  "lines": [
+    {
+      "position": 1,
+      "description": "Erdgas Prozesswärme",
+      "quantity": "244",
+      "unit": "MWh",
+      "unit_price": "80.75",
+      "net_amount": "19703.00",
+      "vat_rate": "0.19",
+      "vat_amount": "3743.57",
+      "gross_amount": "23446.57"
+    },
+    {
+      "position": 2,
+      "description": "Strom Grundlast Werk Bremen",
+      "quantity": "146",
+      "unit": "MWh",
+      "unit_price": "159.91",
+      "net_amount": "23346.86",
+      "vat_rate": "0.19",
+      "vat_amount": "4435.90",
+      "gross_amount": "27782.76"
+    }
+  ],
+  "totals": {
+    "net_amount": "43049.86",
+    "vat_rate": "0.19",
+    "vat_amount": "8179.47",
+    "gross_amount": "51229.33"
+  }
+}

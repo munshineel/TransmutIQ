@@ -1,0 +1,25 @@
+Wendland Logistik AG
+Gewerbepark Nord 157 · 47229 Duisburg · DE
+USt-IdNr.: DE267262066
+
+NordWerk GmbH
+Hafenkante 27
+28217 Bremen
+
+RECHNUNG  Nr. 100226
+Rechnungsdatum: 30.04.2026
+Fällig am: 30.05.2026
+Ihre Bestellung: 4500014916
+
+Pos Bezeichnung                                        Menge     Einzelpreis             Netto
+1   Expresszustellung Ersatzteile                 21 Sendung      203,02 EUR      4.263,42 EUR
+2   Seefracht-Vorlauf Hafen Bremerhaven          7 Container      516,64 EUR      3.616,48 EUR
+
+                                                 Nettobetrag      7.879,90 EUR
+                                                   USt. 19 %      1.497,18 EUR
+                                             Rechnungsbetrag      9.377,08 EUR
+
+14 Tage 2 % Skonto, 30 Tage netto
+Bankverbindung: Elbtal Volksbank eG (fiktiv) · IBAN DE42 7735 4602 3535 7774 41 · BIC ETVBDE2X
+
+-- Synthetic document generated for the fictional company NordWerk GmbH --

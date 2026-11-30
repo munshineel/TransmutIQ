@@ -1,0 +1,1541 @@
+{
+  "dataset": "nordwerk_stage1",
+  "company": "NordWerk GmbH",
+  "synthetic": true,
+  "disclaimer": "Fictional company and fully synthetic data. Not real business records.",
+  "generator_version": "1.0.0-stage1",
+  "seed": 42,
+  "data_period": {
+    "start": "2025-01-01",
+    "end": "2026-06-30",
+    "snapshot_date": "2026-06-30"
+  },
+  "configuration": {
+    "seed": 42,
+    "suppliers": 120,
+    "employees": 30,
+    "purchase_orders": 320,
+    "goods_receipts": 360,
+    "invoices": 720,
+    "emails": 420,
+    "support_tickets": 160,
+    "period_start": "2025-01-01",
+    "period_end": "2026-06-30",
+    "goods_po_share": 0.6,
+    "domestic_supplier_share": 0.8,
+    "error_rates": {
+      "duplicate_invoice": 0.02,
+      "incorrect_vat_rate": 0.015,
+      "incorrect_vat_amount": 0.015,
+      "missing_purchase_order": 0.015,
+      "goods_receipt_discrepancy": 0.015,
+      "invoice_po_amount_mismatch": 0.02,
+      "invalid_iban": 0.01,
+      "missing_supplier_master_data": 0.05,
+      "delayed_approval": 0.035,
+      "rework_loop": 0.015,
+      "overdue_invoice": 0.01,
+      "incorrect_invoice_reference": 0.012,
+      "duplicate_payment_reference": 0.01,
+      "inconsistent_supplier_information": 0.012,
+      "missing_goods_receipt": 0.012,
+      "incorrect_line_item_totals": 0.012
+    },
+    "min_planted_per_category": 3,
+    "approval_sla_days": 5,
+    "price_tolerance": "0.02",
+    "sample_documents": 12
+  },
+  "formats": {
+    "csv": true,
+    "parquet": true,
+    "note": "CSV hashes are byte-reproducible; Parquet files are logically identical but their bytes depend on the pyarrow version, so no Parquet hash is recorded."
+  },
+  "encoding": "UTF-8",
+  "list_columns": "lists are stored as ';'-separated strings",
+  "record_counts": {
+    "company": 1,
+    "departments": 5,
+    "employees": 30,
+    "suppliers": 120,
+    "supplier_master_records": 120,
+    "purchase_orders": 320,
+    "purchase_order_line_items": 585,
+    "goods_receipts": 360,
+    "goods_receipt_line_items": 713,
+    "invoices": 720,
+    "invoice_line_items": 1308,
+    "approvals": 567,
+    "payments": 700,
+    "emails": 675,
+    "support_tickets": 160,
+    "process_events": 7584
+  },
+  "tables": {
+    "company": {
+      "records": 1,
+      "files": {
+        "csv": {
+          "path": "raw/company/company.csv",
+          "sha256": "de1e60d15e13b30da33a1d91db798aa1724bbb9440379c8267d2bf6f80318fba"
+        },
+        "parquet": {
+          "path": "raw/company/company.parquet"
+        }
+      },
+      "schema": [
+        {
+          "name": "company_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "legal_name",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "legal_form",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "street",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "postal_code",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "city",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "country",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "vat_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "commercial_register",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "industry_code",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "industry_description",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "founded_year",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "employees_total",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "base_currency",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "email_domain",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "data_period_start",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "data_period_end",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "snapshot_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "disclaimer",
+          "type": "string",
+          "nullable": false
+        }
+      ]
+    },
+    "departments": {
+      "records": 5,
+      "files": {
+        "csv": {
+          "path": "raw/departments/departments.csv",
+          "sha256": "c4736dfcd43f51bd0c78f078d4852e29a91f4eacfc26ae7d84170ea24859d393"
+        },
+        "parquet": {
+          "path": "raw/departments/departments.parquet"
+        }
+      },
+      "schema": [
+        {
+          "name": "department_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "name_de",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "cost_center",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "head_employee_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "location",
+          "type": "string",
+          "nullable": false
+        }
+      ]
+    },
+    "employees": {
+      "records": 30,
+      "files": {
+        "csv": {
+          "path": "raw/employees/employees.csv",
+          "sha256": "52ecca8e25fcbba973c4e79763cd986b5bd5941604d7f926375e590a959899e9"
+        },
+        "parquet": {
+          "path": "raw/employees/employees.parquet"
+        }
+      },
+      "schema": [
+        {
+          "name": "employee_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "first_name",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "last_name",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "email",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "phone",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "department_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "role",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "job_title",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "manager_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "approval_level",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "approval_limit_eur",
+          "type": "decimal(18,2)",
+          "nullable": true
+        },
+        {
+          "name": "hire_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "location",
+          "type": "string",
+          "nullable": false
+        }
+      ]
+    },
+    "suppliers": {
+      "records": 120,
+      "files": {
+        "csv": {
+          "path": "raw/suppliers/suppliers.csv",
+          "sha256": "0497f47ff644eb26291b08f63b23baff1ac66fc1711e5c3b05859b55325e80cf"
+        },
+        "parquet": {
+          "path": "raw/suppliers/suppliers.parquet"
+        }
+      },
+      "schema": [
+        {
+          "name": "supplier_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "legal_name",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "trading_name",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "legal_form",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "is_domestic",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "vat_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "iban",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "bic",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "bank_name",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "currency",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "payment_terms_code",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "payment_terms_days",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "discount_percent",
+          "type": "decimal(18,4)",
+          "nullable": false
+        },
+        {
+          "name": "discount_days",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "category",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "risk_class",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "created_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "contact_name",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "contact_email",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "contact_phone",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "preferred_language",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "street",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "postal_code",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "city",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "country",
+          "type": "string",
+          "nullable": false
+        }
+      ]
+    },
+    "supplier_master_records": {
+      "records": 120,
+      "files": {
+        "csv": {
+          "path": "raw/supplier_master_records/supplier_master_records.csv",
+          "sha256": "f95fe653226b41fe6b6a7d07949457da1a9ec477976b73467f44554e534e4d26"
+        },
+        "parquet": {
+          "path": "raw/supplier_master_records/supplier_master_records.parquet"
+        }
+      },
+      "schema": [
+        {
+          "name": "master_record_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "supplier_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "vendor_account",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "company_code",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "reconciliation_account",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "legal_name",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "vat_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "iban",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "bic",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "bank_name",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "currency",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "payment_terms_code",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "payment_method",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "payment_block",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "created_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "last_changed_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "last_changed_by",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "street",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "postal_code",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "city",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "country",
+          "type": "string",
+          "nullable": false
+        }
+      ]
+    },
+    "purchase_orders": {
+      "records": 320,
+      "files": {
+        "csv": {
+          "path": "raw/purchase_orders/purchase_orders.csv",
+          "sha256": "fb31626c6cbcdf7f63096fa301f49c151baee411a3ba2f9f668af45f6aa9b490"
+        },
+        "parquet": {
+          "path": "raw/purchase_orders/purchase_orders.parquet"
+        }
+      },
+      "schema": [
+        {
+          "name": "po_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "po_number",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "supplier_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "po_type",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "order_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "expected_delivery_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "buyer_employee_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "requester_employee_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "department_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "cost_center",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "payment_terms_code",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "currency",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "net_amount",
+          "type": "decimal(18,2)",
+          "nullable": false
+        },
+        {
+          "name": "vat_amount",
+          "type": "decimal(18,2)",
+          "nullable": false
+        },
+        {
+          "name": "gross_amount",
+          "type": "decimal(18,2)",
+          "nullable": false
+        }
+      ]
+    },
+    "purchase_order_line_items": {
+      "records": 585,
+      "files": {
+        "csv": {
+          "path": "raw/purchase_order_line_items/purchase_order_line_items.csv",
+          "sha256": "58090f198a57cb78ef358b30dfb75167d3a7e46a3ba02918d232a8c02b278d30"
+        },
+        "parquet": {
+          "path": "raw/purchase_order_line_items/purchase_order_line_items.parquet"
+        }
+      },
+      "schema": [
+        {
+          "name": "po_line_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "po_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "material_number",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "line_number",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "quantity",
+          "type": "decimal(18,3)",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "unit_price",
+          "type": "decimal(18,2)",
+          "nullable": false
+        },
+        {
+          "name": "net_amount",
+          "type": "decimal(18,2)",
+          "nullable": false
+        },
+        {
+          "name": "vat_rate",
+          "type": "decimal(18,4)",
+          "nullable": false
+        },
+        {
+          "name": "vat_amount",
+          "type": "decimal(18,2)",
+          "nullable": false
+        },
+        {
+          "name": "gross_amount",
+          "type": "decimal(18,2)",
+          "nullable": false
+        }
+      ]
+    },
+    "goods_receipts": {
+      "records": 360,
+      "files": {
+        "csv": {
+          "path": "raw/goods_receipts/goods_receipts.csv",
+          "sha256": "13ce1c666d442c361da84b3b27a622d8fd7e2f57ec17938ad9e29e26339e6d6a"
+        },
+        "parquet": {
+          "path": "raw/goods_receipts/goods_receipts.parquet"
+        }
+      },
+      "schema": [
+        {
+          "name": "gr_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "gr_number",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "po_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "supplier_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "delivery_note_number",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "receipt_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "posting_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "receiving_employee_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "warehouse",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "inspection_status",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "total_received_quantity",
+          "type": "decimal(18,3)",
+          "nullable": false
+        },
+        {
+          "name": "total_accepted_quantity",
+          "type": "decimal(18,3)",
+          "nullable": false
+        },
+        {
+          "name": "total_rejected_quantity",
+          "type": "decimal(18,3)",
+          "nullable": false
+        }
+      ]
+    },
+    "goods_receipt_line_items": {
+      "records": 713,
+      "files": {
+        "csv": {
+          "path": "raw/goods_receipt_line_items/goods_receipt_line_items.csv",
+          "sha256": "27b884328a737b2402d38156001a12e71155086bb3de5c15103b4b77e715faab"
+        },
+        "parquet": {
+          "path": "raw/goods_receipt_line_items/goods_receipt_line_items.parquet"
+        }
+      },
+      "schema": [
+        {
+          "name": "gr_line_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "gr_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "po_line_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "line_number",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "received_quantity",
+          "type": "decimal(18,3)",
+          "nullable": false
+        },
+        {
+          "name": "accepted_quantity",
+          "type": "decimal(18,3)",
+          "nullable": false
+        },
+        {
+          "name": "rejected_quantity",
+          "type": "decimal(18,3)",
+          "nullable": false
+        }
+      ]
+    },
+    "invoices": {
+      "records": 720,
+      "files": {
+        "csv": {
+          "path": "raw/invoices/invoices.csv",
+          "sha256": "d3fbda54a02a30ed808138390925172fe35d2543c6b608f4823e053777364e90"
+        },
+        "parquet": {
+          "path": "raw/invoices/invoices.parquet"
+        }
+      },
+      "schema": [
+        {
+          "name": "invoice_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "invoice_number",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "supplier_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "invoice_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "received_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "due_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "vat_rate",
+          "type": "decimal(18,4)",
+          "nullable": false
+        },
+        {
+          "name": "po_reference",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "delivery_note_reference",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "supplier_name_on_invoice",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "supplier_vat_id_on_invoice",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "supplier_iban_on_invoice",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "payment_terms_code",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "payment_terms_text",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "invoice_format",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "channel",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "language",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "cost_center",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "processing_status",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "approval_status",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "payment_status",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "hold_reason",
+          "type": "string(enum)",
+          "nullable": true
+        },
+        {
+          "name": "posting_date",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "payment_date",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "currency",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "net_amount",
+          "type": "decimal(18,2)",
+          "nullable": false
+        },
+        {
+          "name": "vat_amount",
+          "type": "decimal(18,2)",
+          "nullable": false
+        },
+        {
+          "name": "gross_amount",
+          "type": "decimal(18,2)",
+          "nullable": false
+        }
+      ]
+    },
+    "invoice_line_items": {
+      "records": 1308,
+      "files": {
+        "csv": {
+          "path": "raw/invoice_line_items/invoice_line_items.csv",
+          "sha256": "a05276b6bfd02f98e344c4bbb5a87e58c181223c607eac8899ce3f7ad6c6c4ca"
+        },
+        "parquet": {
+          "path": "raw/invoice_line_items/invoice_line_items.parquet"
+        }
+      },
+      "schema": [
+        {
+          "name": "line_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "invoice_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "po_line_number",
+          "type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "line_number",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "quantity",
+          "type": "decimal(18,3)",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "unit_price",
+          "type": "decimal(18,2)",
+          "nullable": false
+        },
+        {
+          "name": "net_amount",
+          "type": "decimal(18,2)",
+          "nullable": false
+        },
+        {
+          "name": "vat_rate",
+          "type": "decimal(18,4)",
+          "nullable": false
+        },
+        {
+          "name": "vat_amount",
+          "type": "decimal(18,2)",
+          "nullable": false
+        },
+        {
+          "name": "gross_amount",
+          "type": "decimal(18,2)",
+          "nullable": false
+        }
+      ]
+    },
+    "approvals": {
+      "records": 567,
+      "files": {
+        "csv": {
+          "path": "raw/approvals/approvals.csv",
+          "sha256": "e26ceedc2f7b357198bfe19db43b6b96dd79df80a8afaea4d230633f4bcf009f"
+        },
+        "parquet": {
+          "path": "raw/approvals/approvals.parquet"
+        }
+      },
+      "schema": [
+        {
+          "name": "approval_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "invoice_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "employee_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "approval_role",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "approval_level",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "step_number",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "assigned_at",
+          "type": "timestamp",
+          "nullable": false
+        },
+        {
+          "name": "decided_at",
+          "type": "timestamp",
+          "nullable": true
+        },
+        {
+          "name": "outcome",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "comments",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "escalation_status",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "escalated_to_employee_id",
+          "type": "string",
+          "nullable": true
+        }
+      ]
+    },
+    "payments": {
+      "records": 700,
+      "files": {
+        "csv": {
+          "path": "raw/payments/payments.csv",
+          "sha256": "ee8ad71b9593041c649d5781f1b9f96c8b9360b71ba83128168bd6647a1e61f4"
+        },
+        "parquet": {
+          "path": "raw/payments/payments.parquet"
+        }
+      },
+      "schema": [
+        {
+          "name": "payment_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "invoice_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "supplier_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "payment_run_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "payment_reference",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "remittance_information",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "scheduled_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "payment_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "amount",
+          "type": "decimal(18,2)",
+          "nullable": false
+        },
+        {
+          "name": "discount_amount",
+          "type": "decimal(18,2)",
+          "nullable": false
+        },
+        {
+          "name": "currency",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "method",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "iban_used",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "simulated_bank_reference",
+          "type": "string",
+          "nullable": false
+        }
+      ]
+    },
+    "emails": {
+      "records": 675,
+      "files": {
+        "csv": {
+          "path": "raw/emails/emails.csv",
+          "sha256": "5810d86173b3787415cc917b6e069dedf60d86df6eceeeb5db2ab5e436ffc961"
+        },
+        "parquet": {
+          "path": "raw/emails/emails.parquet"
+        }
+      },
+      "schema": [
+        {
+          "name": "email_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "thread_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "timestamp",
+          "type": "timestamp",
+          "nullable": false
+        },
+        {
+          "name": "direction",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "sender_name",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "sender_address",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "recipient_name",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "recipient_address",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "subject",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "body",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "language",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "department_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "related_supplier_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "related_invoice_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "category",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "attachment_name",
+          "type": "string",
+          "nullable": true
+        }
+      ]
+    },
+    "support_tickets": {
+      "records": 160,
+      "files": {
+        "csv": {
+          "path": "raw/support_tickets/support_tickets.csv",
+          "sha256": "ce61fad17e555bcb1a20640184faee2c854b6987a1bf9042465b6af68fa1699e"
+        },
+        "parquet": {
+          "path": "raw/support_tickets/support_tickets.parquet"
+        }
+      },
+      "schema": [
+        {
+          "name": "ticket_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false
+        },
+        {
+          "name": "closed_at",
+          "type": "timestamp",
+          "nullable": true
+        },
+        {
+          "name": "category",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "priority",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "channel",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "requester_name",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "subject",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "department_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "assigned_employee_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "related_invoice_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "related_supplier_id",
+          "type": "string",
+          "nullable": true
+        }
+      ]
+    },
+    "process_events": {
+      "records": 7584,
+      "files": {
+        "csv": {
+          "path": "raw/process_events/process_events.csv",
+          "sha256": "83fc66db2791dffdc32a63982c9e0767d93a4a831e4e5e2d762210ca415da305"
+        },
+        "parquet": {
+          "path": "raw/process_events/process_events.parquet"
+        }
+      },
+      "schema": [
+        {
+          "name": "event_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "case_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "invoice_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "activity",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "timestamp",
+          "type": "timestamp",
+          "nullable": false
+        },
+        {
+          "name": "department_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "employee_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "role",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "outcome",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "supplier_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "exception_category",
+          "type": "string(enum)",
+          "nullable": true
+        },
+        {
+          "name": "source_system",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "nullable": true
+        }
+      ]
+    }
+  },
+  "ground_truth_location": "../ground_truth/ (never load into detection inputs)"
+}

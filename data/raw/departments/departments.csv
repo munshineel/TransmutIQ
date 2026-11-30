@@ -1,0 +1,6 @@
+department_id,name,name_de,cost_center,head_employee_id,location
+DEP-AP,Accounts Payable,Kreditorenbuchhaltung,CC-4100,EMP-0004,"Bremen, Verwaltung"
+DEP-PRC,Procurement,Einkauf,CC-4200,EMP-0008,"Bremen, Verwaltung"
+DEP-WH,Receiving and Warehouse,Wareneingang und Lager,CC-2100,EMP-0011,"Bremen, Halle 4"
+DEP-FIN,Finance Management,Finanzen und Controlling,CC-4000,EMP-0002,"Bremen, Verwaltung"
+DEP-OPS,Operations,Produktion und Instandhaltung,CC-1100,EMP-0014,"Bremen, Werk 1"

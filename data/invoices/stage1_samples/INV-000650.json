@@ -1,0 +1,63 @@
+{
+  "document_type": "invoice",
+  "synthetic": true,
+  "format": "zugferd_pdf",
+  "language": "de",
+  "invoice_number": "100226",
+  "invoice_date": "2026-04-30",
+  "due_date": "2026-05-30",
+  "currency": "EUR",
+  "seller": {
+    "name": "Wendland Logistik AG",
+    "street": "Gewerbepark Nord 157",
+    "postal_code": "47229",
+    "city": "Duisburg",
+    "country": "DE",
+    "vat_id": "DE267262066",
+    "iban": "DE42773546023535777441",
+    "bic": "ETVBDE2X",
+    "bank": "Elbtal Volksbank eG (fiktiv)",
+    "contact_email": "ines.wolf@wendland-logistik.example"
+  },
+  "buyer": {
+    "name": "NordWerk GmbH",
+    "street": "Hafenkante 27",
+    "postal_code": "28217",
+    "city": "Bremen",
+    "country": "DE",
+    "vat_id": "DE293847560"
+  },
+  "purchase_order_reference": "4500014916",
+  "delivery_note_reference": null,
+  "payment_terms": "14 Tage 2 % Skonto, 30 Tage netto",
+  "lines": [
+    {
+      "position": 1,
+      "description": "Expresszustellung Ersatzteile",
+      "quantity": "21",
+      "unit": "Sendung",
+      "unit_price": "203.02",
+      "net_amount": "4263.42",
+      "vat_rate": "0.19",
+      "vat_amount": "810.05",
+      "gross_amount": "5073.47"
+    },
+    {
+      "position": 2,
+      "description": "Seefracht-Vorlauf Hafen Bremerhaven",
+      "quantity": "7",
+      "unit": "Container",
+      "unit_price": "516.64",
+      "net_amount": "3616.48",
+      "vat_rate": "0.19",
+      "vat_amount": "687.13",
+      "gross_amount": "4303.61"
+    }
+  ],
+  "totals": {
+    "net_amount": "7879.90",
+    "vat_rate": "0.19",
+    "vat_amount": "1497.18",
+    "gross_amount": "9377.08"
+  }
+}

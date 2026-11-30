@@ -1,0 +1,172 @@
+{
+  "dataset": "nordwerk_stage1",
+  "note": "Ground truth for evaluating detection (precision/recall). Must never be joined into the operational inputs of detection, extraction or chatbot components.",
+  "seed": 42,
+  "record_counts": {
+    "planted_errors": 283,
+    "communication_links": 835
+  },
+  "labels_by_category": {
+    "delayed_approval": 24,
+    "duplicate_invoice": 14,
+    "duplicate_payment_reference": 7,
+    "goods_receipt_discrepancy": 11,
+    "inconsistent_supplier_information": 15,
+    "incorrect_invoice_reference": 9,
+    "incorrect_line_item_totals": 10,
+    "incorrect_vat_amount": 12,
+    "incorrect_vat_rate": 12,
+    "invalid_iban": 8,
+    "invoice_po_amount_mismatch": 15,
+    "missing_goods_receipt": 9,
+    "missing_purchase_order": 11,
+    "missing_supplier_master_data": 6,
+    "overdue_invoice": 31,
+    "rework_loop": 89
+  },
+  "tables": {
+    "planted_errors": {
+      "records": 283,
+      "files": {
+        "csv": {
+          "path": "ground_truth/planted_errors/planted_errors.csv",
+          "sha256": "991f28c496bf0a12b248d97cd6e5a524fb67901c8e54f20d5b18d3c84e86b1bb"
+        },
+        "parquet": {
+          "path": "ground_truth/planted_errors/planted_errors.parquet"
+        }
+      },
+      "schema": [
+        {
+          "name": "gt_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "error_category",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "entity_type",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "entity_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "related_entity_ids",
+          "type": "list[string]",
+          "nullable": true
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "expected_detection_target",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "detection_rule",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "severity",
+          "type": "string(enum)",
+          "nullable": false
+        },
+        {
+          "name": "planted",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "injection_method",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "relevant_fields",
+          "type": "list[string]",
+          "nullable": true
+        },
+        {
+          "name": "independently_detectable",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "interacts_with",
+          "type": "list[string]",
+          "nullable": true
+        },
+        {
+          "name": "expected_value",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "actual_value",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "baseline_detected",
+          "type": "boolean",
+          "nullable": true
+        }
+      ]
+    },
+    "communication_links": {
+      "records": 835,
+      "files": {
+        "csv": {
+          "path": "ground_truth/communication_links/communication_links.csv",
+          "sha256": "5a66288abb66459018b1f4b9e81a786a4b1d4e5cfeaeaac30ec601563af311e0"
+        },
+        "parquet": {
+          "path": "ground_truth/communication_links/communication_links.parquet"
+        }
+      },
+      "schema": [
+        {
+          "name": "link_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "record_type",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "record_id",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "true_supplier_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "true_invoice_id",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "scenario",
+          "type": "string",
+          "nullable": false
+        }
+      ]
+    }
+  }
+}

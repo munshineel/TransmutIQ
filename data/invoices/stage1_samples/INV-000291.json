@@ -1,0 +1,63 @@
+{
+  "document_type": "invoice",
+  "synthetic": true,
+  "format": "pdf",
+  "language": "de",
+  "invoice_number": "100359",
+  "invoice_date": "2025-10-01",
+  "due_date": "2025-10-15",
+  "currency": "EUR",
+  "seller": {
+    "name": "Grünfeld Gasversorgung AG",
+    "street": "Großer Grasbrook 58",
+    "postal_code": "21079",
+    "city": "Hamburg",
+    "country": "DE",
+    "vat_id": "DE482790161",
+    "iban": "DE17800687569584875645",
+    "bic": "SDIBDEBB",
+    "bank": "Süddeutsche Industriebank AG (fiktiv)",
+    "contact_email": "tim.yilmaz@gruenfeld-gasversorgung.example"
+  },
+  "buyer": {
+    "name": "NordWerk GmbH",
+    "street": "Hafenkante 27",
+    "postal_code": "28217",
+    "city": "Bremen",
+    "country": "DE",
+    "vat_id": "DE293847560"
+  },
+  "purchase_order_reference": "4500013009",
+  "delivery_note_reference": null,
+  "payment_terms": "Zahlbar innerhalb von 14 Tagen ohne Abzug",
+  "lines": [
+    {
+      "position": 1,
+      "description": "Strom Grundlast Werk Bremen",
+      "quantity": "428",
+      "unit": "MWh",
+      "unit_price": "152.96",
+      "net_amount": "65466.88",
+      "vat_rate": "0.19",
+      "vat_amount": "12438.71",
+      "gross_amount": "77905.59"
+    },
+    {
+      "position": 2,
+      "description": "Erdgas Prozesswärme",
+      "quantity": "299",
+      "unit": "MWh",
+      "unit_price": "46.13",
+      "net_amount": "13792.87",
+      "vat_rate": "0.19",
+      "vat_amount": "2620.65",
+      "gross_amount": "16413.52"
+    }
+  ],
+  "totals": {
+    "net_amount": "79259.75",
+    "vat_rate": "0.19",
+    "vat_amount": "15059.35",
+    "gross_amount": "94319.10"
+  }
+}

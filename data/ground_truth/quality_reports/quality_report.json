@@ -1,0 +1,146 @@
+{
+  "dataset": "NordWerk GmbH Stage 1 (synthetic)",
+  "status": "PASS",
+  "record_counts": {
+    "company": 1,
+    "departments": 5,
+    "employees": 30,
+    "suppliers": 120,
+    "supplier_master_records": 120,
+    "purchase_orders": 320,
+    "purchase_order_line_items": 585,
+    "goods_receipts": 360,
+    "goods_receipt_line_items": 713,
+    "invoices": 720,
+    "invoice_line_items": 1308,
+    "approvals": 567,
+    "payments": 700,
+    "emails": 675,
+    "support_tickets": 160,
+    "process_events": 7584
+  },
+  "ground_truth_counts": {
+    "planted_errors": 283,
+    "communication_links": 835
+  },
+  "stage1_minimums": {
+    "checked": true,
+    "below_minimum": {}
+  },
+  "duplicate_identifiers": {},
+  "missing_values": {
+    "employees": {
+      "approval_limit_eur": 21,
+      "manager_id": 1
+    },
+    "suppliers": {
+      "trading_name": 89
+    },
+    "supplier_master_records": {
+      "bank_name": 1,
+      "bic": 2,
+      "iban": 1,
+      "payment_terms_code": 2,
+      "vat_id": 2
+    },
+    "invoices": {
+      "delivery_note_reference": 346,
+      "hold_reason": 712,
+      "payment_date": 39,
+      "po_reference": 11,
+      "posting_date": 20
+    },
+    "invoice_line_items": {
+      "po_line_number": 13
+    },
+    "approvals": {
+      "comments": 231,
+      "decided_at": 3,
+      "escalated_to_employee_id": 548
+    },
+    "emails": {
+      "attachment_name": 305,
+      "related_invoice_id": 22,
+      "related_supplier_id": 2
+    },
+    "support_tickets": {
+      "closed_at": 9,
+      "related_invoice_id": 113,
+      "related_supplier_id": 23,
+      "resolution": 9
+    },
+    "process_events": {
+      "employee_id": 3379,
+      "exception_category": 7485
+    },
+    "planted_errors": {
+      "actual_value": 17,
+      "baseline_detected": 33,
+      "expected_value": 6,
+      "interacts_with": 117,
+      "related_entity_ids": 71
+    },
+    "communication_links": {
+      "true_invoice_id": 125,
+      "true_supplier_id": 23
+    }
+  },
+  "referential_integrity": {
+    "unexpected_violations": [],
+    "expected_violations_explained_by_ground_truth": 18
+  },
+  "invalid_dates": [],
+  "financial_calculations": {
+    "unexpected_errors": [],
+    "expected_planted_anomalies": 22
+  },
+  "ground_truth": {
+    "records_by_category": {
+      "delayed_approval": 24,
+      "duplicate_invoice": 14,
+      "duplicate_payment_reference": 7,
+      "goods_receipt_discrepancy": 11,
+      "inconsistent_supplier_information": 15,
+      "incorrect_invoice_reference": 9,
+      "incorrect_line_item_totals": 10,
+      "incorrect_vat_amount": 12,
+      "incorrect_vat_rate": 12,
+      "invalid_iban": 8,
+      "invoice_po_amount_mismatch": 15,
+      "missing_goods_receipt": 9,
+      "missing_purchase_order": 11,
+      "missing_supplier_master_data": 6,
+      "overdue_invoice": 31,
+      "rework_loop": 89
+    },
+    "planted_by_category": {
+      "delayed_approval": 24,
+      "duplicate_invoice": 14,
+      "duplicate_payment_reference": 7,
+      "goods_receipt_discrepancy": 11,
+      "inconsistent_supplier_information": 10,
+      "incorrect_invoice_reference": 9,
+      "incorrect_line_item_totals": 10,
+      "incorrect_vat_amount": 12,
+      "incorrect_vat_rate": 12,
+      "invalid_iban": 8,
+      "invoice_po_amount_mismatch": 15,
+      "missing_goods_receipt": 9,
+      "missing_purchase_order": 11,
+      "missing_supplier_master_data": 6,
+      "overdue_invoice": 7,
+      "rework_loop": 11
+    },
+    "emergent_by_category": {
+      "inconsistent_supplier_information": 5,
+      "overdue_invoice": 24,
+      "rework_loop": 78
+    },
+    "categories_represented": 16,
+    "categories_total": 16,
+    "oracle_disagreements": [],
+    "baseline_detected": 186
+  },
+  "leakage_findings": [],
+  "generator_defects": []
+}

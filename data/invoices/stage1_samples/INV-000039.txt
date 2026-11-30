@@ -1,0 +1,25 @@
+Dreyer IT-Service e.K.
+Neckarauer Straße 48 · 68219 Mannheim · DE
+USt-IdNr.: DE213010663
+
+NordWerk GmbH
+Hafenkante 27
+28217 Bremen
+
+RECHNUNG  Nr. 100467
+Rechnungsdatum: 11.03.2025
+Fällig am: 25.04.2025
+Ihre Bestellung: 4500012118
+
+Pos Bezeichnung                                        Menge     Einzelpreis             Netto
+1   Lizenzgebühr MES-Software (Monat)                1 Monat    2.072,88 EUR      2.072,88 EUR
+2   Wartung ERP-Schnittstelle                         61 Std      127,29 EUR      7.764,69 EUR
+
+                                                 Nettobetrag      9.837,57 EUR
+                                                   USt. 19 %      1.869,14 EUR
+                                             Rechnungsbetrag     11.706,71 EUR
+
+Zahlbar innerhalb von 45 Tagen ohne Abzug
+Bankverbindung: Rhein-Ruhr Sparkasse (fiktiv) · IBAN DE65 9559 9549 2486 9711 60 · BIC RRSKDEHH
+
+-- Synthetic document generated for the fictional company NordWerk GmbH --

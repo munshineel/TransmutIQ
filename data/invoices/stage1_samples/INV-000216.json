@@ -1,0 +1,63 @@
+{
+  "document_type": "invoice",
+  "synthetic": true,
+  "format": "scanned_pdf",
+  "language": "de",
+  "invoice_number": "100540",
+  "invoice_date": "2025-07-27",
+  "due_date": "2025-09-10",
+  "currency": "EUR",
+  "seller": {
+    "name": "Dreyer IT-Service e.K.",
+    "street": "Neckarauer Straße 48",
+    "postal_code": "68219",
+    "city": "Mannheim",
+    "country": "DE",
+    "vat_id": "DE213010663",
+    "iban": "DE65955995492486971160",
+    "bic": "RRSKDEHH",
+    "bank": "Rhein-Ruhr Sparkasse (fiktiv)",
+    "contact_email": "kai.jansen@dreyer-it-service.example"
+  },
+  "buyer": {
+    "name": "NordWerk GmbH",
+    "street": "Hafenkante 27",
+    "postal_code": "28217",
+    "city": "Bremen",
+    "country": "DE",
+    "vat_id": "DE293847560"
+  },
+  "purchase_order_reference": "4500012735",
+  "delivery_note_reference": null,
+  "payment_terms": "Zahlbar innerhalb von 45 Tagen ohne Abzug",
+  "lines": [
+    {
+      "position": 1,
+      "description": "Lizenzgebühr MES-Software (Monat)",
+      "quantity": "1",
+      "unit": "Monat",
+      "unit_price": "1942.69",
+      "net_amount": "1942.69",
+      "vat_rate": "0.19",
+      "vat_amount": "369.11",
+      "gross_amount": "2311.80"
+    },
+    {
+      "position": 2,
+      "description": "Netzwerk-Support Werk Bremen",
+      "quantity": "11",
+      "unit": "Std",
+      "unit_price": "91.96",
+      "net_amount": "1011.56",
+      "vat_rate": "0.19",
+      "vat_amount": "192.20",
+      "gross_amount": "1203.76"
+    }
+  ],
+  "totals": {
+    "net_amount": "2954.25",
+    "vat_rate": "0.19",
+    "vat_amount": "561.31",
+    "gross_amount": "3515.56"
+  }
+}

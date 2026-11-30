@@ -1,0 +1,63 @@
+{
+  "document_type": "invoice",
+  "synthetic": true,
+  "format": "zugferd_pdf",
+  "language": "en",
+  "invoice_number": "FA2025-00240",
+  "invoice_date": "2025-10-10",
+  "due_date": "2025-11-09",
+  "currency": "EUR",
+  "seller": {
+    "name": "Lago Métallurgie SAS",
+    "street": "1 Rue du Port",
+    "postal_code": "67000",
+    "city": "Strasbourg",
+    "country": "FR",
+    "vat_id": "FR58683990587",
+    "iban": "FR2121942203991470348229720",
+    "bic": "BRHNFRMM",
+    "bank": "Banque Rhénane SA (fictive)",
+    "contact_email": "julien.moreau@lago-metallurgie.example"
+  },
+  "buyer": {
+    "name": "NordWerk GmbH",
+    "street": "Hafenkante 27",
+    "postal_code": "28217",
+    "city": "Bremen",
+    "country": "DE",
+    "vat_id": "DE293847560"
+  },
+  "purchase_order_reference": "4500013470",
+  "delivery_note_reference": "LS-2025-02886",
+  "payment_terms": "Payable within 30 days net",
+  "lines": [
+    {
+      "position": 1,
+      "description": "Rundstahl C45 Ø 40 mm",
+      "quantity": "8",
+      "unit": "t",
+      "unit_price": "1107.8",
+      "net_amount": "8862.40",
+      "vat_rate": "0.00",
+      "vat_amount": "0.00",
+      "gross_amount": "8862.40"
+    },
+    {
+      "position": 2,
+      "description": "Aluminiumprofil EN AW-6060",
+      "quantity": "1013",
+      "unit": "m",
+      "unit_price": "13.77",
+      "net_amount": "13949.01",
+      "vat_rate": "0.00",
+      "vat_amount": "0.00",
+      "gross_amount": "13949.01"
+    }
+  ],
+  "totals": {
+    "net_amount": "22811.41",
+    "vat_rate": "0.00",
+    "vat_amount": "0.00",
+    "gross_amount": "22811.41"
+  }
+}

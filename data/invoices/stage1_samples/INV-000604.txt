@@ -1,0 +1,25 @@
+Quast Transporte AG
+Hafenstraße 94 · 28217 Bremen · DE
+USt-IdNr.: DE628859032
+
+NordWerk GmbH
+Hafenkante 27
+28217 Bremen
+
+RECHNUNG  Nr. 100255
+Rechnungsdatum: 25.03.2026
+Fällig am: 09.05.2026
+Ihre Bestellung: 4500014619
+
+Pos Bezeichnung                                        Menge     Einzelpreis             Netto
+1   LKW-Transport Bremen–München                      4 Tour    1.145,64 EUR      5.288,74 EUR
+2   Expresszustellung Ersatzteile                  5 Sendung      239,63 EUR      1.198,15 EUR
+
+                                                 Nettobetrag      6.486,89 EUR
+                                                   USt. 19 %      1.232,51 EUR
+                                             Rechnungsbetrag      7.719,40 EUR
+
+Zahlbar innerhalb von 45 Tagen ohne Abzug
+Bankverbindung: Süddeutsche Industriebank AG (fiktiv) · IBAN DE26 4981 5679 2938 6145 64 · BIC SDIBDEHH
+
+-- Synthetic document generated for the fictional company NordWerk GmbH --

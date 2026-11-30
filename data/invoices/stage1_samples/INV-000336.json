@@ -1,0 +1,52 @@
+{
+  "document_type": "invoice",
+  "synthetic": true,
+  "format": "xrechnung_xml",
+  "language": "de",
+  "invoice_number": "100654",
+  "invoice_date": "2025-10-22",
+  "due_date": "2025-11-21",
+  "currency": "EUR",
+  "seller": {
+    "name": "Steinbach Arbeitsschutz GmbH",
+    "street": "Lorenzer Platz 22",
+    "postal_code": "90431",
+    "city": "Nürnberg",
+    "country": "DE",
+    "vat_id": "DE565609182",
+    "iban": "DE47301880187073717203",
+    "bic": "MBWEDE2X",
+    "bank": "Mittelstandsbank Weser eG (fiktiv)",
+    "contact_email": "sarah.pohl@steinbach-arbeitsschutz.example"
+  },
+  "buyer": {
+    "name": "NordWerk GmbH",
+    "street": "Hafenkante 27",
+    "postal_code": "28217",
+    "city": "Bremen",
+    "country": "DE",
+    "vat_id": "DE293847560"
+  },
+  "purchase_order_reference": "4500013545",
+  "delivery_note_reference": "LS-2025-01741",
+  "payment_terms": "14 Tage 2 % Skonto, 30 Tage netto",
+  "lines": [
+    {
+      "position": 1,
+      "description": "Schutzhandschuhe EN 388",
+      "quantity": "460",
+      "unit": "Paar",
+      "unit_price": "2.66",
+      "net_amount": "1223.60",
+      "vat_rate": "0.19",
+      "vat_amount": "232.48",
+      "gross_amount": "1456.08"
+    }
+  ],
+  "totals": {
+    "net_amount": "1223.60",
+    "vat_rate": "0.19",
+    "vat_amount": "232.48",
+    "gross_amount": "1456.08"
+  }
+}
