@@ -118,7 +118,7 @@ so everything runs offline.
 
 | Stage | Scope | Status |
 |---|---|---|
-| 0 | Project foundation, docs, environment, Groq abstraction, initial generator | 🟡 In progress |
+| 0 | Project foundation, docs, environment, Groq abstraction, initial generator | ✅ Complete |
 | 1 | Complete synthetic German company data and ground truth | ⏳ Next |
 | 2 | Bronze/Silver/Gold data platform (DuckDB + SQL) | Planned |
 | 3 | LLM-powered process discovery (Groq + pm4py) | Planned |

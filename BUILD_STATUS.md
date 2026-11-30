@@ -5,7 +5,7 @@ stage's state changes). Read together with [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 
 | Stage | Title | Status |
 |---|---|---|
-| 0 | Project initialization and foundation | 🟡 IN PROGRESS |
+| 0 | Project initialization and foundation | ✅ COMPLETE (2026-11-30) |
 | 1 | Complete synthetic German company data generation and ground truth | ⚪ NOT STARTED |
 | 2 | Bronze/Silver/Gold data platform with DuckDB and SQL | ⚪ NOT STARTED |
 | 3 | LLM-powered process discovery using Groq and pm4py | ⚪ NOT STARTED |
@@ -20,7 +20,7 @@ stage's state changes). Read together with [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 
 ## Stage 0 — Project initialization and foundation
 
-**Status:** 🟡 IN PROGRESS (started 2026-11-30)
+**Status:** ✅ COMPLETE (started and completed 2026-11-30)
 
 **Objectives.** Project structure, permanent documentation, Python environment,
 Groq LLM abstraction with mock mode, initial synthetic data generator with
@@ -35,7 +35,7 @@ planted errors and separate ground truth, tests, Git history pushed to GitHub.
 - `transmutiq.data_generation` (models, generator, validation) and Stage 0 dataset.
 - Documentation: PROJECT_BRIEF, DECISIONS, README, architecture, methodology, stage prompts.
 
-**Pending work.** Push to GitHub (blocked, see Known issues), then mark Stage 0 complete.
+**Pending work.** None for Stage 0.
 
 **Test results (executed 2026-11-30, cloud container, Python 3.13.18).**
 - `pytest` (no key, mock mode): 108 passed, 1 skipped (opt-in live Groq test).
@@ -50,10 +50,23 @@ planted errors and separate ground truth, tests, Git history pushed to GitHub.
   ground-truth checks pass; re-running produces byte-identical files.
 
 **Known issues.**
-- `git push` to GitHub returns HTTP 403: the Claude GitHub App does not have
-  access to `munshineel/TransmutIQ`. Commits exist locally only until access is granted.
+- The first push attempt returned HTTP 403 (Claude GitHub App lacked repository
+  access). Resolved after the owner granted access; push succeeded on 2026-11-30.
+- Stage 0 data is intentionally small (see docs/methodology/SYNTHETIC_DATA_STAGE0.md).
 
-**Next action.** Grant the Claude GitHub App access to the repository, push `main`, verify, mark complete.
+**Git.** Pushed to `origin/main` (https://github.com/munshineel/TransmutIQ).
+Stage 0 commits, verified identical on GitHub before this status update:
+`c801f95` chore: initialize TransmutIQ project structure ·
+`b03f6b0` feat: add Groq provider and project configuration ·
+`56460aa` feat: add initial synthetic data generator ·
+`fe2efad` docs: add project architecture and development roadmap ·
+`84ae743` test: add secret scan and repository hygiene checks ·
+`8cc15b1` docs: record Stage 0 test results in build status.
+This status update is the commit that follows `8cc15b1`.
+
+**Next action.** Stage 1 — complete synthetic German company data generation.
+Resume: read PROJECT_BRIEF.md and this file, then save the detailed Stage 1
+prompt to docs/claude_prompts/STAGE_1.md and build on src/transmutiq/data_generation/.
 
 ---
 
