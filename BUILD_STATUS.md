@@ -7,7 +7,7 @@ stage's state changes). Read together with [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 |---|---|---|
 | 0 | Project initialization and foundation | ✅ COMPLETE (2026-11-30) |
 | 1 | Complete synthetic German company data generation and ground truth | ✅ COMPLETE (2026-11-30) |
-| 2 | Bronze/Silver/Gold data platform with DuckDB and SQL | ⚪ NOT STARTED |
+| 2 | Bronze/Silver/Gold data platform with DuckDB and SQL | ✅ COMPLETE (2026-11-30) |
 | 3 | LLM-powered process discovery using Groq and pm4py | ⚪ NOT STARTED |
 | 4 | Automation opportunity scoring, ROI and Power BI-ready exports | ⚪ NOT STARTED |
 | 5 | Invoice document intelligence (XRechnung, ZUGFeRD, PDF, scans) | ⚪ NOT STARTED |
@@ -182,11 +182,98 @@ PROJECT_BRIEF.md and this file, then docs/claude_prompts/STAGE_2.md; ingest from
 
 ## Stage 2 — Bronze/Silver/Gold data platform with DuckDB and SQL
 
-**Status:** ⚪ NOT STARTED
-**Objectives.** Medallion layers on DuckDB/Parquet; Gold transformations in
-SQL; optional Databricks preparation.
-**Completed work.** —  **Pending work.** All.  **Test results.** —
-**Known issues.** —  **Next action.** Await the owner's Stage 2 prompt.
+**Status:** ✅ COMPLETE (started and completed 2026-11-30). Prompt:
+`docs/claude_prompts/STAGE_2.md`. Starting commit: `7f6b4e1` (Stage 1 + Windows fix).
+
+**Objectives.** Medallion warehouse over the Stage 1 operational data, Gold in
+SQL, data quality framework, incremental pipeline, exports, Databricks preparation,
+with the ground truth kept out of every layer.
+
+**Completed work.**
+- *Pipeline* `src/transmutiq/data_platform/` (database, ingestion, bronze, silver,
+  gold, quality, exports, pipeline, cli, dictionary) and `scripts/run_data_pipeline.py`
+  (`--full-refresh`, `--skip-exports`, `--validate-only`, `--output-dir`, `--db-path`,
+  `--raw-dir`, `--source-format csv|parquet`, `--approval-sla-days`, `--price-tolerance`,
+  `--log-level`; also `transmutiq-pipeline`). Steps: discover_sources, ingest_bronze,
+  validate_bronze, transform_silver, check_silver, transform_gold, check_gold, export_gold.
+- *DuckDB* `data/transmutiq.duckdb` (configurable, `DUCKDB_PATH`), schemas bronze,
+  silver, gold, metadata (ingestion_log, bronze_reconciliation, data_quality_results,
+  pipeline_runs, pipeline_steps).
+- *Bronze* 16 tables, all-VARCHAR CSV landing (Parquet keeps types), 6 lineage
+  columns, SHA-256, manifest schema and count contract, replace semantics, incremental
+  skip of unchanged files, reconciliation (ADR-020, ADR-021, ADR-026).
+- *Silver* 9 SQL files (`sql/silver/`): 16 standardised tables + `invoice_validation`
+  (one row per invoice, ~33 flags); IBAN mod-97, VAT ID format + German check digit,
+  invoice-number keys, CRLF→LF; anomalies flagged, never corrected (ADR-022).
+- *Gold* 10 SQL files (`sql/gold/`), 22 datasets with parsed metadata headers (ADR-023):
+  dim_date, dim_supplier, dim_employee, fact_invoice, invoice_processing_times,
+  processing_time_summary, supplier_performance, supplier_monthly_activity,
+  approval_performance, approval_summary, invoice_exceptions, exception_summary,
+  exception_monthly, activity_statistics, activity_monthly, activity_department,
+  automation_activity_inputs, automation_process_inputs, supplier_workload,
+  monthly_finance, monthly_payments, ap_kpis.
+- *Quality*: technical defects (blocking if high/critical) vs business anomalies
+  (reported); JSON + Markdown report, also written when a run fails.
+- *Exports*: CSV (LF), Parquet, Power BI CSV with friendly names + `powerbi_model.json`,
+  `export_manifest.json`; every file read back and compared with Gold. Not committed (ADR-025).
+- *Ground truth*: protection via `config/data_access.py` (ADR-024); never read.
+- *Docs*: `docs/architecture/STAGE_2_DATA_PLATFORM.md`,
+  `docs/methodology/DATA_QUALITY_METHODOLOGY.md`, generated
+  `docs/methodology/DATA_DICTIONARY.md` (`scripts/generate_data_dictionary.py`),
+  `sql/databricks/` (4 SQL files + README, **prepared, not tested on Databricks**,
+  PySpark approach documented only), `sql/bronze/README.md`, ADR-020 to ADR-029.
+- *Dependencies*: only the DuckDB floor changed, `>=1.1` → `>=1.3,<3` (ADR-027).
+
+**Reference build (executed 2026-11-30, committed seed-42 data, CSV source,
+`--full-refresh`, about 4 s).** Bronze 16 tables / 13,968 rows; Silver 17 / 14,688;
+Gold 22 / 4,648 (fact_invoice 720, invoice_processing_times 720, approval_performance 567,
+dim_date 589, dim_supplier 120, supplier_workload 120, supplier_performance 98,
+supplier_monthly_activity 454, invoice_exceptions 384, activity_monthly 303,
+exception_monthly 262, ap_kpis 79, exception_summary 42, activity_department 34,
+dim_employee 30, monthly_finance 27, monthly_payments 26, activity_statistics 20,
+automation_activity_inputs 20, automation_process_inputs 18, processing_time_summary 8,
+approval_summary 7). A Parquet-sourced run gives identical Silver and Gold.
+Quality: **PASS**, 243 checks (Bronze 48, Silver 161 technical + 69 business, Gold 34),
+0 technical failures; 42 business checks flag 1,439 records, e.g. duplicate candidates 14,
+VAT amount mismatch 12, unexpected VAT rate 12, missing PO 11, PO not found 5, price
+variance 8, goods receipt missing 9, quantity above accepted 11, invoice IBAN invalid 6,
+payment IBAN differs from master 34, duplicate payment references 7, approval SLA
+breached 24, PO overbilled 33, rework cases 89. Key KPIs: 720 invoices, EUR 8,048,863.64
+and GBP 44,624.84 gross; 681 paid; 27 open (EUR 281,713.77); 31 overdue; on-time
+payment rate 0.9633; 210 invoices with exceptions (0.2917). These are results on
+synthetic data. Precision/recall against the ground truth is not measured in Stage 2.
+
+**Test results (executed 2026-11-30, cloud container).**
+- Python 3.13.18 (DuckDB 2.0.1): `pytest` → 289 passed, 1 skipped (opt-in live Groq test).
+- Python 3.11.18 (DuckDB 2.0.1): 289 passed, 1 skipped.
+- Stage 2 tests (`tests/test_stage2_*.py`, 94 tests) also pass on Python 3.11 with DuckDB 1.3.2.
+- All 195 Stage 0/1 tests unchanged and passing; no test weakened.
+- `python -m compileall -q src scripts tests`: OK. `python scripts/check_secrets.py`: no secrets.
+
+**Known issues / limitations.**
+- Bronze keeps only the latest snapshot per dataset (history in the ingestion log).
+- Silver/Gold rebuilds are whole-layer (seconds at this size).
+- Expected VAT rate is a simplified rule; VAT IDs are not checked against VIES (ADR-028).
+- Business checks find candidates; their accuracy is evaluated in a later stage.
+- Databricks SQL is untested; only `fact_invoice` is translated.
+- On a Windows checkout made before ADR-019, Bronze reports a non-blocking
+  `manifest_checksum` finding until the data files are restored once (see Stage 1 fix).
+
+**Git.** Pushed to `origin/main`: `b26a1c7` docs: save the full Stage 2 prompt ·
+`1a37130` feat: add DuckDB data platform foundation · `710ea60` feat: implement Bronze
+ingestion · `f41e715` feat: implement Silver standardization and quality checks ·
+`9d9b67e` feat: add SQL-based Gold analytical warehouse · `5c09673` feat: implement
+pipeline orchestration and exports · `4184623` refactor: route label-directory
+protection through config · `8e1959a` test: add Medallion pipeline integration tests ·
+`89226a9` feat: generate the Stage 2 data dictionary from the warehouse · `8e93c09` docs:
+document Stage 2 architecture, data quality and Databricks prep. This status update is
+the commit that follows `8e93c09`.
+
+**Next action.** Stage 3 — LLM-powered process discovery (Groq + pm4py), after the
+owner reviews Stage 2 and sends the Stage 3 prompt. Resume: read PROJECT_BRIEF.md and
+this file, run `python scripts/run_data_pipeline.py --full-refresh`, and build on
+`gold.*` and `silver.process_events`; never read `data/ground_truth/` outside a
+controlled evaluation.
 
 ## Stage 3 — LLM-powered process discovery using Groq and pm4py
 
@@ -195,7 +282,7 @@ SQL; optional Databricks preparation.
 discovery of maps, variants, frequencies, waiting times, bottlenecks, rework,
 deviations and approval delays.
 **Completed work.** —  **Pending work.** All.  **Test results.** —
-**Known issues.** —  **Next action.** After Stage 2.
+**Known issues.** —  **Next action.** Await the owner's Stage 3 prompt; input is the Stage 2 warehouse.
 
 ## Stage 4 — Automation opportunity scoring, ROI and Power BI-ready exports
 
