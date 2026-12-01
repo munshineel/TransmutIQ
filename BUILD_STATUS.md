@@ -11,15 +11,16 @@ stage's state changes). Read together with [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 | 3 | LLM-powered process discovery using Groq and pm4py | ✅ COMPLETE (2026-11-30) |
 | 4 | Automation opportunity scoring, ROI and Power BI-ready exports | ✅ COMPLETE (2026-11-30) |
 | 5 | Invoice document intelligence (XRechnung, ZUGFeRD, PDF, scans) | ✅ COMPLETE (2026-11-30) |
-| 6 | Intelligent AP exception agent | ⚪ NOT STARTED |
+| 6 | Intelligent AP exception agent | ✅ COMPLETE (2026-12-01) |
 | 7 | German/English invoice-status chatbot | ⚪ NOT STARTED |
 | 8 | Before/after simulation and Streamlit dashboard | ⚪ NOT STARTED |
 | 9 | Integration, QA, documentation and portfolio delivery | ⚪ NOT STARTED |
 
-**Next action.** Stage 6 — intelligent AP exception agent, after the owner reviews Stage 5 and sends the Stage 6
-prompt. Resume: read PROJECT_BRIEF.md and this file, rebuild with `run_data_pipeline.py --full-refresh`,
-`run_process_discovery.py --mock`, `run_prioritization.py` and `process_invoice_documents.py`; never read
-`data/ground_truth/` outside a controlled evaluation. Stage details are at the end of this file.
+**Next action.** Stage 7 — German/English invoice-status chatbot, after the owner reviews Stage 6 and sends the
+Stage 7 prompt. Resume: read PROJECT_BRIEF.md and this file, rebuild with `run_data_pipeline.py --full-refresh`,
+`run_process_discovery.py --mock`, `run_prioritization.py`, `process_invoice_documents.py` and
+`run_exception_agent.py run --full-refresh`; never read `data/ground_truth/` outside a controlled evaluation
+(`evaluate_exception_agent.py`). Stage details are at the end of this file.
 
 ---
 
@@ -413,18 +414,14 @@ inputs; never read `data/ground_truth/` outside a controlled evaluation.
 
 ## Stage 6 — Intelligent AP exception agent
 
-**Status:** ⚪ NOT STARTED
-**Objectives.** Deterministic financial controls, matching, risk score,
-simulated decisions, German e-mail drafts, escalation, audit trail.
-**Completed work.** —  **Pending work.** All.  **Test results.** —
-**Known issues.** —  **Next action.** After Stage 5.
+**Status:** ✅ COMPLETE — details in the Stage 6 section at the end of this file.
 
 ## Stage 7 — German/English invoice-status chatbot
 
 **Status:** ⚪ NOT STARTED
 **Objectives.** Bilingual chatbot over parameterized read-only queries.
 **Completed work.** —  **Pending work.** All.  **Test results.** —
-**Known issues.** —  **Next action.** After Stage 6.
+**Known issues.** —  **Next action.** Next, after the owner reviews Stage 6.
 
 ## Stage 8 — Before/after simulation and Streamlit dashboard
 
@@ -651,3 +648,103 @@ follows `e1c6948`.
 
 **Next action.** Stage 6 — intelligent AP exception agent, after the owner reviews Stage 5 and sends the Stage 6
 prompt. Inputs: the `document_intelligence` tables plus the Stage 2–4 Gold datasets.
+
+## Stage 6 — Intelligent AP exception agent, matching, validation, audit trail and German supplier e-mail drafts
+
+**Status:** ✅ COMPLETE (started and completed 2026-12-01), awaiting the owner's review. Prompt:
+`docs/claude_prompts/STAGE_6.md`. Starting commit: `486aeda` (verified equal to `origin/main`).
+Baseline before changes: 608 passed, 1 skipped on Python 3.13.18 (145 s) and on Python 3.11.18 (146 s).
+
+**Objectives.** A modular, deterministic AP exception agent over the Stage 2 Silver tables and the Stage 5
+extraction results: supplier verification, Decimal financial validation, duplicate detection, PO /
+goods-receipt / three-way matching, behavioural indicators, an explainable risk score, simulated decisions,
+German supplier e-mail drafts, human review and a tamper-evident audit trail; a separate evaluation against the
+Stage 1 labels. Groq optional; fully offline; nothing paid, sent or written to master data.
+
+**Completed functionality.**
+- *Package* `src/transmutiq/agents/` (21 modules: `config`, `schemas`, `repository`, `inputs`, `context`,
+  `supplier_verification`, `invoice_validation`, `duplicate_detection`, `purchase_order_matching`,
+  `goods_receipt_matching`, `anomaly_detection`, `risk_scoring`, `decision_engine`, `email_drafts`,
+  `llm_assist`, `exception_agent`, `audit`, `human_review`, `pipeline`, `outputs`, `cli`) — see
+  `docs/architecture/STAGE_6_EXCEPTION_AGENT.md`.
+- *Evaluation package* `src/transmutiq/evaluation/` (`exception_agent_evaluation.py`, `cli.py`), never imported by
+  the agent; labels are loaded only via the new `load_evaluation_labels` in `transmutiq/config/data_access.py`.
+- *Scripts* `scripts/run_exception_agent.py` (console script `transmutiq-agent`; subcommands `run`, `queue`,
+  `review`, `show`, `verify-audit`, `--write-default-config`) and `scripts/evaluate_exception_agent.py`
+  (`transmutiq-evaluate-agent`). *SQL* `sql/exception_agent/01_reporting_views.sql` (5 views).
+- *Files modified*: `pyproject.toml` (two console scripts, no new dependency), `.gitignore`
+  (`exports/exception_agent/`, `exports/exception_agent_documents/`), `src/transmutiq/agents/__init__.py`,
+  `src/transmutiq/config/data_access.py` (`load_evaluation_labels`), `tests/conftest.py` (session fixture
+  `agent_run`), README, DECISIONS (ADR-051 to ADR-058), this file. No Stage 0–5 code, SQL or test changed.
+- *Docs* `docs/architecture/STAGE_6_EXCEPTION_AGENT.md`, `docs/methodology/EXCEPTION_DETECTION_METHODOLOGY.md`.
+
+**Agent database tables** (schema `exception_agent` in `data/transmutiq.duckdb`): `agent_runs`,
+`agent_assessments`, `agent_findings`, `agent_checks`, `agent_risk_contributions`, `agent_match_results`,
+`agent_email_drafts`, `agent_review_queue`, `agent_reviews`, `agent_processed_documents`, `agent_audit_log`
+(hash chain); views `v_latest_assessments`, `v_decision_summary`, `v_rule_summary`, `v_match_summary`,
+`v_open_reviews`. Constant SQL with bound parameters; one transaction per run.
+
+**Validation rules.** 66 rules in 9 groups (input quality 7, supplier verification 21, financial validation 13,
+duplicates 3, PO matching 8, goods receipt 4, payment history 4, indicators 5, evidence 1; full catalogue with
+points and flags in the methodology document §3). 6 critical controls (unknown, blocked or conflicting
+supplier, invalid master IBAN, bank details changed, invoice IBAN ≠ master); 3 hard rejects (unreadable document, identical file,
+exact duplicate).
+
+**Risk scoring configuration.** Score = min(100, Σ points of distinct rules). Thresholds `approve_below` 20,
+`escalate_at` 60, `reject_at` 80. Tolerances: amounts 0.02 (+0.005 per line), price 2 %, PO value 2 %,
+quantity 0; VAT DE 19 %, catering 7 %, foreign 0 %; min. extraction confidence 0.6; max. invoice age 365 days.
+Default config hash `b17e81646f3b7380`. Editable via `--write-default-config` / `--config`.
+
+**Actual run (2026-12-01, Python 3.13, offline, LLM off).** `run_exception_agent.py run --full-refresh` on the
+rebuilt warehouse: 720 invoices in 16 s → APPROVE_SIMULATED 520, FLAG_FOR_REVIEW 137, ESCALATE_TO_HUMAN 55
+(50 critical controls, 5 score), REJECT_SIMULATED 8 (exact duplicates); review queue 200; 166 e-mail drafts;
+audit chain 720 events valid. Three-way: 444 matched, 204 partially matched, 43 mismatch, 29 incomplete
+evidence. Documents mode on the 24 Stage 5 samples (`--reference-date 2026-06-30`): 13 reject (8 unreadable,
+3 exact duplicates and 1 identical file among re-rendered copies, 1 error sample by score), 7 review, 4 escalate.
+Mock narrative checked via the CLI (`--llm mock`, 1 invoice). Live Groq was not called in Stage 6.
+
+**Ground-truth evaluation** (`evaluate_exception_agent.py`, after the run). 137 observable in-scope labels, 137
+detected, 0 missed, 1 false-positive finding pair (a potential duplicate INV-000431 / INV-000259 with a
+transposed number, not labelled). **Precision 0.9928, recall 1.0, F1 0.9964.** Every category recall 1.0;
+precision 1.0 except duplicate_invoice 0.933. Planted 132/132, emergent 5/5; independently detectable 137/137,
+no observable interacting-consequence labels. Invoice level: TP 192, FP 8, FN 0, TN 520 → precision 0.96,
+recall 1.0, F1 0.980. Not scored: delayed_approval 24, rework_loop 89, overdue_invoice 31 (out of scope),
+2 vendor-master labels of suppliers without invoices (unobservable). *Caveat:* rules mirror the documented
+Stage 1 error types on clean synthetic data, and the potential-duplicate rule was narrowed after inspecting
+evaluation false positives (ADR-056) — the metrics are optimistic and not a real-world estimate.
+
+**Tests (executed 2026-12-01, cloud container, run one after the other).**
+- Python 3.13.18: `pytest` → 740 passed, 1 skipped (opt-in live Groq test), 168 s.
+- Python 3.11.18 (uv venv): 740 passed, 1 skipped, 174 s.
+- A first attempt ran both suites in parallel; 3 Stage 5 real-OCR tests then hit the 120 s Tesseract timeout
+  under CPU contention and passed when re-run alone (no code change). The numbers above are from the
+  sequential runs.
+- `python -m compileall -q src scripts tests`: OK. `python scripts/check_secrets.py`: no secrets found.
+- 132 new Stage 6 tests (`tests/test_stage6_*.py`): supplier verification (IBAN mod-97, VAT formats by country,
+  identity resolution, master data, masking), validation (tolerance boundaries, VAT per rate group, Decimal,
+  dates, Stage 5 value states), duplicates and matching (variants, replay history, partial invoicing, multiple
+  receipts, rejected units, services, no match without evidence), decisions (threshold boundaries, precedence,
+  determinism, LLM cannot override, redaction, call limit), all 7 e-mail templates (German content, masking, no
+  mail/HTTP imports), pipeline (persistence, review queue, exports without full IBANs, Silver unchanged, skip /
+  reprocess, determinism, incremental Stage 2 run keeps the schema, offline with sockets blocked, documents
+  mode), audit tampering (payload, deletion, metadata, forged payload hash), human review rules, CLI exit codes,
+  ground-truth isolation (source scan, file-access spy, schema) and evaluation arithmetic.
+
+**Dependencies added.** None (scikit-learn deliberately not added, ADR-055).
+
+**Known issues / limitations.** Synthetic, clean data and uncalibrated expert points/thresholds; optimistic
+metrics (see caveat); no special VAT schemes and no online VAT ID confirmation; retrospective replay matches
+receipts posted after the invoice arrived; document supplier identity depends on Stage 5 extraction; description-
+based line assignment can mis-assign similar lines; audit chain is tamper-evident, not tamper-proof, and a
+Stage 2 `--full-refresh` deletes it with the warehouse; reviewer IDs are not authenticated; drafts need human
+editing. Windows: setup documented in the README but not executed on Windows.
+
+**Git.** Pushed to `origin/main`: `b5eb659` docs: save the full Stage 6 prompt · `7ee7447` feat: add Stage 6
+agent configuration, schemas and deterministic controls · `0f31d77` feat: add the exception agent decision
+engine, audit trail, review workflow and CLI · `a1cb73b` feat: add the separate ground-truth evaluation of the
+exception agent · `ee278ac` fix: give same-second agent runs distinct ids and keep document order on reprocess ·
+`cc7b552` test: add Stage 6 exception agent tests · `3f7c348` docs: document the Stage 6 exception agent,
+methodology, results and Windows setup. This status update is the commit that follows `3f7c348`.
+
+**Next action.** Stage 7 — German/English invoice-status chatbot, after the owner reviews Stage 6 and sends the
+Stage 7 prompt. Inputs: the `exception_agent` tables and views plus the Stage 2–5 data.
