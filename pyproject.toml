@@ -61,6 +61,7 @@ transmutiq-prioritize = "transmutiq.prioritization.cli:main"
 transmutiq-documents = "transmutiq.document_intelligence.cli:main"
 transmutiq-agent = "transmutiq.agents.cli:main"
 transmutiq-evaluate-agent = "transmutiq.evaluation.cli:main"
+transmutiq-chat = "transmutiq.chatbot.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
