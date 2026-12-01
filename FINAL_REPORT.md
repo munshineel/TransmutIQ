@@ -19,7 +19,7 @@ commit, and every stage was rebuilt end to end from a clean clone.
 |---|---|
 | pytest, Python 3.13.18 (Linux) | 1029 passed, 1 skipped (opt-in live Groq test), 229.5 s |
 | pytest, Python 3.11.18 (Linux) | 1029 passed, 1 skipped, 233.8 s |
-| GitHub Actions | `tests` (ubuntu 3.11, ubuntu 3.13, windows 3.11) and `security`: passed on `a009934`; final-commit status in BUILD_STATUS |
+| GitHub Actions | `tests` (ubuntu 3.11, ubuntu 3.13, windows 3.11) and `security`: passed on `a009934` and on the release candidate `1d6db04` |
 | Windows (owner, Stage 8 tree) | 985-test equivalent passed after the loopback fix |
 | Streamlit startup | Health `ok`, 8 pages HTTP 200, journeys driven in Chrome |
 | Clean-clone reproducibility | Install, demo in 53 s, byte-identical data, identical metrics signature `09cad5ac50dfd810` |
@@ -121,7 +121,7 @@ macOS/Linux: `python3 -m venv .venv && source .venv/bin/activate && pip install 
 | Security review | ✅ |
 | Final documentation | ✅ |
 | GitHub updated, final commit and sync verified | ✅ See BUILD_STATUS |
-| GitHub release v1.0.0 | See BUILD_STATUS (created after the final CI run) |
+| GitHub release v1.0.0 | ❌ Blocked in this session (release API not permitted; tag push HTTP 403). Commit `1d6db04` verified; owner creates the release from it (steps in BUILD_STATUS) |
 | Limitations documented honestly | ✅ |
 | Demo video | ❌ Not recorded (no recording capability here); `portfolio/RECORDING_GUIDE.md` provided |
 

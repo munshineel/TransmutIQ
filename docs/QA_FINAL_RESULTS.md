@@ -9,7 +9,7 @@ Only checks that were actually executed are listed. Data is synthetic (fictional
 |---|---|---|
 | Full pytest suite | Linux, Python **3.13.18** | **1029 passed, 1 skipped (opt-in live Groq test), 229.5 s** |
 | Full pytest suite | Linux, Python **3.11.18** (uv venv) | **1029 passed, 1 skipped, 233.8 s** |
-| Full pytest suite, demo build, integrity | GitHub Actions: ubuntu-latest 3.11, ubuntu-latest 3.13, **windows-latest 3.11** | All three jobs **passed** on `a009934` (985 + Stage 9 changes up to that commit). Final-commit run: see BUILD_STATUS |
+| Full pytest suite, demo build, integrity | GitHub Actions: ubuntu-latest 3.11, ubuntu-latest 3.13, **windows-latest 3.11** | All three jobs **passed** on `a009934` (first Stage 9 push) and on `1d6db04` (final tree, 1029 tests) |
 | Full pytest suite | Owner's Windows 11 laptop, Python 3.11.3 (Stage 8 tree) | 984 passed, 1 skipped, 1 failed → fixed (loopback in the offline test) → `test_stage8_app.py` 45 passed (985 equivalent) |
 | Stage 9 baseline before changes | Linux, Python 3.13.18, commit `6c90b60` | 985 passed, 1 skipped (229.9 s) |
 | Compilation | `python -m compileall -q src scripts tests app` | Pass |

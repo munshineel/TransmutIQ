@@ -1016,7 +1016,7 @@ Streamlit app was started and driven in Chrome.
 - Python 3.13.18: 1029 passed, 1 skipped (opt-in live Groq test), 229.5 s.
 - Python 3.11.18: 1029 passed, 1 skipped, 233.8 s.
 - GitHub Actions on `a009934` (the first Stage 9 push): tests — ubuntu 3.11 ✅, ubuntu 3.13 ✅, windows 3.11 ✅;
-  security ✅. Final-commit CI: recorded in the status commit that follows the release (below).
+  security ✅. Final-commit CI on `1d6db04`: tests — ubuntu 3.11 ✅, ubuntu 3.13 ✅, windows 3.11 ✅ (pytest, demo build, integrity); security ✅.
 - compileall ✅ · ruff ✅ · pip check ✅ · pip-audit: no known vulnerabilities · check_secrets: clean ·
   bandit: 0 high, 74 medium B608 reviewed · mypy: 221 findings (reported, not enforced).
 
@@ -1044,16 +1044,15 @@ synthetic documents only, no LLM SQL, safe uploads, 60 label-isolation tests, de
 verified the Stage 8 suite on Windows 11. `scripts/setup_windows.ps1` and `scripts/run_demo.bat` have **not yet been
 executed on Windows**: owner check pending.
 
-**GitHub release.** Created after the final CI run; result recorded in the release-status note below.
+**GitHub release.** **Not created; blocked.** The GitHub API returned "Creating, editing, or deleting releases is not permitted for this session type", and pushing the annotated tag `v1.0.0` was refused with HTTP 403 by the session's Git proxy. Functionality was verified for `1d6db04` (all CI jobs green). Owner action: on GitHub → Releases → *Draft a new release*, tag `v1.0.0` on commit `1d6db04`, title "TransmutIQ v1.0.0", notes from CHANGELOG.md `[1.0.0]`. Or run `git tag -a v1.0.0 1d6db04 -m "TransmutIQ v1.0.0" && git push origin v1.0.0` locally.
 
 **Known limitations.** Synthetic data (optimistic detection); XSD-only validation, no issuing; single-user app,
 no authentication; Groq not re-tested live in Stage 9; Power BI and Databricks unverified in their tools; mypy not
 enforced; no demo video recorded (guide provided); `setup_windows.ps1` not yet run on Windows.
 
-**Outstanding issues.** Owner checks on Windows: `setup_windows.ps1`, `run_demo.bat`, click-through. Optional:
+**Outstanding issues.** Create the v1.0.0 release (see above). Owner checks on Windows: `setup_windows.ps1`, `run_demo.bat`, click-through. Optional:
 set the GitHub description and topics from `portfolio/GITHUB_PROJECT_DESCRIPTION.md`; record the demo video.
 
-**Git.** Stage 9 commits on `main` from `bcf3f8f` (prompt) onwards; see `git log 6c90b60..HEAD`. Earlier commits
-were not rewritten.
+**Git.** Stage 9 commits on `main`: `bcf3f8f` (prompt) … `1d6db04` (verified release candidate), plus this status commit; see `git log 6c90b60..HEAD`. Earlier commits were not rewritten.
 
 **Next stage.** Stage 10 — final project completion, presentation and handover (not started).
