@@ -854,3 +854,17 @@ German language data missing). After installing `deu.traineddata`, `tests/test_s
 Fix (ADR-065): German label patterns in `document_intelligence/extraction.py` accept OCR umlaut variants; 6 new
 tests in `tests/test_stage5_text_rules.py`. Cloud container after the fix: Python 3.13.18 → 919 passed,
 1 skipped; Python 3.11.18 Stage 5 + Stage 6 tests → 301 passed. Windows re-run of the OCR test pending.
+
+### Owner's Windows verification and live Groq check (2026-12-01)
+
+Windows 11, Python 3.11.3, Tesseract 5.5.3 with `deu`/`eng`, `GROQ_API_KEY` in `.env`:
+- `pytest` → **919 passed, 1 skipped** (opt-in live test, `RUN_LIVE_LLM_TESTS` not set in this run), 1318 s. An earlier
+  Windows run with `RUN_LIVE_LLM_TESTS=1` passed the live Groq structured-extraction test.
+- `check_environment.py --live` → provider groq, model `openai/gpt-oss-120b`, reply `OK`.
+- Chatbot `--llm groq`: "Which invoices are overdue?" → rules intent, Groq rewording **accepted by the fact check**
+  (`llm_used_for = ["response"]`, same 6 invoices and amounts). "Anything I should chase regarding money?" → Groq
+  returned `unknown_intent`, so the help text was shown (`llm_rejected = ["intent: llm returned unknown_intent"]`).
+- Stage 6 agent `run --llm groq --reprocess --invoice-id INV-000643 --llm-limit 1` → ESCALATE_TO_HUMAN, audit chain
+  721 events valid.
+- Display note: non-ASCII characters appeared garbled ("Grⁿnfeld") only because the output was piped through
+  PowerShell with the console's OEM code page; the data is UTF-8.
