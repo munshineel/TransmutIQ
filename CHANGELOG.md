@@ -1,8 +1,34 @@
 # Changelog
 
 All notable changes to TransmutIQ. Dates are UTC. The project follows [Semantic Versioning](https://semver.org/)
-from 1.0.0 on. Stages 0–8 were developed under version 0.1.0; their details are in
+from 1.0.0 on. `v1.0.0` is the published release of the Stage 9 state (commit `1d6db04`). Stages 0–8 were developed under version 0.1.0; their details are in
 [BUILD_STATUS.md](BUILD_STATUS.md) and [DECISIONS.md](DECISIONS.md).
+
+## [1.0.1] — 2026-12-01 — Stage 10: final readiness, reproducibility and handover
+
+### Added
+- `scripts/build_reproducibility_manifest.py`, run as the last step of every demo build (commit, Python, packages,
+  seed, LLM mode, row counts, metrics signature, export hashes) → `exports/reproducibility_manifest.json`.
+- `constraints/py311-tested.txt`, `constraints/py313-tested.txt` (exact tested versions, optional `-c`).
+- `scripts/verify_app_e2e.py`: optional Playwright check of all 8 pages and 26 interactions (upload, extraction,
+  agent re-run, review, chatbot, assumptions, save run, downloads, Power BI export).
+- `scripts/generate_dependency_inventory.py` and `docs/DEPENDENCY_LICENSE_AUDIT.md`.
+- `docs/FINAL_HANDOVER_GUIDE.md`, `docs/FINAL_RELEASE_CHECKLIST.md`, `docs/guides/WINDOWS_INSTALLATION.md` (with
+  recovery), `docs/reproducibility/` (reference build).
+- CI job `windows-setup`: runs `setup_windows.ps1` (first run, idempotent re-run, `-RebuildDemo`), `run_tests.bat`,
+  an app start and the chatbot on a Windows runner.
+- Stage 10 tests (`tests/test_stage10_handover.py`).
+
+### Changed
+- `setup_windows.ps1` is idempotent and non-destructive: it never overwrites `.env`, builds the warehouse only if
+  missing (`-RebuildDemo` / `-SkipDemo`), prints the Python version, gives recovery hints and works from any folder.
+- `run_demo.py` backs up an existing warehouse to `data/backups/` (newest 5 kept; `--no-backup`).
+- `.bat` launchers check for `.venv` and the installed package and point to setup.
+- LICENSE third-party notice now names cvxopt (GPL-3.0-or-later) and states that MIT does not override dependency licences.
+- Version 1.0.1.
+
+### Fixed
+- `run_chatbot.py --llm groq` without a key printed a traceback; it now exits with code 2 and a clear message.
 
 ## [1.0.0] — 2026-12-01 — Stage 9: integration, QA and portfolio delivery
 

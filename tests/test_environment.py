@@ -38,7 +38,7 @@ def test_package_version() -> None:
     import tomllib
 
     declared = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
-    assert transmutiq.__version__ == declared == "1.0.0"
+    assert transmutiq.__version__ == declared == "1.0.1"
 
 
 def test_all_sources_compile() -> None:

@@ -912,3 +912,65 @@ datasets are checked for uniqueness and nulls at export (`primary_key_verified`)
 `finding_id`, because invoice + rule is not unique when a rule fires per line item. The model JSON gains
 `primary_keys` and `foreign_keys`. The guide moved to `docs/guides/POWER_BI_GUIDE.md`, and the old path is a pointer.
 **Consequences.** All ten Stage 8 keys were verified on the demo export. Still no `.pbix` and no test in Power BI Desktop.
+
+### ADR-076 — Re-running setup or the demo never destroys user data
+*2026-12-01 · Stage 10 · Accepted*
+
+**Context.** In Stage 9, `setup_windows.ps1` ran `run_demo.py` on every invocation. That deletes and rebuilds the
+warehouse, which silently discarded saved simulation runs and human reviews on a re-run.
+**Decision.** `setup_windows.ps1` creates `.env` only if it is missing, reuses `.venv`, and builds the demo warehouse
+only if `data/transmutiq.duckdb` is missing (`-RebuildDemo` forces it, `-SkipDemo` skips it). It reports the
+Python version it uses, ends every failure with a recovery hint, and works from any working directory.
+`run_demo.py` copies an existing warehouse to `data/backups/` before rebuilding and keeps the newest five
+(`--no-backup` opts out). The `.bat` launchers check for `.venv` and the installed package and point to setup.
+**Consequences.** Setup is idempotent, as verified by the Windows CI job: the `.env` edit and the warehouse hash
+survive a re-run. `data/backups/` is git-ignored.
+
+### ADR-077 — Reproducibility manifest, tested constraints and a reference build
+*2026-12-01 · Stage 10 · Accepted*
+
+**Decision.** `scripts/build_reproducibility_manifest.py` (the last step of every demo build) records the commit,
+Python and platform, the installed versions of the declared packages, seed, configured and effective LLM mode (key
+presence only), the SHA-256 of the synthetic-data manifest, warehouse row counts, the latest simulation's metrics
+signature, and size + SHA-256 of every export. The project keeps version ranges as the install contract;
+`constraints/py311-tested.txt` and `constraints/py313-tested.txt` hold the exact versions of the fresh-clone
+verification for optional `-c` use. `docs/reproducibility/` holds the reference manifest and its explanation.
+**Consequences.** A build can be compared with the reference by one value (metrics signature `09cad5ac50dfd810`)
+plus row counts. The same signature was obtained on Linux 3.11 and 3.13, offline, and on Windows CI.
+
+### ADR-078 — Windows verification: scripts executed in CI, desktop run still owner-verified
+*2026-12-01 · Stage 10 · Accepted*
+
+**Decision.** A `windows-setup` CI job on `windows-latest` executes `setup_windows.ps1` (first run, idempotent re-run,
+`-RebuildDemo`), `run_tests.bat`, a Streamlit start that serves all eight pages, and the offline chatbot. The
+documentation separates CI-verified behaviour (Windows Server runner, Python 3.11.9, without Graphviz/Tesseract)
+from the owner's desktop runs (Windows 11, Python 3.11.3, Stage 8 suite). It does not claim a desktop run of the
+Stage 9/10 scripts.
+**Consequences.** The scripts are verified on real Windows in CI. A click-through on the owner's laptop stays a
+listed manual check.
+
+### ADR-079 — Licence review: MIT kept for project code; AGPL/GPL implications documented
+*2026-12-01 · Stage 10 · Accepted*
+
+**Decision.** A metadata-based inventory (`scripts/generate_dependency_inventory.py`,
+`docs/DEPENDENCY_LICENSE_AUDIT.md`) found pm4py (AGPL-3.0-or-later), cvxopt (GPL-3.0-or-later, via pm4py),
+python-stdnum (LGPL, via factur-x) and MPL-2.0 parts (certifi, tqdm). Everything else is permissive. MIT stays
+the licence of the project's own source code. LICENSE and the audit state explicitly that MIT does not override
+third-party licences and that distributing a bundle, or offering a modified version as a network service, carries
+AGPL/GPL obligations for the combined work. No dependency was removed: all are used, and removing python-dotenv
+would change nothing because pydantic-settings depends on it.
+**Consequences.** An engineering reading, not legal advice. Commercial closed-source use would need pm4py's
+commercial licence or a replacement for the process-mining module.
+
+### ADR-080 — Keep the published v1.0.0; release Stage 10 as v1.0.1
+*2026-12-01 · Stage 10 · Accepted*
+
+**Context.** After Stage 9, the owner published the GitHub release `v1.0.0` (a lightweight tag on `1d6db04`, the
+last code commit verified by CI; it excludes the documentation-only commit `7b03e23`). That was correct for the
+Stage 9 state.
+**Decision.** Do not move, delete or re-create `v1.0.0`, because moving a published tag would rewrite what users
+downloaded. Stage 10 changes code (setup scripts, demo backups, the manifest, chatbot error handling), so it is a
+patch release: version **1.0.1** in `pyproject.toml` and `transmutiq.__version__`, a CHANGELOG entry, and a tag
+`v1.0.1` on the final Stage 10 commit after green CI.
+**Consequences.** If the session cannot push tags or create releases, the exact manual steps are in
+`docs/FINAL_RELEASE_CHECKLIST.md`.
