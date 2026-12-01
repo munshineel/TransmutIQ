@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import base64
 import csv
 import json
+import re
 import shutil
+import zlib
 from pathlib import Path
 
 import duckdb
@@ -167,6 +170,23 @@ def test_processed_samples_carry_a_synthetic_notice(stage5_batch) -> None:
             assert doc.metadata.synthetic_notice, doc.metadata.relative_path
 
 
+_PDF_STREAM = re.compile(rb"stream\r?\n(.*?)\r?\n?endstream", re.S)
+
+
+def _pdf_canonical(pdf: bytes) -> tuple[list[bytes], bytes]:
+    """Decompressed content streams plus the PDF text outside them, with byte lengths and offsets removed."""
+    streams = []
+    for m in _PDF_STREAM.finditer(pdf):
+        data = m.group(1).strip()
+        if data.endswith(b"~>"):
+            data = base64.a85decode(data[:-2])
+        streams.append(zlib.decompress(data))
+    skeleton = _PDF_STREAM.sub(b"stream", pdf)
+    skeleton = re.sub(rb"/Length \d+", b"/Length N", skeleton)
+    skeleton = re.sub(rb"(?s)xref.*", b"", skeleton)  # cross-reference offsets depend on the stream lengths
+    return streams, skeleton
+
+
 def test_sample_generation_is_reproducible(tmp_path: Path) -> None:
     pytest.importorskip("reportlab")
     from tests.stage5_support import ROOT
@@ -175,5 +195,12 @@ def test_sample_generation_is_reproducible(tmp_path: Path) -> None:
     manifest = generate_samples(ROOT / "data" / "raw", tmp_path / "s", tmp_path / "exp.json")
     assert json.loads((tmp_path / "exp.json").read_text(encoding="utf-8"))["samples"] == expectations()
     for name in ("xrechnung_ubl_de.xml", "xrechnung_cii_de.xml", "digital_de_classic.pdf", "digital_en_modern.pdf"):
-        assert (tmp_path / "s" / name).read_bytes() == (SAMPLES / name).read_bytes(), name
+        got, committed = (tmp_path / "s" / name).read_bytes(), (SAMPLES / name).read_bytes()
+        if name.endswith(".pdf") and got != committed:
+            # zlib builds (e.g. zlib vs zlib-ng) may compress identical content to different bytes; then the
+            # decompressed content streams and the PDF structure outside the streams must still be identical
+            canonical = _pdf_canonical(got)
+            assert canonical[0] and canonical == _pdf_canonical(committed), name
+        else:
+            assert got == committed, name
     assert len(manifest) == len(expectations())
