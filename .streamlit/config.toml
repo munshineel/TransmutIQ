@@ -13,3 +13,7 @@ gatherUsageStats = false
 
 [server]
 maxUploadSize = 20
+
+[client]
+# "viewer" hides developer-only toolbar entries such as "Deploy": TransmutIQ is a local demo, not a deployed app.
+toolbarMode = "viewer"

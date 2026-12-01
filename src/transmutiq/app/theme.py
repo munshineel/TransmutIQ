@@ -39,6 +39,10 @@ section[data-testid="stSidebar"] [data-testid="stNavSectionHeader"] {{ color: #9
     text-transform: uppercase; letter-spacing: .06em; font-size: .72rem; }}
 section[data-testid="stSidebar"] input, section[data-testid="stSidebar"] textarea,
 section[data-testid="stSidebar"] [data-baseweb="select"] * {{ color: {TEXT} !important; }}
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] button {{ background-color: transparent !important;
+    border: 1px solid #64748B !important; }}
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] button:hover {{ border-color: #E5E7EB !important; }}
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] button p {{ color: #E5E7EB !important; }}
 .block-container {{ padding-top: 1.6rem; max-width: 1400px; }}
 .tq-brand {{ padding: .2rem 0 .8rem 0; border-bottom: 1px solid #2B3B5C; margin-bottom: .6rem; }}
 .tq-brand .name {{ font-size: 1.35rem; font-weight: 700; color: #FFFFFF; letter-spacing: .01em; }}

@@ -9,6 +9,7 @@ off unless explicitly requested (``llm_mode='mock'`` for offline demonstration).
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -60,22 +61,40 @@ def list_samples(project_root: Path) -> list[Path]:
     return sorted(p for p in root.iterdir() if p.suffix.lower() in ALLOWED_EXTENSIONS)
 
 
+_IBAN_RE = re.compile(r"\b([A-Z]{2}\d{2})((?:[ ]?[A-Z0-9]){10,30})\b")
+
+
+def mask_ibans(text: object) -> object:
+    """Display masking: keep country code, check digits and the last four characters of every IBAN-like token."""
+    if not isinstance(text, str):
+        return text
+
+    def _mask(m: re.Match[str]) -> str:
+        body = m.group(2).replace(" ", "")
+        return m.group(1) + "*" * (len(body) - 4) + body[-4:]
+
+    return _IBAN_RE.sub(_mask, text)
+
+
 def fields_frame(doc: ExtractedInvoiceDocument) -> pd.DataFrame:
+    """Header fields for display. IBANs are masked in the value AND the evidence column (display only; the
+    JSON download is the user's own extraction result and stays complete)."""
     rows = []
     for name, fv in doc.header_fields():
         value = fv.value
         if value and name.endswith(".iban") and len(value) > 8:
-            value = value[:4] + "*" * (len(value) - 8) + value[-4:]  # display masking only
+            value = value[:4] + "*" * (len(value) - 8) + value[-4:]
         ev = fv.evidence[0] if fv.evidence else None
-        rows.append({"field": name, "value": value, "status": fv.status.value, "method": fv.method.value,
+        evidence = (getattr(ev, "snippet", None) or getattr(ev, "location", None)) if ev else None
+        rows.append({"field": name, "value": mask_ibans(value), "status": fv.status.value, "method": fv.method.value,
                      "confidence": round(fv.confidence, 2), "validation": fv.validation_status.value,
-                     "evidence": (getattr(ev, "snippet", None) or getattr(ev, "location", None)) if ev else None})
+                     "evidence": mask_ibans(evidence)})
     return pd.DataFrame(rows)
 
 
 def findings_frame(doc: ExtractedInvoiceDocument) -> pd.DataFrame:
-    return pd.DataFrame([{"code": f.code, "severity": f.severity.value, "field": f.field, "message": f.message,
-                          "stated": f.stated_value, "computed": f.computed_value, "tolerance": f.tolerance}
+    return pd.DataFrame([{"code": f.code, "severity": f.severity.value, "field": f.field, "message": mask_ibans(f.message),
+                          "stated": mask_ibans(f.stated_value), "computed": mask_ibans(f.computed_value), "tolerance": f.tolerance}
                          for f in doc.validation_findings])
 
 

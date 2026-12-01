@@ -58,13 +58,24 @@ def sidebar_status(ctx: AppContext) -> None:
         st.markdown('<div class="tq-brand"><div class="company">🏭 <b>NordWerk GmbH</b> · fictional manufacturer, '
                     'Bremen</div><div class="sub">Accounts Payable · synthetic data</div></div>', unsafe_allow_html=True)
         db_ok = ctx.warehouse.exists
-        llm = "Groq (key configured)" if s.has_groq_credentials else "offline (no key)"
         st.markdown(
             f"<div style='font-size:.75rem;line-height:1.5'>"
             f"<b>Warehouse</b>: {'connected' if db_ok else 'not built'}<br>"
             f"<b>Database</b>: {html.escape(ctx.db_path.name)}<br>"
-            f"<b>LLM</b>: {html.escape(llm)} · chatbot default off<br>"
-            f"<b>Data</b>: synthetic · read-only views<br></div>", unsafe_allow_html=True)
+            f"<b>LLM</b>: {html.escape(llm_status_label(s))}<br>"
+            f"<b>Data</b>: synthetic · read-only views<br>"
+            f"<b>Decisions</b>: simulated only · no payments, no e-mails sent<br>"
+            f"<b>Databricks</b>: prepared, not connected<br>"
+            f"<b>Power BI</b>: file export only<br></div>", unsafe_allow_html=True)
+
+
+def llm_status_label(settings: object) -> str:
+    """Effective LLM mode as shown to the user (mock vs real Groq), never the key itself."""
+    mode = getattr(settings, "effective_llm_mode", None)
+    value = getattr(mode, "value", str(mode or "mock"))
+    if value == "groq":
+        return "Groq live (key configured) · chatbot LLM default off"
+    return "deterministic mock (offline) · no Groq calls"
 
 
 def run() -> None:
