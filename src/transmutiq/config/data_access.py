@@ -12,13 +12,13 @@ from __future__ import annotations
 from collections.abc import Iterable
 from pathlib import Path
 
-from transmutiq.data_generation.stage1.export import GT_DIRNAME, GroundTruthAccessError
+from transmutiq.data_generation.stage1.export import GT_DIRNAME, GroundTruthAccessError, load_ground_truth
 from transmutiq.data_generation.stage1.models import GROUND_TRUTH_ENTITIES
 from transmutiq.data_generation.stage1.quality import LABEL_COLUMNS
 
 __all__ = [
     "EVALUATION_ONLY_DIRNAME", "EVALUATION_ONLY_TABLES", "LABEL_COLUMN_NAMES", "LABEL_NAME_FRAGMENTS",
-    "ProtectedDataAccessError", "assert_operational_path", "is_within",
+    "ProtectedDataAccessError", "assert_operational_path", "is_within", "load_evaluation_labels",
 ]
 
 ProtectedDataAccessError = GroundTruthAccessError
@@ -52,3 +52,14 @@ def assert_operational_path(path: Path, protected_dirs: Iterable[Path] = ()) -> 
     for protected in protected_dirs:
         if is_within(resolved, protected):
             raise ProtectedDataAccessError(f"refusing to read from a protected directory: {path}")
+
+
+def load_evaluation_labels(data_dir: Path) -> list:  # list[GroundTruthRecord]
+    """Explicit, evaluation-only access to the Stage 1 error labels (Stage 6+ evaluation modules only).
+
+    ``data_dir`` is the folder that contains the label store (``data/``). Operational code must never call this:
+    the agent package is tested not to import it, and the evaluation reads the agent's stored results instead
+    of running inside the agent.
+    """
+    tables = load_ground_truth(Path(data_dir))
+    return list(tables[next(iter(GROUND_TRUTH_ENTITIES))])
