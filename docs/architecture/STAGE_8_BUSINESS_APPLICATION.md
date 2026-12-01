@@ -52,7 +52,7 @@ Configuration: existing `Settings` (`.env` / environment, e.g. `DUCKDB_PATH`, `G
 | 8 | Data Platform | Stage 2 metadata | connection status, schemas/tables/row counts, freshness, data quality, lineage diagram, explore/download approved datasets (CSV/Parquet), export folders, Power BI export button |
 
 All buttons perform real actions; long operations show spinners; missing tables produce empty states with the
-command to run; a missing database shows build instructions. Screenshots: `docs/screenshots/stage8_*.png`.
+command to run; a missing database shows build instructions. Screenshots: the Stage 8 captures were replaced in Stage 9 by the gallery in [`docs/SCREENSHOT_GALLERY.md`](../SCREENSHOT_GALLERY.md).
 
 ## 3. Integration with previous stages
 
