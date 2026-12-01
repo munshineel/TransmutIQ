@@ -64,3 +64,7 @@ exports/document_intelligence/
 # --- Stage 6 generated outputs (rebuild with: python scripts/run_exception_agent.py run) ---
 exports/exception_agent/
 exports/exception_agent_documents/
+
+# --- Stage 8 generated outputs (rebuild with: python scripts/run_simulation.py / scripts/export_powerbi.py) ---
+exports/simulation/
+exports/app_uploads/
