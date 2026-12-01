@@ -60,3 +60,7 @@ desktop.ini
 exports/process_discovery/
 exports/prioritization_export_manifest.json
 exports/document_intelligence/
+
+# --- Stage 6 generated outputs (rebuild with: python scripts/run_exception_agent.py run) ---
+exports/exception_agent/
+exports/exception_agent_documents/

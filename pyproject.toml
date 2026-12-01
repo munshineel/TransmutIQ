@@ -59,6 +59,8 @@ transmutiq-pipeline = "transmutiq.data_platform.cli:main"
 transmutiq-discover = "transmutiq.discovery.cli:main"
 transmutiq-prioritize = "transmutiq.prioritization.cli:main"
 transmutiq-documents = "transmutiq.document_intelligence.cli:main"
+transmutiq-agent = "transmutiq.agents.cli:main"
+transmutiq-evaluate-agent = "transmutiq.evaluation.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
