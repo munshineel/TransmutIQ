@@ -51,7 +51,7 @@ the owner's Windows 11 laptop. All data is synthetic (fictional NordWerk GmbH).
 - [x] Final tree, Python 3.13.18: 1045 passed, 1 skipped (opt-in live Groq test), 248.9 s
 - [x] Final tree, Python 3.11.18: 1045 passed, 1 skipped, 252.1 s
 - [x] No existing test weakened or deleted (one Stage 9 expectation extended by the new manifest step; version assertion updated to 1.0.1)
-- [x] CI on the final code commit: recorded in the closing status commit (see BUILD_STATUS)
+- [x] CI on the final code commit: ubuntu 3.11 ✅, ubuntu 3.13 ✅, windows 3.11 ✅ (1042 passed, 4 skipped: OCR tests without Tesseract plus the live Groq test), windows-setup ✅ (setup first run, idempotent re-run, rebuild + backup, `run_tests.bat` 60 passed, 8 pages, chatbot), security ✅, all on `998d743`
 - [ ] Live Groq test: skipped (no key in this environment; opt-in only)
 
 ## 7. Application
@@ -76,7 +76,7 @@ the owner's Windows 11 laptop. All data is synthetic (fictional NordWerk GmbH).
 
 ## 11. GitHub release
 - [x] `v1.0.0` exists and was verified: published by `munshineel` (2026-12-01 06:40 UTC), lightweight tag on `1d6db04` (Stage 9's last CI-verified code commit), https://github.com/munshineel/TransmutIQ/releases/tag/v1.0.0. Kept unchanged (ADR-080)
-- [ ] `v1.0.1` (Stage 10): recorded in the closing status commit (see BUILD_STATUS)
+- [ ] `v1.0.1` (Stage 10): **not created from this session.** The tag push for `v1.0.1` on `998d743` (the final Stage 10 commit with green CI) was refused by the session's Git proxy (the remote ended the connection; in Stage 9 the same call returned HTTP 403, and the release API answered "not permitted for this session type"). It was not retried. Owner steps: see the manual release steps in docs/FINAL_RELEASE_CHECKLIST.md (tag `v1.0.1` on `998d743`)
 
 ## 12. Final handover
 - [x] All changes committed; `main` pushed and equal to `origin/main` (see BUILD_STATUS for the final hash)
@@ -87,8 +87,8 @@ the owner's Windows 11 laptop. All data is synthetic (fictional NordWerk GmbH).
 
 ```powershell
 git pull
-git log --oneline -3                      # identify the final Stage 10 code commit named in BUILD_STATUS
-git tag -a v1.0.1 <commit> -m "TransmutIQ v1.0.1 - Stage 10: reproducible setup, offline verification, handover"
+git log --oneline -8                      # the final Stage 10 commit with green CI is 998d743
+git tag -a v1.0.1 998d743 -m "TransmutIQ v1.0.1 - Stage 10: reproducible setup, offline verification, handover"
 git push origin v1.0.1
 ```
 

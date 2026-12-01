@@ -1112,7 +1112,7 @@ silent fallback.
 - Final tree, Python 3.13.18: 1045 passed, 1 skipped (opt-in live Groq test), 248.9 s.
 - Final tree, Python 3.11.18: 1045 passed, 1 skipped, 252.1 s.
 - Fresh clone `8348105`, Python 3.11.18: 1029 passed, 1 skipped (272.8 s).
-- CI `8348105`: ubuntu 3.11 ✅, ubuntu 3.13 ✅, windows 3.11 ✅, windows-setup ✅, security ✅. Final commit: recorded in the closing status commit (see BUILD_STATUS).
+- CI `8348105`: ubuntu 3.11 ✅, ubuntu 3.13 ✅, windows 3.11 ✅, windows-setup ✅, security ✅. Final commit: ubuntu 3.11 ✅, ubuntu 3.13 ✅, windows 3.11 ✅ (1042 passed, 4 skipped: OCR tests without Tesseract plus the live Groq test), windows-setup ✅ (setup first run, idempotent re-run, rebuild + backup, `run_tests.bat` 60 passed, 8 pages, chatbot), security ✅, all on `998d743`.
 - ruff ✅ · compileall ✅ · pip check ✅ · pip-audit (runtime + dev): no known vulnerabilities · check_secrets: clean
   (506 files) · history scan: 0 · bandit: 0 high, 75 medium B608 reviewed.
 
@@ -1130,9 +1130,9 @@ ADR-079; not legal advice).
 synthetic data, the mock LLM, simulated decisions, Databricks not connected, and Power BI file export only. The
 screenshot gallery was recaptured and is identical (≤ 0.25 % pixel difference), so it was kept.
 
-**GitHub release status.** `v1.0.0` verified (see Starting state) and kept. `v1.0.1`: recorded in the closing status commit (see BUILD_STATUS)
+**GitHub release status.** `v1.0.0` verified (see Starting state) and kept. `v1.0.1`: **not created from this session.** The tag push for `v1.0.1` on `998d743` (the final Stage 10 commit with green CI) was refused by the session's Git proxy (the remote ended the connection; in Stage 9 the same call returned HTTP 403, and the release API answered "not permitted for this session type"). It was not retried. Owner steps: see the manual release steps in docs/FINAL_RELEASE_CHECKLIST.md (tag `v1.0.1` on `998d743`).
 
-**Repository synchronisation.** recorded in the closing status commit (see BUILD_STATUS)
+**Repository synchronisation.** `main` = `origin/main` after the closing status commit (verified with `git fetch` + `git rev-parse`); working tree clean.
 
 **Remaining limitations.** Synthetic data (detection upper bound); XSD-only e-invoice validation, no issuing; a
 single-user app without authentication; Groq live calls not re-tested here; Power BI and Databricks unverified in
