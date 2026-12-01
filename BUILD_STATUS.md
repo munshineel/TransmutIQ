@@ -14,13 +14,12 @@ stage's state changes). Read together with [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 | 6 | Intelligent AP exception agent | ✅ COMPLETE (2026-12-01) |
 | 7 | German/English invoice-status chatbot | ✅ COMPLETE (2026-12-01) |
 | 8 | Before/after simulation and Streamlit dashboard | ✅ COMPLETE (2026-12-01) |
-| 9 | Integration, QA, documentation and portfolio delivery | ⚪ NOT STARTED |
+| 9 | Integration, QA, documentation and portfolio delivery | ✅ COMPLETE (2026-12-01) |
 
-**Next action.** Stage 9 — final QA, validation and portfolio delivery, after the owner reviews Stage 8 and sends
-the Stage 9 prompt. Resume: read PROJECT_BRIEF.md and this file, rebuild with `run_data_pipeline.py --full-refresh`,
-`run_process_discovery.py --mock`, `run_prioritization.py`, `process_invoice_documents.py`,
-`run_exception_agent.py run --full-refresh`, optionally `run_simulation.py`; start the app with
-`streamlit run src/transmutiq/app/main.py`; never read `data/ground_truth/` outside `evaluate_exception_agent.py`. Stage details are at the end of this file.
+**Next action.** Stage 10 — final project completion, presentation and handover, after the owner reviews Stage 9
+and sends the Stage 10 prompt. Resume: read PROJECT_BRIEF.md, FINAL_REPORT.md and this file; rebuild everything
+offline with `python scripts/run_demo.py`; start the app with `python -m streamlit run src/transmutiq/app/main.py`;
+never read `data/ground_truth/` outside `scripts/evaluate_exception_agent.py`. Stage details are at the end of this file.
 
 ---
 
@@ -426,10 +425,7 @@ inputs; never read `data/ground_truth/` outside a controlled evaluation.
 
 ## Stage 9 — Integration, QA, documentation and portfolio delivery
 
-**Status:** ⚪ NOT STARTED
-**Objectives.** End-to-end integration, QA, screenshots, demo, portfolio delivery.
-**Completed work.** —  **Pending work.** All.  **Test results.** —
-**Known issues.** —  **Next action.** Next, after the owner reviews Stage 8.
+**Status:** ✅ COMPLETE — details in the Stage 9 section at the end of this file.
 
 ---
 
@@ -972,3 +968,92 @@ document the Stage 8 application, simulation methodology, Power BI preparation a
 the commit that follows `5f36e42`.
 
 **Next action.** Stage 9 — final QA, validation and portfolio delivery, after the owner reviews Stage 8.
+
+## Stage 9 — Final integration, quality assurance, portfolio engineering and delivery
+
+**Status:** ✅ COMPLETE (started and completed 2026-12-01), awaiting the owner's review. Prompt:
+`docs/claude_prompts/STAGE_9.md`. **Starting commit:** `6c90b60` (verified equal to `origin/main`, clean tree).
+Executed in a Claude chat workspace (Linux container, Python 3.13.18 and 3.11.18). **Baseline before changes**
+(3.13.18): 985 passed, 1 skipped (229.9 s).
+
+**Previous stages verified.** Not assumed from this file: the baseline suite passed, and a fresh clone on Python
+3.11 rebuilt every stage with `scripts/run_demo.py --regenerate-data` (generator → pipeline → mock discovery →
+prioritisation → documents → agent → simulation → Power BI export) in 53 s. The regenerated data matched the
+committed data byte for byte, and the simulation metrics signature (`09cad5ac50dfd810`) matched the main
+workspace. The agent evaluation was re-run (finding-level P 0.993 / R 1.0; invoice-level P 0.96 / R 1.0). The
+Streamlit app was started and driven in Chrome.
+
+**Functionality added or changed.**
+- *Demo mode and Windows delivery:* `scripts/run_demo.py` (`--launch`, `--regenerate-data`, forces mock mode, strips
+  credentials), `run_demo.bat`, `setup_windows.ps1`, `run_tests.bat`/`.sh`. `run_app.bat`/`.sh` now use the demo
+  builder. `.ps1` files are forced to CRLF.
+- *App polish:* sidebar shows the effective LLM mode (mock vs Groq live), simulated decisions, Databricks
+  "prepared, not connected" and Power BI "file export only". IBANs are masked in the extraction evidence and in
+  validation messages (bug found during screenshot review). The Deploy toolbar entry is hidden. Sidebar buttons
+  are readable.
+- *Power BI:* primary keys documented and verified at export; `agent_findings` exports `finding_id`; the model
+  gains primary and foreign keys; the guide moved to `docs/guides/POWER_BI_GUIDE.md`.
+- *Quality tooling:* ruff configuration (E4/E7/E9/F/B) and 23 findings fixed; `requirements.txt` runtime only,
+  `requirements-dev.txt` added; version 1.0.0; the untested 3.12 classifier removed.
+- *CI:* `.github/workflows/tests.yml` (ubuntu 3.11/3.13, windows 3.11: install, pip check, compile, ruff, secret scan,
+  pytest, demo, integrity) and `security.yml` (pip-audit, secret scan, weekly).
+- *Documentation:* `docs/architecture/SYSTEM_ARCHITECTURE.md` + 6 Mermaid diagrams (SVG/PNG via mermaid-cli);
+  `docs/SCREENSHOT_GALLERY.md` + 15 screenshots (`scripts/capture_screenshots.py`, Playwright + Chrome, viewport
+  1600×1000; they replace the 8 Stage 8 captures); `docs/BUSINESS_IMPACT_REPORT.md` + `docs/business_impact/`
+  (`scripts/generate_business_impact_report.py`); `docs/guides/DATABRICKS_SETUP.md` +
+  `sql/databricks/04_pyspark_pipeline_example.py` (syntax-checked only); `docs/GERMAN_E_INVOICING_GUIDE.md`
+  (primary sources verified 2026-12-01: § 14 / § 27 (38) / § 14b UStG, the BMF FAQ dated 29 Oct 2026, BMF letters
+  of 15 Oct 2024/2025/2026, KoSIT, ViDA); `docs/SECURITY_REVIEW.md`; `docs/QA_FINAL_RESULTS.md`; new README;
+  `CHANGELOG.md`; `FINAL_REPORT.md`; ADR-071 to ADR-075.
+- *Repository:* `LICENSE` (MIT + pm4py AGPL notice, ADR-071), `CONTRIBUTING.md`, `SECURITY.md`, issue and PR
+  templates.
+- *Portfolio:* `portfolio/` with overview, technical case study, 45-question interview preparation, CV/LinkedIn/GitHub
+  texts, a 5–7 minute demo script, a recording guide, and `presentation/` (15-slide .pptx built with pptxgenjs from
+  `build_presentation.js`, validated, visually checked; speaker notes embedded and in `PRESENTATION_NOTES.md`).
+- *Tests:* `tests/test_stage9_delivery.py` (44 tests); `test_environment.py` version check now reads `pyproject.toml`.
+
+**Test results (final tree).**
+- Python 3.13.18: 1029 passed, 1 skipped (opt-in live Groq test), 229.5 s.
+- Python 3.11.18: 1029 passed, 1 skipped, 233.8 s.
+- GitHub Actions on `a009934` (the first Stage 9 push): tests — ubuntu 3.11 ✅, ubuntu 3.13 ✅, windows 3.11 ✅;
+  security ✅. Final-commit CI: recorded in the status commit that follows the release (below).
+- compileall ✅ · ruff ✅ · pip check ✅ · pip-audit: no known vulnerabilities · check_secrets: clean ·
+  bandit: 0 high, 74 medium B608 reviewed · mypy: 221 findings (reported, not enforced).
+
+**Application startup.** Headless server: `/_stcore/health` = ok, all 8 page URLs HTTP 200, no server-log errors.
+Interactions in Chrome: tabs, sample extraction, invoice investigation, draft expansion, chatbot DE→EN, Power BI
+export button.
+
+**Business impact (synthetic, default config, signature `09cad5ac50dfd810`).** Automation 0.3 % → 29.2 %; human
+intervention 99.7 % → 70.8 %; handling 27.7 → 9.2 min (est.); cycle 150.9 → 72.6 h; 150.4 h/yr (0.09 FTE);
+detected 15 duplicates / 27 VAT / 78 matching / 56 IBAN / 55 escalations; accuracy 93.5 % → 99.3 %; realizable
+EUR 3,384/yr, net −EUR 17,116/yr, ROI −114.5 % (yr 1), no payback, break-even ≈ 707 invoices/month; cost avoidance
+EUR 33,171/yr (separate).
+
+**Dependencies added.** Runtime: none. Dev: `ruff>=0.6,<1` (tested 0.17.6). Used only in the build environment, not
+project dependencies: mypy, pip-audit, bandit, Playwright, @mermaid-js/mermaid-cli, pptxgenjs.
+
+**Reproducibility.** Clean clone → install → demo → identical data and metrics (Python 3.11). The demo leaves
+tracked files unchanged (checked locally and in CI).
+
+**Security review.** See `docs/SECURITY_REVIEW.md`: secrets and history clean, no tracked `.env` or databases,
+synthetic documents only, no LLM SQL, safe uploads, 60 label-isolation tests, destructive operations only behind
+`--full-refresh`. Fixed: unmasked IBAN evidence, Deploy entry, scanner-safe test strings.
+
+**Windows setup.** CI `windows-latest` (Python 3.11) installs, tests and builds the demo successfully. The owner
+verified the Stage 8 suite on Windows 11. `scripts/setup_windows.ps1` and `scripts/run_demo.bat` have **not yet been
+executed on Windows**: owner check pending.
+
+**GitHub release.** Created after the final CI run; result recorded in the release-status note below.
+
+**Known limitations.** Synthetic data (optimistic detection); XSD-only validation, no issuing; single-user app,
+no authentication; Groq not re-tested live in Stage 9; Power BI and Databricks unverified in their tools; mypy not
+enforced; no demo video recorded (guide provided); `setup_windows.ps1` not yet run on Windows.
+
+**Outstanding issues.** Owner checks on Windows: `setup_windows.ps1`, `run_demo.bat`, click-through. Optional:
+set the GitHub description and topics from `portfolio/GITHUB_PROJECT_DESCRIPTION.md`; record the demo video.
+
+**Git.** Stage 9 commits on `main` from `bcf3f8f` (prompt) onwards; see `git log 6c90b60..HEAD`. Earlier commits
+were not rewritten.
+
+**Next stage.** Stage 10 — final project completion, presentation and handover (not started).
