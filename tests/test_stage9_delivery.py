@@ -46,7 +46,8 @@ def test_demo_steps_rebuild_everything_offline_without_labels(tmp_path) -> None:
     scripts = [args[0] for _, args in steps]
     assert scripts == ["scripts/run_data_pipeline.py", "scripts/run_process_discovery.py", "scripts/run_prioritization.py",
                        "scripts/process_invoice_documents.py", "scripts/run_exception_agent.py",
-                       "scripts/run_simulation.py", "scripts/export_powerbi.py"]
+                       "scripts/run_simulation.py", "scripts/export_powerbi.py",
+                       "scripts/build_reproducibility_manifest.py"]  # manifest step added in Stage 10
     flat = [a for _, args in steps for a in args]
     assert "--full-refresh" in flat and "--mock" in flat and ["--llm", "off"] == flat[flat.index("--llm"):flat.index("--llm") + 2]
     assert all(str(db) in args for _, args in steps)

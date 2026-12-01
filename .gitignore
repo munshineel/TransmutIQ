@@ -68,3 +68,7 @@ exports/exception_agent_documents/
 # --- Stage 8 generated outputs (rebuild with: python scripts/run_simulation.py / scripts/export_powerbi.py) ---
 exports/simulation/
 exports/app_uploads/
+
+# --- Stage 10: warehouse backups made by scripts/run_demo.py ---
+data/backups/
+exports/reproducibility_manifest.json
