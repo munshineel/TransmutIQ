@@ -6,6 +6,14 @@
 [![security](https://github.com/munshineel/TransmutIQ/actions/workflows/security.yml/badge.svg)](https://github.com/munshineel/TransmutIQ/actions/workflows/security.yml)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.13-blue) ![License](https://img.shields.io/badge/license-MIT%20%28deps%3A%20see%20audit%29-green) ![Version](https://img.shields.io/badge/version-1.0.1-informational)
 
+### ▶ Live demo: **[transmutiq.streamlit.app](https://transmutiq.streamlit.app)**
+
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://transmutiq.streamlit.app)
+Hosted on Streamlit Community Cloud (free tier) with the same offline demo data: synthetic data, a deterministic
+mock LLM, no Groq calls. The first visit after the app has been idle can take 1–3 minutes while the server wakes up
+and builds the demo warehouse. Reviews and saved runs on the shared demo are temporary and visible to other
+visitors; they are reset whenever the server restarts.
+
 **New here?** Start with the [Final Handover Guide](docs/FINAL_HANDOVER_GUIDE.md) or the
 [Windows Installation Guide](docs/guides/WINDOWS_INSTALLATION.md). Releases: [v1.0.0](https://github.com/munshineel/TransmutIQ/releases/tag/v1.0.0)
 (Stage 9); 1.0.1 = Stage 10 (status in the [release checklist](docs/FINAL_RELEASE_CHECKLIST.md)).

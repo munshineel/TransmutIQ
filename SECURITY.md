@@ -1,7 +1,7 @@
 # Security Policy
 
 TransmutIQ is a **local, single-user portfolio application** that runs on **synthetic data** (fictional
-NordWerk GmbH). It is not a hosted service and holds no real financial data. No security certification or
+NordWerk GmbH). It holds no real financial data. A public demo runs on Streamlit Community Cloud (https://transmutiq.streamlit.app) with the same synthetic data, mock LLM and no secrets. No security certification or
 penetration test has been performed.
 
 ## Supported versions

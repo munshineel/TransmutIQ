@@ -7,7 +7,7 @@ AI-assisted accounts-payable transformation on synthetic data: DuckDB medallion 
 discovery, ROI prioritisation, XRechnung/ZUGFeRD extraction, an explainable exception agent with human review, a
 DE/EN chatbot and a before/after simulation in Streamlit. Offline demo, 1,000+ tests.
 
-**Website:** leave empty (there is no hosted deployment), or link to `docs/SCREENSHOT_GALLERY.md`.
+**Website:** https://transmutiq.streamlit.app (public demo on Streamlit Community Cloud; synthetic data, mock LLM).
 
 **Topics:**
 `accounts-payable` `finance-transformation` `process-mining` `pm4py` `duckdb` `data-engineering` `medallion-architecture`

@@ -243,7 +243,7 @@ provider that returns valid, invalid and malicious payloads, to prove the valida
 live test (`RUN_LIVE_LLM_TESTS=1`) calls Groq. Reproducibility tests assert identical metric signatures.
 
 ### Q41. How is the project deployed?
-It isn't deployed to a server: it is a local application. `scripts/run_demo.py` rebuilds everything offline in
+Primarily as a local application, plus a public demo on Streamlit Community Cloud (https://transmutiq.streamlit.app). The cloud container has no database at first, so `app/bootstrap.py` builds the demo warehouse once per container (mock LLM, no secrets) before the first page renders. `scripts/run_demo.py` rebuilds everything offline in
 about one minute. Every build writes a reproducibility manifest (commit, versions, seed, row counts, metrics signature); a fresh clone, an offline network namespace and Windows CI all produced the same signature. `setup_windows.ps1` and the `.bat` launchers cover Windows. A recruiter can clone, install and run
 it. A hosted version would need authentication, a server database and secrets management; that is future work.
 
@@ -251,7 +251,7 @@ it. A hosted version would need authentication, a server database and secrets ma
 GitHub Actions `tests.yml` runs on Ubuntu (Python 3.11, 3.13) and Windows (3.11): install, `pip check`, compile,
 ruff, the secret scan, pytest, the demo build, and a check that the demo does not modify tracked files. A separate Windows job executes `setup_windows.ps1` itself (first run, an idempotent re-run that must keep `.env` and the warehouse unchanged, a forced rebuild with backup), `run_tests.bat` and an app start on all eight pages.
 `security.yml` runs pip-audit and the secret scan, also weekly. No secrets are needed. There is no deployment
-workflow, because there is no deployment.
+workflow: Streamlit Community Cloud redeploys from `main` itself.
 
 ### Q43. How did you keep Git history clean across ten stages?
 Each stage has its prompt saved, meaningful commits per concern (feat/fix/test/docs/ci), and a BUILD_STATUS entry

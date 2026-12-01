@@ -76,3 +76,18 @@ were **actually run**, their results and the risks that remain. It is not a pene
 
 No new vulnerabilities were found. Fixed in Stage 10: the chatbot CLI printed a full traceback when Groq was
 requested without a key (it now prints a one-line message). The remaining risks in section 4 are unchanged.
+
+## 6. Public demo on Streamlit Community Cloud (added 2026-12-02)
+
+TransmutIQ is also deployed as a public demo at **https://transmutiq.streamlit.app** (Streamlit Community Cloud,
+free tier, Python 3.11, from `main` / `src/transmutiq/app/main.py`). On first start the container builds the
+demo warehouse offline with `scripts/run_demo.py` (`src/transmutiq/app/bootstrap.py`). No secrets are configured,
+so the LLM is the deterministic mock and no Groq calls are possible.
+
+| Risk | Assessment |
+|---|---|
+| No authentication | Anyone with the link can use the app, including submitting **simulated** reviews and saving simulation runs. Only synthetic data exists; nothing is paid or sent. The data is reset whenever the container restarts |
+| Uploads by visitors | Validated (type, size, name), parsed in memory with XXE-safe XML; not stored in the repository. Visitors should not upload real invoices, and the README says the demo is synthetic |
+| Shared state | Reviews and saved runs are visible to other visitors until the next restart |
+| Resource limits | Free tier; heavy concurrent use may slow the app or put it to sleep. The first visit after sleep rebuilds the data (1–3 minutes) |
+| Secrets | None stored in Streamlit secrets; `.env` is not in the repository |
