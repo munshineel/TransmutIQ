@@ -803,3 +803,55 @@ the due date was not extracted. Tesseract 5.3.4 in the Linux build container rea
 (`Fllig`) or a different word (`Fall am`) still does not match.
 **Consequences.** Same extraction on both Tesseract versions; covered by new text-rule tests. The Windows OCR
 test itself has to be re-run by the owner (not executable in the build container).
+
+### ADR-066 — Stage 8 application as a package with st.navigation and a service layer
+*2026-12-01 · Stage 8 · Accepted*
+
+**Decision.** The application lives in `src/transmutiq/app/` (entry `main.py`): `navigation.py` builds an
+`st.navigation` menu of 8 pages in 4 sections; page modules are in `views/` (not `pages/`, to avoid Streamlit's
+automatic multipage discovery); pages call `services/` which wrap the existing Stage 2–8 modules and constant
+read-only SQL. `app/streamlit_app.py` (ADR-063) is now a launcher; the Stage 7 chat component moved to
+`transmutiq.app.components.chat` with a compatibility import at the old path. `.streamlit/config.toml` sets the
+theme and disables usage statistics (offline).
+**Consequences.** Testable pages (each `render(ctx)` runs under `streamlit.testing`), no duplicated business logic,
+one app for Stage 9 to polish. No new dependency.
+
+### ADR-067 — Simulation reuses Stage 4 assumptions and replays Stage 5/6 outcomes per invoice
+*2026-12-01 · Stage 8 · Accepted*
+
+**Decision.** `transmutiq.simulation` measures baseline work per invoice from recorded manual events, e-mails and
+tickets (Stage 4 effort-pool definitions) and prices it with the Stage 4 minutes; the assisted scenario uses each
+invoice's format (Stage 5 capture route) and actual Stage 6 decision, findings and drafts, plus documented
+assisted-processing assumptions (review minutes, field checks, effect of drafts, chatbot deflection, exception
+effort reduction). Approval administration and approvers' decisions are unchanged. Costs default to the Stage 4
+implementation/recurring costs of OPP-01..07.
+**Consequences.** Stage 4 and Stage 8 agree on minutes and costs; every metric is tagged measured / estimated /
+derived; the default result is honest (no payback at 40 invoices/month; break-even ≈ 707/month).
+
+### ADR-068 — Capacity, realizable savings and potential avoidance kept apart; accuracy without labels
+*2026-12-01 · Stage 8 · Accepted*
+
+**Decision.** Released capacity (hours × cost) is not cash; realizable savings apply the Stage 4 factor; the value
+of baseline-paid duplicates the agent flags is reported as *potential cost avoidance* and excluded from ROI.
+Processing accuracy is computed from operational records only (downstream payment problems), counting a problem as
+prevented only when the agent withheld approval with a pre-payment blocking finding (payment-history and anomaly
+findings excluded). No evaluation labels are used anywhere in the app or simulation.
+**Consequences.** No double counting and no label leakage; accuracy is a proxy, documented as such.
+
+### ADR-069 — Append-only simulation runs and deterministic results
+*2026-12-01 · Stage 8 · Accepted*
+
+**Decision.** Results depend only on the measured inputs (dataset fingerprint) and the configuration (config
+hash); the metrics signature proves identical results. Runs are saved only on an explicit action (button / CLI)
+into schema `simulation` and `exports/simulation/`; an existing run ID is refused, nothing is updated or deleted.
+**Consequences.** Reproducible comparisons of saved and current assumptions; history is preserved.
+
+### ADR-070 — Optional Power BI layer next to the existing exports
+*2026-12-01 · Stage 8 · Accepted*
+
+**Decision.** `scripts/export_powerbi.py` writes Stage 3/6/8 datasets into the existing `exports/csv|parquet|powerbi`
+folders with its own manifest (so the Stage 2/4 stale-file cleanup never touches them), a cross-stage semantic
+model, DAX measures marked [actual]/[estimate], a dashboard specification and import notes. Only approved
+analytical data; no Bronze/Silver, bank details, labels or credentials (tested).
+**Consequences.** Power BI stays optional; files are generated, git-ignored and documented in
+docs/powerbi/POWER_BI_INTEGRATION.md. Not tested in Power BI Desktop.

@@ -128,8 +128,8 @@ so everything runs offline.
 | 5 | Invoice document intelligence (XRechnung, ZUGFeRD, PDF, scans) | ✅ Complete |
 | 6 | Intelligent AP exception agent | ✅ Complete |
 | 7 | German/English invoice-status chatbot | ✅ Complete |
-| 8 | Before/after simulation and Streamlit dashboard | ⏳ Next |
-| 9 | Integration, QA, documentation, demo, portfolio delivery | Planned |
+| 8 | Before/after simulation and Streamlit dashboard | ✅ Complete |
+| 9 | Integration, QA, documentation, demo, portfolio delivery | ⏳ Next |
 
 Detailed progress, test results and resume instructions: [BUILD_STATUS.md](BUILD_STATUS.md).
 
@@ -403,13 +403,65 @@ streamlit run app/streamlit_app.py                                   # web UI �
 * Details: [architecture](docs/architecture/STAGE_7_CHATBOT.md) ·
   [query methodology and business rules](docs/methodology/CHATBOT_QUERY_METHODOLOGY.md).
 
-Not yet implemented: before/after simulation and the integrated dashboard (Stage 8).
+### Stage 8 — TransmutIQ application and business-impact simulation
+
+**TransmutIQ — Intelligent Accounts Payable Transformation Platform**: a local, offline Streamlit application with
+eight pages that run on the real DuckDB warehouse and the existing Stage 2–7 modules (no second business logic):
+
+| Page | What it shows / does |
+|---|---|
+| Executive Overview | KPIs (measured vs estimated), generated management summary, 6 Plotly charts |
+| Process Discovery | pm4py DFG re-discovered for date / supplier / activity filters, variants, waiting times, bottlenecks, rework, deviations, case explorer |
+| Automation Opportunities | Stage 4 ranking, scoring breakdown, business case, scenarios, evidence, assumptions |
+| Invoice Intelligence | upload or sample → Stage 5 extraction, fields with confidence/provenance, findings, discrepancies, downloads; invoice browser |
+| AI Exception Agent | decisions, risk, matching, findings with evidence, risk contributions, German drafts, re-run (append-only), simulated review |
+| Invoice Chatbot | the Stage 7 bilingual, read-only chatbot |
+| Business Impact | before/after simulation with editable assumptions, detection, financial waterfall, volume sensitivity, save/compare runs |
+| Data Platform | schemas, tables, freshness, data quality, lineage, approved dataset downloads, Power BI export |
+
+![Executive overview](docs/screenshots/stage8_overview.png)
+
+**Simulation (synthetic data, default assumptions).** Same 720 invoices, baseline manual vs TransmutIQ-assisted:
+automation rate 0.3 % → 29.2 % (agent straight-through 72.2 %), manual handling 27.7 → 9.2 minutes per invoice,
+cycle time receipt → posting 6.3 → 3.0 days, processing accuracy 93.5 % → 99.3 % *(measured/derived)*; about
+150 hours saved per year, EUR 3,384 realizable savings per year, **no payback** at 40 invoices/month (break-even
+≈ 707/month) *(estimates)*. The case at this volume is control quality, not labour savings — see
+[methodology](docs/methodology/BUSINESS_IMPACT_SIMULATION_METHODOLOGY.md).
+
+```bash
+streamlit run src/transmutiq/app/main.py        # or: streamlit run app/streamlit_app.py
+python scripts/run_simulation.py                # simulation from the command line (append-only save)
+python scripts/export_powerbi.py                # optional Power BI datasets, model, DAX measures
+```
+
+#### Running the application offline on Windows (documented; the build ran on Linux)
+
+1. **Python 3.11+**, then in `C:\DS-AI-Spiced\TransmutIQ`: `py -3.11 -m venv .venv`, `.\.venv\Scripts\Activate.ps1`,
+   `python -m pip install --upgrade pip`, `pip install -e ".[dev]"` (Stage 8 adds no new package).
+2. **Environment**: `Copy-Item .env.example .env`; leave `GROQ_API_KEY` empty for fully offline/mock behaviour.
+3. **Database** (once, ~1 minute): `python scripts\run_data_pipeline.py --full-refresh`,
+   `python scripts\run_process_discovery.py --mock`, `python scripts\run_prioritization.py`,
+   `python scripts\process_invoice_documents.py`, `python scripts\run_exception_agent.py run --full-refresh`.
+4. **Start**: double-click `scripts\run_app.bat` (builds the database first if it is missing) or run
+   `streamlit run src\transmutiq\app\main.py`; the browser opens http://localhost:8501. Stop with Ctrl + C.
+5. **Optional Groq**: set `GROQ_API_KEY` in `.env`; the agent page offers a `groq` narrative and the chatbot can be
+   started with Groq via the CLI. Nothing requires it.
+6. **Troubleshooting**: *Database not found* → step 3. *Could not set lock / database busy* → close other
+   programs writing to `data\transmutiq.duckdb` (a running pipeline or agent), then retry. *Port in use* →
+   `streamlit run src\transmutiq\app\main.py --server.port 8502`. *OCR unavailable* on the Invoice Intelligence
+   page → install Tesseract with German data (see Stage 5) or choose OCR "off".
+
+* Details: [architecture](docs/architecture/STAGE_8_BUSINESS_APPLICATION.md) ·
+  [simulation methodology](docs/methodology/BUSINESS_IMPACT_SIMULATION_METHODOLOGY.md) ·
+  [Power BI](docs/powerbi/POWER_BI_INTEGRATION.md) · screenshots in `docs/screenshots/`.
+
+Not yet implemented: Stage 9 final QA and portfolio packaging.
 
 ## Repository layout
 
 ```
 TransmutIQ/
-├── app/                      Streamlit app: streamlit_app.py, pages/1_Invoice_Assistant.py, components/ (Stage 7; dashboard Stage 8)
+├── app/                      launcher streamlit_app.py (Stage 8 app), stand-alone Stage 7 chat page
 ├── src/transmutiq/           Python package
 │   ├── config/               settings, logging                       (Stage 0)
 │   ├── integrations/         LLM provider (Groq + mock)              (Stage 0)
@@ -421,7 +473,8 @@ TransmutIQ/
 │   ├── agents/               AP exception agent: controls, matching, risk, decisions, audit, review (Stage 6)
 │   ├── evaluation/           separate evaluation of the agent against the Stage 1 labels (Stage 6)
 │   ├── chatbot/              bilingual invoice-status chatbot, safe query templates (Stage 7)
-│   └── simulation/                                                   (Stage 8)
+│   ├── simulation/           before/after business-impact simulation, append-only runs (Stage 8)
+│   └── app/                  Streamlit application: navigation, views/ (8 pages), services/, components/ (Stage 8)
 ├── data/                     raw/ bronze/ silver/ gold/ invoices/ ground_truth/
 ├── sql/                      silver/ gold/ (Stage 2), discovery/ (Stage 3), prioritization/ (Stage 4), document_intelligence/ (Stage 5), exception_agent/ (Stage 6), databricks/ (untested prep)
 ├── exports/                  csv/ parquet/ powerbi/ reports/ process_discovery/ document_intelligence/ exception_agent/ (generated, not committed)
