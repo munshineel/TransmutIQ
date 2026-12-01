@@ -960,7 +960,7 @@ seconds per new filter. Stage 6 finding titles are English. Power BI files not o
 (owner run, Python 3.11.3, 2026-12-01): 984 passed, 1 skipped, 1 failed — `test_application_pages_work_without_network`
 blocked the loopback `socket.socketpair()` that asyncio's ProactorEventLoop needs on Windows (test defect, not an app
 defect). Fixed in `0f8eeeb` (loopback allowed, any external connection attempt still fails the test); re-run on Windows
-pending.
+(owner, 2026-12-01): `tests/test_stage8_app.py` 45 passed. Full Windows result therefore 985 passed, 1 skipped.
 
 **Git.** Commits on `main`: `6eb01b0` docs: save the full Stage 8 prompt · `45835b6` feat: add the before/after business
 impact simulation engine with append-only runs and CLI · `b1c1453` feat: build the enterprise Streamlit application
