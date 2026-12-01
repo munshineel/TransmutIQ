@@ -1,0 +1,370 @@
+{
+  "notice": "Fictional NordWerk GmbH \u00b7 synthetic data \u00b7 estimates under documented assumptions",
+  "config_hash": "412c4bdf9fc24b0d",
+  "dataset_fingerprint": "c1447f1c508e5c63",
+  "metrics_signature": "09cad5ac50dfd810",
+  "invoice_population": 720,
+  "months_observed": 18,
+  "metrics": [
+    {
+      "metric_key": "total_invoices",
+      "label": "Total invoices processed",
+      "scenario": "result",
+      "value": 720,
+      "unit": "invoices",
+      "basis": "measured",
+      "formula": "count of gold.fact_invoice"
+    },
+    {
+      "metric_key": "months_observed",
+      "label": "Months observed",
+      "scenario": "result",
+      "value": 18,
+      "unit": "months",
+      "basis": "measured",
+      "formula": "distinct months with process events"
+    },
+    {
+      "metric_key": "invoices_per_month",
+      "label": "Invoices per month",
+      "scenario": "result",
+      "value": 40.0,
+      "unit": "invoices/month",
+      "basis": "measured",
+      "formula": "total invoices / months \u00d7 volume multiplier"
+    },
+    {
+      "metric_key": "automation_rate_baseline",
+      "label": "Automation rate",
+      "scenario": "baseline",
+      "value": 0.28,
+      "unit": "%",
+      "basis": "measured",
+      "formula": "invoices without any recorded manual processing touch / total \u00d7 100"
+    },
+    {
+      "metric_key": "automation_rate_assisted",
+      "label": "Automation rate",
+      "scenario": "assisted",
+      "value": 29.17,
+      "unit": "%",
+      "basis": "derived",
+      "formula": "invoices completed without manual intervention (agent approval and no capture check, exception or correspondence minutes) / total \u00d7 100"
+    },
+    {
+      "metric_key": "agent_straight_through_rate",
+      "label": "Agent straight-through rate",
+      "scenario": "assisted",
+      "value": 72.22,
+      "unit": "%",
+      "basis": "measured",
+      "formula": "APPROVE_SIMULATED decisions (Stage 6) / total \u00d7 100"
+    },
+    {
+      "metric_key": "human_intervention_rate_baseline",
+      "label": "Human intervention rate",
+      "scenario": "baseline",
+      "value": 99.72,
+      "unit": "%",
+      "basis": "measured",
+      "formula": "invoices with a manual processing touch / total \u00d7 100"
+    },
+    {
+      "metric_key": "human_intervention_rate_assisted",
+      "label": "Human intervention rate",
+      "scenario": "assisted",
+      "value": 70.83,
+      "unit": "%",
+      "basis": "derived",
+      "formula": "invoices requiring human intervention / total \u00d7 100"
+    },
+    {
+      "metric_key": "manual_hours_baseline",
+      "label": "Manual hours (observed period)",
+      "scenario": "baseline",
+      "value": 349.75,
+      "unit": "hours",
+      "basis": "estimated",
+      "formula": "\u03a3 recorded manual units \u00d7 Stage 4 minutes / 60"
+    },
+    {
+      "metric_key": "manual_hours_assisted",
+      "label": "Manual hours (observed period)",
+      "scenario": "assisted",
+      "value": 124.15,
+      "unit": "hours",
+      "basis": "estimated",
+      "formula": "\u03a3 remaining manual minutes / 60"
+    },
+    {
+      "metric_key": "hours_saved",
+      "label": "Hours saved (observed period)",
+      "scenario": "change",
+      "value": 225.6,
+      "unit": "hours",
+      "basis": "estimated",
+      "formula": "baseline manual hours \u2212 assisted manual hours"
+    },
+    {
+      "metric_key": "hours_saved_annual",
+      "label": "Hours saved per year",
+      "scenario": "change",
+      "value": 150.4,
+      "unit": "hours/year",
+      "basis": "estimated",
+      "formula": "hours saved \u00d7 12 / months observed \u00d7 volume multiplier"
+    },
+    {
+      "metric_key": "capacity_released_fte",
+      "label": "Capacity released",
+      "scenario": "change",
+      "value": 0.094,
+      "unit": "FTE",
+      "basis": "estimated",
+      "formula": "hours saved per year / productive hours per FTE"
+    },
+    {
+      "metric_key": "avg_handling_minutes_baseline",
+      "label": "Average manual handling time per invoice",
+      "scenario": "baseline",
+      "value": 27.74,
+      "unit": "minutes",
+      "basis": "estimated",
+      "formula": "baseline manual minutes / invoices (invoice-linked work)"
+    },
+    {
+      "metric_key": "avg_handling_minutes_assisted",
+      "label": "Average manual handling time per invoice",
+      "scenario": "assisted",
+      "value": 9.16,
+      "unit": "minutes",
+      "basis": "estimated",
+      "formula": "assisted manual minutes / invoices (invoice-linked work)"
+    },
+    {
+      "metric_key": "handling_time_reduction",
+      "label": "Handling time reduction",
+      "scenario": "change",
+      "value": 66.98,
+      "unit": "%",
+      "basis": "estimated",
+      "formula": "(baseline \u2212 assisted average handling minutes) / baseline \u00d7 100"
+    },
+    {
+      "metric_key": "avg_cycle_hours_baseline",
+      "label": "Average cycle time receipt \u2192 posting",
+      "scenario": "baseline",
+      "value": 150.86,
+      "unit": "hours",
+      "basis": "measured",
+      "formula": "mean observed hours over 700 invoices with all timestamps"
+    },
+    {
+      "metric_key": "avg_cycle_hours_assisted",
+      "label": "Average cycle time receipt \u2192 posting",
+      "scenario": "assisted",
+      "value": 72.55,
+      "unit": "hours",
+      "basis": "estimated",
+      "formula": "automated processing hours (+ review queue hours if reviewed) + observed validation\u2192posting"
+    },
+    {
+      "metric_key": "processing_time_reduction",
+      "label": "Processing time reduction",
+      "scenario": "change",
+      "value": 51.91,
+      "unit": "%",
+      "basis": "estimated",
+      "formula": "(baseline \u2212 assisted average cycle time) / baseline \u00d7 100"
+    },
+    {
+      "metric_key": "exceptions_recorded_baseline",
+      "label": "Invoices with exceptions recorded by AP",
+      "scenario": "baseline",
+      "value": 99,
+      "unit": "invoices",
+      "basis": "measured",
+      "formula": "invoices with an 'Exception detected' event"
+    },
+    {
+      "metric_key": "invoices_reviewed_assisted",
+      "label": "Invoices routed to human review",
+      "scenario": "assisted",
+      "value": 200,
+      "unit": "invoices",
+      "basis": "measured",
+      "formula": "Stage 6 decisions other than APPROVE_SIMULATED"
+    },
+    {
+      "metric_key": "exceptions_escalated",
+      "label": "Exceptions escalated",
+      "scenario": "assisted",
+      "value": 55,
+      "unit": "invoices",
+      "basis": "measured",
+      "formula": "ESCALATE_TO_HUMAN decisions"
+    },
+    {
+      "metric_key": "duplicates_detected",
+      "label": "Duplicate invoices detected",
+      "scenario": "assisted",
+      "value": 15,
+      "unit": "invoices",
+      "basis": "measured",
+      "formula": "invoices with a Stage 6 duplicate finding"
+    },
+    {
+      "metric_key": "vat_errors_detected",
+      "label": "VAT errors detected",
+      "scenario": "assisted",
+      "value": 27,
+      "unit": "invoices",
+      "basis": "measured",
+      "formula": "invoices with a VAT amount/rate or VAT-ID finding"
+    },
+    {
+      "metric_key": "matching_discrepancies_detected",
+      "label": "Matching discrepancies detected",
+      "scenario": "assisted",
+      "value": 78,
+      "unit": "invoices",
+      "basis": "measured",
+      "formula": "invoices with a PO or goods-receipt finding"
+    },
+    {
+      "metric_key": "iban_anomalies_detected",
+      "label": "IBAN anomalies detected",
+      "scenario": "assisted",
+      "value": 56,
+      "unit": "invoices",
+      "basis": "measured",
+      "formula": "invoices with an IBAN or bank-details finding"
+    },
+    {
+      "metric_key": "duplicates_paid_baseline",
+      "label": "Duplicate invoices paid",
+      "scenario": "baseline",
+      "value": 6,
+      "unit": "invoices",
+      "basis": "measured",
+      "formula": "invoices linked to an earlier invoice that were paid"
+    },
+    {
+      "metric_key": "processing_accuracy_baseline",
+      "label": "Processing accuracy",
+      "scenario": "baseline",
+      "value": 93.47,
+      "unit": "%",
+      "basis": "measured",
+      "formula": "invoices without a downstream payment problem (returned, amount differs, reused reference, duplicate paid) / total \u00d7 100"
+    },
+    {
+      "metric_key": "processing_accuracy_assisted",
+      "label": "Processing accuracy",
+      "scenario": "assisted",
+      "value": 99.31,
+      "unit": "%",
+      "basis": "derived",
+      "formula": "as baseline, counting problems the agent stopped before payment with a pre-payment blocking finding as prevented"
+    },
+    {
+      "metric_key": "hourly_labour_cost",
+      "label": "Hourly labour cost",
+      "scenario": "result",
+      "value": 45.0,
+      "unit": "EUR/hour",
+      "basis": "estimated",
+      "formula": "Stage 4 assumption"
+    },
+    {
+      "metric_key": "capacity_value_annual",
+      "label": "Value of released capacity per year",
+      "scenario": "result",
+      "value": 6768.0,
+      "unit": "EUR",
+      "basis": "estimated",
+      "formula": "hours saved per year \u00d7 hourly labour cost (capacity, not cash)"
+    },
+    {
+      "metric_key": "realizable_savings_annual",
+      "label": "Estimated realizable savings per year",
+      "scenario": "result",
+      "value": 3384.0,
+      "unit": "EUR",
+      "basis": "estimated",
+      "formula": "capacity value \u00d7 realizable savings factor"
+    },
+    {
+      "metric_key": "potential_cost_avoidance",
+      "label": "Potential cost avoidance (duplicates flagged before payment)",
+      "scenario": "result",
+      "value": 33171.39,
+      "unit": "EUR",
+      "basis": "estimated",
+      "formula": "annualised gross value of baseline-paid duplicates the agent flags; potential only, not in ROI"
+    },
+    {
+      "metric_key": "annual_recurring_cost",
+      "label": "Recurring cost per year",
+      "scenario": "result",
+      "value": 20500.0,
+      "unit": "EUR",
+      "basis": "estimated",
+      "formula": "\u03a3 in-scope Stage 4 recurring costs"
+    },
+    {
+      "metric_key": "implementation_cost",
+      "label": "Implementation cost",
+      "scenario": "result",
+      "value": 118000.0,
+      "unit": "EUR",
+      "basis": "estimated",
+      "formula": "\u03a3 in-scope Stage 4 implementation costs"
+    },
+    {
+      "metric_key": "net_annual_benefit",
+      "label": "Net annual benefit",
+      "scenario": "result",
+      "value": -17116.0,
+      "unit": "EUR",
+      "basis": "estimated",
+      "formula": "realizable savings \u2212 recurring cost"
+    },
+    {
+      "metric_key": "roi_year1",
+      "label": "Estimated ROI (first year)",
+      "scenario": "result",
+      "value": -114.51,
+      "unit": "%",
+      "basis": "estimated",
+      "formula": "(realizable \u2212 recurring \u2212 implementation) / implementation \u00d7 100 (Stage 4 formula)"
+    },
+    {
+      "metric_key": "roi_3_years",
+      "label": "Estimated ROI (3 years)",
+      "scenario": "result",
+      "value": -143.52,
+      "unit": "%",
+      "basis": "estimated",
+      "formula": "(3 \u00d7 net annual benefit \u2212 implementation) / implementation \u00d7 100"
+    },
+    {
+      "metric_key": "payback_months",
+      "label": "Estimated payback period",
+      "scenario": "result",
+      "value": null,
+      "unit": "months",
+      "basis": "estimated",
+      "formula": "implementation / (net annual benefit / 12); none if net benefit \u2264 0"
+    },
+    {
+      "metric_key": "break_even_invoices_per_month",
+      "label": "Volume needed for payback within horizon",
+      "scenario": "result",
+      "value": 707.0,
+      "unit": "invoices/month",
+      "basis": "estimated",
+      "formula": "invoices/month at which net benefit repays implementation within 36 months"
+    }
+  ]
+}

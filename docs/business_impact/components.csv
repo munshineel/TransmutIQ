@@ -1,0 +1,7 @@
+component,label,baseline_hours,assisted_hours,hours_saved
+capture,Invoice capture & supplier identification,73.6,13.35,60.25
+validation_matching,"Validation, PO & goods-receipt matching / agent review",167.78,41.83,125.95
+exceptions,Exception handling,54.0,32.4,21.6
+supplier_correspondence,Supplier correspondence,33.2,21.4,11.8
+status_inquiries,Status inquiries,12.0,6.0,6.0
+approval_admin,Approval administration (unchanged),9.17,9.17,0.0
