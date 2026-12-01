@@ -132,3 +132,14 @@ def agent_run(warehouse, tmp_path_factory: pytest.TempPathFactory):
     result = run_operational(db, root / "exports")
     assert result.ok, result.error
     return AgentRun(root, db, root / "exports", result)
+
+
+# ---------------------------------------------------------------------------
+# Stage 8 (application and simulation) fixtures
+# ---------------------------------------------------------------------------
+@pytest.fixture(scope="session")
+def full_warehouse(prioritization_run, tmp_path_factory: pytest.TempPathFactory):
+    """Stage 2-4 warehouse + Stage 5 sample results + an offline Stage 6 run, in a private temp directory."""
+    from tests.stage8_support import build_full_warehouse
+
+    return build_full_warehouse(prioritization_run.db_path, tmp_path_factory.mktemp("stage8_full"))
