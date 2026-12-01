@@ -68,6 +68,7 @@ decisions are simulated.
 | AI | Groq API (default `openai/gpt-oss-120b`), deterministic mock provider |
 | Process mining | pm4py (Stage 3), Graphviz *(optional, renders process maps)* |
 | Documents | lxml, Factur-X, pdfplumber, Tesseract *(added in Stage 5)* |
+| Controls | Exception agent on DuckDB + Decimal; no extra dependency *(Stage 6)* |
 | App & viz | matplotlib (Stage 3 charts), Streamlit, Plotly *(Stage 8)* |
 | Quality | pytest, pytest-cov |
 | Optional / future | Databricks Free Edition, Power BI, Azure, Docker, CI/CD |
@@ -125,8 +126,8 @@ so everything runs offline.
 | 3 | LLM-powered process discovery (Groq + pm4py) | ✅ Complete |
 | 4 | Opportunity scoring, ROI, Power BI-ready exports | ✅ Complete |
 | 5 | Invoice document intelligence (XRechnung, ZUGFeRD, PDF, scans) | ✅ Complete |
-| 6 | Intelligent AP exception agent | ⏳ Next |
-| 7 | German/English invoice-status chatbot | Planned |
+| 6 | Intelligent AP exception agent | ✅ Complete |
+| 7 | German/English invoice-status chatbot | ⏳ Next |
 | 8 | Before/after simulation and Streamlit dashboard | Planned |
 | 9 | Integration, QA, documentation, demo, portfolio delivery | Planned |
 
@@ -294,7 +295,70 @@ Debian/Ubuntu: `sudo apt install tesseract-ocr tesseract-ocr-deu`.
 * Details: [architecture](docs/architecture/STAGE_5_DOCUMENT_INTELLIGENCE.md) ·
   [methodology](docs/methodology/INVOICE_EXTRACTION_METHODOLOGY.md).
 
-Not yet implemented: exception agent, chatbot, simulation and dashboard.
+Implemented and tested in Stage 6:
+
+* **AP exception agent** (`transmutiq.agents`): assesses recorded invoices (Stage 2 Silver tables) and Stage 5
+  extracted documents with **deterministic** controls only:
+  * supplier verification: identity (ERP ID, or VAT ID / IBAN / name for documents), status, vendor-master
+    completeness, name / address / currency, VAT ID formats by country (German check digit, no German
+    assumption for foreign suppliers), IBAN structure and ISO 13616 checksum, changed bank details (critical);
+  * financial validation with `Decimal`: VAT per rate group, gross, line arithmetic, header totals, expected VAT
+    rate by country and category, dates and payment terms, with configurable tolerances;
+  * duplicates (exact = hard reject; potential = always human review; identical file never processed twice) and
+    payment-history checks;
+  * purchase-order, goods-receipt and **three-way matching** with partial invoicing, multiple deliveries,
+    rejected units and service orders; never a "match" without PO and receipt evidence;
+  * low-weight behavioural indicators (no machine learning, see ADR-055).
+* **Explainable risk score** (sum of rule points, capped at 100) and a precedence-ordered decision:
+  `APPROVE_SIMULATED`, `FLAG_FOR_REVIEW`, `REJECT_SIMULATED`, `ESCALATE_TO_HUMAN`. Failed critical controls
+  always escalate; nothing is approved while a blocking finding exists.
+* **German supplier e-mail drafts** (7 cases) with English explanations and masked IBANs — drafts only, never sent.
+* **Human review** queue and review records (override reasons, critical findings stay visible), a
+  **hash-chained audit log** in the DuckDB schema `exception_agent`, JSON / CSV / Markdown exports.
+* **Optional LLM narrative** (off by default; mock offline or Groq) written after the decision; it can never
+  change a decision, finding or score.
+* **Separate evaluation** against the Stage 1 labels (`scripts/evaluate_exception_agent.py`). On the synthetic
+  data: 720 invoices → 520 approve, 137 review, 55 escalate, 8 reject (simulated); 137 of 137 observable labels
+  detected, 1 false-positive finding pair (precision 0.993, recall 1.0). These numbers reflect clean synthetic
+  errors that the rules were designed for, not real-world accuracy (see the methodology).
+
+```bash
+python scripts/run_data_pipeline.py --full-refresh             # prerequisite: Stage 2 warehouse
+python scripts/run_exception_agent.py run --full-refresh       # assess all recorded invoices (offline, ~20 s)
+python scripts/run_exception_agent.py run --mode documents --reference-date 2026-06-30   # Stage 5 results
+python scripts/run_exception_agent.py run --llm mock --reprocess --invoice-id INV-000123  # optional narrative
+python scripts/run_exception_agent.py queue                    # pending human reviews
+python scripts/run_exception_agent.py review AUD-... --reviewer EMP-0003 --decision FLAG_FOR_REVIEW
+python scripts/run_exception_agent.py verify-audit             # check the audit hash chain
+python scripts/evaluate_exception_agent.py                     # separate evaluation (reads labels afterwards)
+```
+
+### Running Stage 6 offline on Windows (documented, not tested on Windows)
+
+The agent was developed and tested on Linux (Python 3.11 and 3.13). The steps below use only commands that
+exist on Windows, but they have not been executed on a Windows machine.
+
+1. **Python 3.11 or newer** (tested here on 3.11.18 and 3.13.18 under Linux): `py -3.11 --version`.
+2. **Install**: in `C:\DS-AI-Spiced\TransmutIQ`, `py -3.11 -m venv .venv`, `.\.venv\Scripts\Activate.ps1`,
+   `python -m pip install --upgrade pip`, `pip install -e ".[dev]"`. Stage 6 adds no new package.
+3. **Environment**: `Copy-Item .env.example .env`. Leave `GROQ_API_KEY` empty to stay offline; the agent's LLM
+   narrative is off unless `--llm mock` or `--llm groq` is given.
+4. **Database**: `python scripts\run_data_pipeline.py --full-refresh` builds `data\transmutiq.duckdb` from the
+   committed CSVs (no network).
+5. **Agent**: `python scripts\run_exception_agent.py run --full-refresh`; results in
+   `exports\exception_agent\` and the `exception_agent` schema. Evaluation:
+   `python scripts\evaluate_exception_agent.py`.
+6. **Documents (optional)**: `python scripts\process_invoice_documents.py --reference-date 2026-06-30`, then
+   `python scripts\run_exception_agent.py run --mode documents --reference-date 2026-06-30`. Tesseract is only
+   needed by Stage 5 for the two scanned samples (see above); the agent itself never runs OCR.
+7. **Groq (optional)**: put `GROQ_API_KEY=...` into `.env`, then `--llm groq --llm-limit 5 --llm-min-interval 20`.
+8. **Tests**: `pytest` (offline; the live Groq test is skipped unless `RUN_LIVE_LLM_TESTS=1`). Without Tesseract
+   on `PATH` the real-OCR tests are skipped or report `ocr_unavailable`, as in Stage 5.
+
+* Details: [architecture](docs/architecture/STAGE_6_EXCEPTION_AGENT.md) ·
+  [methodology and results](docs/methodology/EXCEPTION_DETECTION_METHODOLOGY.md).
+
+Not yet implemented: chatbot, simulation and dashboard.
 
 ## Repository layout
 
@@ -309,10 +373,12 @@ TransmutIQ/
 │   ├── discovery/            Groq/rules extraction, pm4py discovery, charts (Stage 3)
 │   ├── prioritization/       opportunity scoring, ROI, payback, exports (Stage 4)
 │   ├── document_intelligence/ invoice format detection, XML/PDF/OCR extraction, validation (Stage 5)
-│   └── agents/  chatbot/  simulation/                                (Stages 6–8)
+│   ├── agents/               AP exception agent: controls, matching, risk, decisions, audit, review (Stage 6)
+│   ├── evaluation/           separate evaluation of the agent against the Stage 1 labels (Stage 6)
+│   └── chatbot/  simulation/                                         (Stages 7–8)
 ├── data/                     raw/ bronze/ silver/ gold/ invoices/ ground_truth/
-├── sql/                      silver/ gold/ (Stage 2), discovery/ (Stage 3), prioritization/ (Stage 4), document_intelligence/ (Stage 5), databricks/ (untested prep)
-├── exports/                  csv/ parquet/ powerbi/ reports/ process_discovery/ document_intelligence/ (generated, not committed)
+├── sql/                      silver/ gold/ (Stage 2), discovery/ (Stage 3), prioritization/ (Stage 4), document_intelligence/ (Stage 5), exception_agent/ (Stage 6), databricks/ (untested prep)
+├── exports/                  csv/ parquet/ powerbi/ reports/ process_discovery/ document_intelligence/ exception_agent/ (generated, not committed)
 ├── docs/                     architecture/ methodology/ claude_prompts/
 ├── notebooks/  scripts/  tests/
 ├── PROJECT_BRIEF.md  BUILD_STATUS.md  DECISIONS.md

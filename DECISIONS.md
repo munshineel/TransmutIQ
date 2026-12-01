@@ -639,3 +639,91 @@ are rendered with pypdfium2 so no Poppler installation is needed. Without Tesser
 `ocr_unavailable`.
 **Consequences.** New runtime dependencies: lxml, pdfplumber, pypdf, pypdfium2, factur-x, Pillow (licences in
 the Stage 5 architecture document). Tesseract is an optional system program.
+
+## Stage 6 — Intelligent AP exception agent
+
+### ADR-051 — Rule catalogue in configuration; deterministic decision precedence
+*2026-12-01 · Stage 6 · Accepted*
+
+**Decision.** Every control result is a `Finding` of a rule from a configurable catalogue (`AgentConfig.rules`:
+severity, points, blocks approval, critical control, hard reject, supplier-correctable, e-mail template,
+recommended action). The decision engine applies a fixed precedence: critical control → escalate; hard reject
+→ reject; score ≥ `reject_at` with a supplier-correctable finding → reject; score ≥ `escalate_at` → escalate;
+blocking finding or missing approval evidence → review; score ≥ `approve_below` → review; else approve. The
+validator requires critical rules to be severity `critical` and blocking, and the thresholds to be ordered.
+**Consequences.** Decisions are reproducible and explainable (rule name and reasons are stored); an invoice is
+never approved while a blocking or critical finding exists, whatever its score. Points are expert defaults,
+not calibrated.
+
+### ADR-052 — Additive, capped risk score counted once per rule
+*2026-12-01 · Stage 6 · Accepted*
+
+**Decision.** Risk score = min(100, Σ points of distinct rules that fired); per-rule contributions are stored.
+**Alternatives.** Weighted probabilities or a trained model — rejected: no outcome data to calibrate, and an
+additive score can be explained line by line to an auditor. Counting each rule once stops an invoice with many
+lines from inflating the score through one repeated problem.
+
+### ADR-053 — Retrospective replay over the Stage 1 half-year
+*2026-12-01 · Stage 6 · Accepted*
+
+**Decision.** Duplicate detection and PO consumption only see invoices received before the invoice under review
+(by received date, then invoice ID). Goods receipts, master data and payments use the snapshot. Stage 5
+documents use a configurable processing date and see all recorded invoices and earlier processed documents;
+`document_link_policy = link_exact_match` treats a document identical to a recorded invoice as that invoice.
+**Consequences.** The first copy of a duplicate is never flagged as a duplicate of its later copy. A receipt
+posted after the invoice arrived still matches (documented limitation).
+
+### ADR-054 — Hash-chained, append-only audit log in DuckDB
+*2026-12-01 · Stage 6 · Accepted*
+
+**Decision.** Each assessment and human review is appended to `exception_agent.agent_audit_log` with
+`record_hash = SHA-256(previous_hash | payload_hash | metadata)`; `verify_audit_chain` runs after every run and
+on demand. No update/delete API exists; re-assessment appends. Payloads mask IBANs and contain no secrets.
+A run is one transaction. Run IDs are made unique when two runs start in the same second.
+**Consequences.** Tamper-evident, not tamper-proof (someone with file access can rebuild the chain; production
+would anchor the last hash externally). A Stage 2 `--full-refresh` deletes the warehouse file, including the
+audit log, like the Stage 3–5 schemas.
+
+### ADR-055 — Behavioural indicators without scikit-learn
+*2026-12-01 · Stage 6 · Accepted*
+
+**Decision.** Anomaly indicators are deterministic statistics on the supplier's earlier invoices (robust z on
+log amounts with ≥ 5 history, frequency spike, first invoice, round amount, weekend date). They are low-weight,
+never block, and the weekend indicator scores 0 points (208 of 720 synthetic invoices are dated on weekends).
+**Alternatives.** Isolation Forest / LOF via scikit-learn — rejected: 720 invoices from 120 suppliers are too
+few to train and validate an unsupervised model credibly, there is no outcome data, and an opaque score would
+weaken the explainable decision. No dependency added.
+
+### ADR-056 — Potential duplicates need a real number variant, never reject
+*2026-12-01 · Stage 6 · Accepted*
+
+**Decision.** Exact duplicates (same supplier and all five business signals, or identical file) are hard
+rejects. Potential duplicates (same number with other differences; same gross and date under another number;
+number *variant* with the same gross; number extension with the same date) go to review. A variant is an
+appended suffix, an adjacent transposition or an OCR confusable — not a single different digit.
+**Context / disclosure.** An earlier version treated any one-character difference as similar and produced 22
+false-positive pairs on consecutive invoice numbers with equal amounts; the rule was narrowed after inspecting
+evaluation output. The change has a business reason (consecutive invoices often have equal amounts), but the
+reported precision is therefore not from an untouched hold-out.
+
+### ADR-057 — Ground-truth evaluation as a separate package
+*2026-12-01 · Stage 6 · Accepted*
+
+**Decision.** `transmutiq.evaluation` reads the stored operational assessments read-only and only then loads
+labels through `transmutiq.config.data_access.load_evaluation_labels` (the only place allowed to name the label
+files). The agent package never imports it (tested by source scan, a file-access spy during a run and a schema
+check). Metrics: label-level recall per category; precision over (subject, category) finding pairs; planted vs
+emergent and independent vs interacting breakdowns; invoice-level confusion matrix of the simulated decision.
+Approval delays, rework loops and overdue invoices are reported as out of scope.
+**Consequences.** Labels cannot leak into decisions; nothing from the evaluation is written to the warehouse.
+
+### ADR-058 — LLM narrative after the decision; German drafts from templates; human review rules
+*2026-12-01 · Stage 6 · Accepted*
+
+**Decision.** The optional LLM (off/mock/groq) writes an advisory narrative after the decision from redacted
+findings; the decision function has no LLM input. Supplier e-mails are deterministic German templates for seven
+cases with English explanations, masked IBANs and status `draft_not_sent`; the agent package imports no mail or
+HTTP library. Human reviews need a non-reserved reviewer ID, an override needs a reason, the agent assessment is
+never changed, and approving over critical findings keeps them listed with the review
+(`approved_simulated_with_open_critical_findings`).
+**Consequences.** Works fully offline; drafts need human editing before any use.
