@@ -855,3 +855,60 @@ model, DAX measures marked [actual]/[estimate], a dashboard specification and im
 analytical data; no Bronze/Silver, bank details, labels or credentials (tested).
 **Consequences.** Power BI stays optional; files are generated, git-ignored and documented in
 docs/powerbi/POWER_BI_INTEGRATION.md. Not tested in Power BI Desktop.
+
+### ADR-071 — MIT licence for the project code; pm4py stays AGPL-3.0
+*2026-12-01 · Stage 9 · Accepted*
+
+**Context.** The repository is public for portfolio use. pm4py, a runtime dependency, is AGPL-3.0 (ADR-032). The
+repository contains only TransmutIQ's own source code, and no third-party code is vendored.
+**Decision.** License the project's own code under **MIT** (copyright Neel Munshi). LICENSE carries a
+third-party notice: whoever distributes TransmutIQ together with pm4py, or offers it as a network service, must meet
+pm4py's AGPL-3.0 obligations for that combined work. MIT is compatible with being combined into AGPL works. The
+alternative, AGPL for everything, was rejected because it would restrict reuse of the parts that do not depend
+on pm4py. This is an engineering decision, not legal advice; review it before any commercial use.
+**Consequences.** `LICENSE` added; README and the licence tables point to this ADR.
+
+### ADR-072 — One offline demo command that never depends on a previous database
+*2026-12-01 · Stage 9 · Accepted*
+
+**Decision.** `scripts/run_demo.py` runs the existing stage CLIs in order: pipeline `--full-refresh`, discovery
+`--mock`, prioritisation, documents `--llm off`, agent `run --full-refresh`, simulation, Power BI export. It forces
+`LLM_MODE=mock` and strips Groq/Databricks credentials from child processes. `--regenerate-data` regenerates the
+synthetic data with seed 42 first, and `--launch` starts Streamlit. Windows wrappers: `run_demo.bat`,
+`setup_windows.ps1`, `run_tests.bat`; `run_app.bat`/`.sh` call the demo builder when the database is missing.
+**Consequences.** A clean clone on Python 3.11 rebuilt everything in 53 s; the regenerated data matched the
+committed files byte for byte, and the simulation metrics signature (`09cad5ac50dfd810`) matched the main
+workspace. CI runs the demo and checks that no tracked file changes.
+
+### ADR-073 — CI on tested versions only; correctness-focused lint
+*2026-12-01 · Stage 9 · Accepted*
+
+**Decision.** GitHub Actions `tests.yml` runs on Ubuntu with Python 3.11 and 3.13 and on Windows with 3.11, the
+combinations actually run before. Steps: install, `pip check`, compile, ruff, secret scan, pytest, demo build,
+repository-integrity check. `security.yml` runs pip-audit and the secret scan, also weekly. No secrets and no
+deployment workflow. Ruff enforces `E4, E7, E9, F, B` only. Style rules would churn working code, and `B905`
+(`zip(strict=)`) would change runtime behaviour. Type checking (mypy: 221 findings) is reported, not enforced.
+The untested Python 3.12 classifier was removed. Version set to 1.0.0; `requirements.txt` (runtime) and
+`requirements-dev.txt` mirror `pyproject.toml`, and a test enforces this.
+**Consequences.** The first CI run (`a009934`) passed on all three jobs and the security workflow.
+
+### ADR-074 — Diagrams as Mermaid sources; screenshots captured by script
+*2026-12-01 · Stage 9 · Accepted*
+
+**Decision.** Architecture diagrams are Mermaid files in `docs/architecture/diagrams/`, embedded verbatim in
+`SYSTEM_ARCHITECTURE.md` (a test enforces this) and exported to SVG/PNG with mermaid-cli. The 15 gallery
+screenshots are captured from the running app by `scripts/capture_screenshots.py` (Playwright, which is not a
+project dependency) on the demo data, with no review submitted. They replace the 8 Stage 8 captures. The business
+impact charts are generated from the engine by `scripts/generate_business_impact_report.py`, and a test checks the
+report against `metrics.json`.
+**Consequences.** Documentation figures can be regenerated and checked. The screenshot review found two real
+issues, both fixed: an unmasked IBAN in the evidence column, and a visible "Deploy" toolbar entry.
+
+### ADR-075 — Power BI primary keys verified at export; documentation consolidated
+*2026-12-01 · Stage 9 · Accepted*
+
+**Decision.** `export_service.PRIMARY_KEYS` documents the key of every table in the semantic model. The Stage 8
+datasets are checked for uniqueness and nulls at export (`primary_key_verified`). `agent_findings` now exports its
+`finding_id`, because invoice + rule is not unique when a rule fires per line item. The model JSON gains
+`primary_keys` and `foreign_keys`. The guide moved to `docs/guides/POWER_BI_GUIDE.md`, and the old path is a pointer.
+**Consequences.** All ten Stage 8 keys were verified on the demo export. Still no `.pbix` and no test in Power BI Desktop.
