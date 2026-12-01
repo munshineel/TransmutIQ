@@ -53,3 +53,26 @@ were **actually run**, their results and the risks that remain. It is not a pene
 | Groq is a third-party service | With a key, redacted text leaves the machine | Off by default; demo mode never calls it |
 | `mypy` reports 221 typing issues | Possible latent type errors | Not enforced. The tests cover the behaviour. Listed in QA results |
 | Rules tuned on synthetic data | Real invoices would raise false positives and negatives | Disclosed in the methodology and the business report |
+
+---
+
+## 5. Stage 10 re-audit (2026-12-01)
+
+| Check | Result |
+|---|---|
+| Secrets in the tree (`check_secrets.py`, 506 files) | Clean |
+| Secret patterns in the full Git history (Groq, OpenAI-style, GitHub, Databricks, AWS, private keys) | 0 matches |
+| `.env`-like files ever committed | only `.env.example` (empty values) |
+| Tracked databases, logs, caches, virtual environments | None. New generated paths (`data/backups/`, `exports/reproducibility_manifest.json`) added to `.gitignore` |
+| IBAN exposure | 0 complete IBANs (mod-97 valid) in any of the 54 app queries' results, in agent findings, e-mail drafts or assessments; the extraction view masks value, evidence and validation messages (e2e verified) |
+| Uploaded documents | Processed in memory and validated; nothing is written to the repository by the app; a wrong type is rejected (e2e) |
+| Logs and traces | No log files are written by default; invoice bodies are not logged; the app shows errors as messages (no tracebacks); 0 tracebacks in the e2e server log |
+| Reproducibility manifest | Records only whether a Groq key is present, never its value (test with a placeholder key) |
+| LLM data transmission | Unchanged: off/mock by default; Groq only with a key; redaction before any call; no LLM SQL |
+| Payments / supplier master | No code path executes payments or writes supplier master data; decisions are `*_SIMULATED`; reviews are append-only |
+| Dependency vulnerabilities | pip-audit: none (runtime and dev requirements) |
+| Static analysis | bandit: 0 high; 75 medium B608 (one new: the manifest's catalogue-driven row count), all constant identifiers |
+| Licence risk | pm4py AGPL-3.0 / cvxopt GPL-3.0 obligations on distribution documented (`DEPENDENCY_LICENSE_AUDIT.md`) |
+
+No new vulnerabilities were found. Fixed in Stage 10: the chatbot CLI printed a full traceback when Groq was
+requested without a key (it now prints a one-line message). The remaining risks in section 4 are unchanged.

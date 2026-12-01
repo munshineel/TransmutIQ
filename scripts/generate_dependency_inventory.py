@@ -31,6 +31,9 @@ def licence(name: str) -> str:
     except metadata.PackageNotFoundError:
         return "not installed"
     text = meta.get("License-Expression") or meta.get("License") or ""
+    flat = " ".join(text.split())
+    if "terms of the GNU General Public License" in flat and "version 3" in flat:
+        return "GPL-3.0-or-later (from licence text)" if "any later version" in flat else "GPL-3.0 (from licence text)"
     if not text or len(text) > 60 or "\n" in text:
         classifiers = [c.split("::")[-1].strip() for c in (meta.get_all("Classifier") or []) if c.startswith("License ::")]
         text = "; ".join(classifiers) if classifiers else (text.splitlines()[0][:60] if text else "unknown")

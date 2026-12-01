@@ -23,10 +23,11 @@ SOFTWARE.
 ---------------------------------------------------------------------------
 Third-party notice (not part of the MIT licence text above)
 
-This licence covers the TransmutIQ source code in this repository only.
-TransmutIQ depends on third-party packages under their own licences, which are
-installed separately and are not distributed in this repository. Notably,
-pm4py (process mining) is licensed under AGPL-3.0: anyone who distributes
-TransmutIQ together with pm4py, or offers it as a network service, must meet
-pm4py's AGPL-3.0 obligations for that combined work. See DECISIONS.md
-(ADR-032, ADR-071) and the licence tables in docs/architecture/.
+This licence covers the TransmutIQ source code in this repository only. It
+does not change the licences of third-party packages, which are installed
+separately (pip) and are not distributed in this repository. Notably, pm4py
+(process mining) is licensed under AGPL-3.0-or-later and its dependency cvxopt
+under GPL-3.0-or-later: anyone who distributes TransmutIQ together with these
+packages, or offers a modified version as a network service, must meet their
+obligations for that combined work. See docs/DEPENDENCY_LICENSE_AUDIT.md and
+DECISIONS.md (ADR-032, ADR-071, ADR-079). This notice is not legal advice.
