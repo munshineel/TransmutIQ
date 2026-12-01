@@ -1141,3 +1141,12 @@ their tools; Python 3.12 untested; mypy not enforced; no demo video.
 **Exact final project status.** Ten of ten stages complete. The project installs, rebuilds, runs and tests
 reproducibly from a fresh clone, offline after installation, on Linux (verified locally) and Windows (verified in
 CI). Owner checks remain: a desktop Windows click-through, and the `v1.0.1` tag/release if it is still open. No Stage 11 work was started.
+
+### Post-Stage-10 notes (2026-12-02)
+
+- **Public demo:** deployed to Streamlit Community Cloud at https://transmutiq.streamlit.app (Python 3.11, `main`,
+  `src/transmutiq/app/main.py`). The container builds the demo warehouse on first start (`app/bootstrap.py`, commit
+  `06731ce`). The README links it near the top (`e439bc3`). It was verified in the browser: Executive Overview,
+  Process Discovery and AI Exception Agent rendered with the documented figures.
+- **Windows desktop verification (owner):** after pulling the latest `main`, `scripts\run_tests.bat` on the owner's
+  Windows laptop: **1046 passed, 1 skipped (live Groq), 574 s**, with Tesseract present.
