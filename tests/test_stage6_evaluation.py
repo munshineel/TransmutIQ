@@ -48,7 +48,7 @@ def test_agent_schema_has_no_label_columns(agent_run) -> None:  # type: ignore[n
 
 def test_agent_run_never_opens_label_files(warehouse, tmp_path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
     opened: list[str] = []
-    real_open, real_io_open = builtins.open, io.open
+    real_open = builtins.open
     real_read_text, real_read_bytes = Path.read_text, Path.read_bytes
 
     def spy(file, *a, **k):  # type: ignore[no-untyped-def]

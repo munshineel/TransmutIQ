@@ -31,9 +31,6 @@ def render(ctx: AppContext) -> None:
     if log is None:
         empty_state("Process discovery outputs are missing.", "Run `python scripts/run_process_discovery.py --mock`.")
         return
-    summary = q(ctx, "pd_summary")
-    sv = {r.metric: (r.value_numeric if pd.notna(r.value_numeric) else r.value_text)
-          for r in summary.itertuples()} if summary is not None else {}
     variants = q(ctx, "pd_variants")
     kpi_row([
         {"label": "Cases", "value": fmt_number(log.case_id.nunique()), "basis": "measured"},

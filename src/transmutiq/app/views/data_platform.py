@@ -17,7 +17,6 @@ from transmutiq.app.components.layout import (
     footer,
     kpi_row,
     page_header,
-    section,
     table,
 )
 from transmutiq.app.services import export_service
@@ -150,4 +149,4 @@ def _exports_tab(ctx: AppContext) -> None:
                    f"{len(m['skipped'])} skipped.")
         for s in m["skipped"]:
             st.caption(f"Skipped {s['dataset']}: {s['reason']}")
-    st.caption("Power BI is optional; see docs/powerbi/POWER_BI_INTEGRATION.md.")
+    st.caption("Power BI is optional; see docs/guides/POWER_BI_GUIDE.md.")

@@ -236,7 +236,7 @@ def _mark_duplicates(df: pd.DataFrame, cfg: ValidationConfig) -> None:
         for idx, row in g.iterrows():
             quality = TimestampQuality(row["timestamp_quality"])
             match: str | None = None
-            for p_idx, p_act, p_ts, p_quality in primaries:
+            for p_idx, p_act, p_ts, _p_quality in primaries:
                 if not same_business_event(row["activity"] or "", p_act or "") or p_ts is None:
                     continue
                 if quality in MINEABLE_TIMESTAMP_QUALITIES and not pd.isna(row["event_timestamp"]):

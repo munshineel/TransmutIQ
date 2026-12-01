@@ -73,7 +73,7 @@ def test_manifest_describes_files(written: Path, stage1_small: Stage1Dataset) ->
     assert manifest["synthetic"] is True and manifest["seed"] == SMALL.seed
     assert manifest["record_counts"] == stage1_small.operational_counts()
     assert manifest["configuration"]["invoices"] == SMALL.invoices
-    for name, entry in manifest["tables"].items():
+    for _name, entry in manifest["tables"].items():
         assert (written / entry["files"]["csv"]["path"]).is_file()
         assert [c["name"] for c in entry["schema"]][0] == csv.DictReader(
             (written / entry["files"]["csv"]["path"]).open(encoding="utf-8")).fieldnames[0]

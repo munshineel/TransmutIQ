@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 
 from tests.stage2_support import ROOT, SQL
 from transmutiq.data_platform.database import open_database

@@ -210,7 +210,7 @@ def main_paths(dfg: dict[tuple[str, str], int], min_share: float, cases: int) ->
 def write_process_maps(result: DiscoveryResult, df: pd.DataFrame, out_dir: Path, *,
                        main_path_share: float = 0.02) -> dict[str, Any]:
     """Render pm4py's visualisations (PNG + SVG with Graphviz) and always write their DOT sources."""
-    pm4py = import_pm4py()
+    import_pm4py()  # fails with an install hint when pm4py is missing
     from pm4py.visualization.dfg import visualizer as dfg_visualizer  # noqa: PLC0415
     from pm4py.visualization.petri_net import visualizer as pn_visualizer  # noqa: PLC0415
     from pm4py.visualization.process_tree import visualizer as pt_visualizer  # noqa: PLC0415

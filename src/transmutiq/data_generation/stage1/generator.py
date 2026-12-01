@@ -1054,7 +1054,7 @@ class Stage1Generator:
         po_backed = lambda s: s.po is not None  # noqa: E731
         de_or_eu = lambda s: s.supplier.country in EU_COUNTRIES  # noqa: E731
 
-        for i in range(self.n_nopo_blanked):
+        for _ in range(self.n_nopo_blanked):
             spec = pick(po_backed)
             if spec:
                 self._plant_missing_po(spec)

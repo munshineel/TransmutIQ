@@ -140,7 +140,6 @@ DESCRIPTIONS: dict[str, str] = {
     "material_number": "Material number.",
     "line_number": "Line number within the document.",
     "quantity": "Quantity (3 decimals).",
-    "unit": "Unit of measure.",
     "unit_price": "Unit price (2 decimals) in the document currency.",
     "net_amount": "Net amount (excluding VAT), DECIMAL(18,2), in the record's currency.",
     "vat_rate": "VAT rate as a fraction (0.19 = 19 %).",

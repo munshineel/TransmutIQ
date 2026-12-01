@@ -245,8 +245,6 @@ def render_pdf(doc: dict[str, Any], layout: str, *, visible_overrides: dict[str,
     buffer = io.BytesIO()
     c, (width, height) = _canvas(buffer, f"Invoice {doc['invoice_number']}")
     s, b, t, cur = doc["seller"], doc["buyer"], doc["totals"], doc["currency"]
-    lang = "en" if layout == "en_modern" else "de"
-    de = lang == "de"
     y = height - 50
 
     def text(x: float, yy: float, value: str, size: float = 10, bold: bool = False, right: bool = False) -> None:
