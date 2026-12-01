@@ -845,3 +845,12 @@ update is the commit that follows `96d8fe8`.
 
 **Next action.** Stage 8 — before/after business impact simulation and integrated Streamlit dashboard, after the owner
 reviews Stage 7 and sends the Stage 8 prompt. Extend `app/streamlit_app.py`; do not create a second app.
+
+### Post-Stage-7 fix — OCR umlaut tolerance (2026-12-01)
+
+The owner's Windows run after Stage 7 (Python 3.11.3): `pytest` → 911 passed, 3 skipped (Tesseract not on PATH /
+German language data missing). After installing `deu.traineddata`, `tests/test_stage5_ocr.py` → 7 passed,
+1 failed: Tesseract 5.5.3 read `Fällig am` on `scanned_de.pdf` as `Fallig am`, so the due date was missing.
+Fix (ADR-065): German label patterns in `document_intelligence/extraction.py` accept OCR umlaut variants; 6 new
+tests in `tests/test_stage5_text_rules.py`. Cloud container after the fix: Python 3.13.18 → 919 passed,
+1 skipped; Python 3.11.18 Stage 5 + Stage 6 tests → 301 passed. Windows re-run of the OCR test pending.

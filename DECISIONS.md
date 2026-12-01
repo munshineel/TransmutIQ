@@ -791,3 +791,15 @@ if they differ, compares the decompressed content streams plus the PDF structure
 xref offsets removed), requiring at least one stream. No generator code or committed sample changed.
 **Consequences.** The test still detects any change in sample content or structure, but no longer depends on the
 compressor implementation of the machine running it.
+
+### ADR-065 — German label patterns tolerate OCR umlaut variants
+*2026-12-01 · Stage 5 fix (after Stage 7) · Accepted*
+
+**Context.** On the owner's Windows machine (Tesseract 5.5.3, `deu.traineddata` from the tessdata repository) the
+real-OCR test on `scanned_de.pdf` failed: Tesseract read `Fällig am: 27.01.2025` as `Fallig am: 27.01.2025`, so
+the due date was not extracted. Tesseract 5.3.4 in the Linux build container reads the umlaut correctly.
+**Decision.** The due-date label (`Fällig`, `Fälligkeitsdatum`), the language hint and the recipient labels
+(`…empfänger`) accept `ä`, `ae`, `a` and the accented OCR confusions `á à é è`. A label without the vowel
+(`Fllig`) or a different word (`Fall am`) still does not match.
+**Consequences.** Same extraction on both Tesseract versions; covered by new text-rule tests. The Windows OCR
+test itself has to be re-run by the owner (not executable in the build container).
