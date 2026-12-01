@@ -33,6 +33,20 @@ MEASURES = "transmutiq_measures.dax"
 SPEC = "transmutiq_dashboard_spec.json"
 README = "POWER_BI_IMPORT.md"
 
+#: Primary key per table of the semantic model (columns as exported, before friendly renaming). Verified for the
+#: Stage 8 datasets at export time (``primary_key_verified``); Stage 2/4 keys are checked by their own pipelines.
+PRIMARY_KEYS: dict[str, tuple[str, ...]] = {
+    "fact_invoice": ("invoice_id",), "dim_supplier": ("supplier_id",), "dim_date": ("date_key",),
+    "dim_employee": ("employee_id",), "invoice_processing_times": ("invoice_id",),
+    "invoice_exceptions": ("invoice_id", "exception_source", "exception_type"),
+    "agent_invoice_decisions": ("invoice_id",), "agent_findings": ("finding_id",), "agent_rule_summary": ("rule",),
+    "simulation_runs": ("simulation_id",), "simulation_metrics": ("simulation_id", "metric_key", "scenario"),
+    "simulation_components": ("simulation_id", "component"),
+    "simulation_invoice_results": ("simulation_id", "invoice_id"), "process_cases": ("case_id",),
+    "process_variants": ("variant_id",), "process_bottlenecks": ("scope", "item"),
+    "automation_backlog": ("opportunity_id",), "automation_financial_estimates": ("opportunity_id",),
+}
+
 
 @dataclass(frozen=True)
 class Dataset:
@@ -52,9 +66,10 @@ DATASETS: tuple[Dataset, ...] = (
             "Latest simulated Stage 6 decision per recorded invoice (no payment or approval is executed).",
             "exception_agent.v_latest_assessments", "one row per invoice"),
     Dataset("agent_findings",
-            "SELECT f.invoice_key AS invoice_id, f.audit_id, f.rule, f.check_name, f.severity, f.risk_points, "
-            "f.blocks_approval, f.critical_control, f.recommended_action FROM exception_agent.agent_findings f "
-            "JOIN exception_agent.v_latest_assessments a USING (audit_id) ORDER BY f.invoice_key, f.rule",
+            "SELECT f.finding_id, f.invoice_key AS invoice_id, f.audit_id, f.rule, f.check_name, f.severity, "
+            "f.risk_points, f.blocks_approval, f.critical_control, f.line_number, f.recommended_action "
+            "FROM exception_agent.agent_findings f JOIN exception_agent.v_latest_assessments a USING (audit_id) "
+            "ORDER BY f.invoice_key, f.rule, f.finding_id",
             "Findings of the latest assessment per invoice (masked values are not exported).",
             "exception_agent.agent_findings", "one row per finding"),
     Dataset("agent_rule_summary",
@@ -199,11 +214,14 @@ def export_powerbi(db_path: Path, exports_dir: Path) -> dict[str, Any]:
             df.to_csv(raw_csv, index=False, encoding="utf-8", lineterminator="\n")
             df.to_parquet(pq, index=False)
             _verify(df, raw_csv, pq)
+            pk = PRIMARY_KEYS.get(ds.name)
+            pk_ok = bool(pk) and all(c in df.columns for c in pk) and not df.duplicated(list(pk)).any() \
+                and not df[list(pk)].isna().any().any()
             friendly = df.rename(columns={c: friendly_name(c) for c in df.columns})
             friendly.to_csv(pbi, index=False, encoding="utf-8", lineterminator="\n")
             entries.append({
                 "dataset": ds.name, "description": ds.description, "grain": ds.grain, "source": ds.source,
-                "record_count": len(df),
+                "record_count": len(df), "primary_key": list(pk or ()), "primary_key_verified": pk_ok,
                 "columns": [{"name": c, "powerbi_name": friendly_name(c), "type": str(t)}
                             for c, t in df.dtypes.items()],
                 "outputs": {"csv": f"exports/csv/{raw_csv.name}", "parquet": f"exports/parquet/{pq.name}",
@@ -221,6 +239,8 @@ def export_powerbi(db_path: Path, exports_dir: Path) -> dict[str, Any]:
              "relationships": [{"from_table": a, "from_column": b, "to_table": c, "to_column": d,
                                 "cardinality": "many-to-one", "cross_filter": "single"}
                                for a, b, c, d in RELATIONSHIPS],
+             "primary_keys": {t: list(k) for t, k in sorted(PRIMARY_KEYS.items())},
+             "foreign_keys": [{"table": a, "columns": [b], "references": f"{c}({d})"} for a, b, c, d in RELATIONSHIPS],
              "measures_file": MEASURES}
     (dirs["powerbi"] / MANIFEST).write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (dirs["powerbi"] / MODEL).write_text(json.dumps(model, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
