@@ -1,11 +1,49 @@
-# TransmutIQ — Final Report (Stage 9)
+# TransmutIQ — Final Report
 
-**Date:** 2026-12-01 · **Version:** 1.0.0 · **Repository:** https://github.com/munshineel/TransmutIQ (branch `main`)
-· **Stage 9 start:** `6c90b60` · **Final commit:** recorded in [BUILD_STATUS.md](BUILD_STATUS.md) and the
-`v1.0.0` release.
+**Date:** 2026-12-01 · **Version:** 1.0.1 (Stage 10) · **Repository:** https://github.com/munshineel/TransmutIQ
+(branch `main`) · Published release: [v1.0.0](https://github.com/munshineel/TransmutIQ/releases/tag/v1.0.0)
+(Stage 9, commit `1d6db04`).
 
 > TransmutIQ is a portfolio project on **synthetic** data for the **fictional** NordWerk GmbH. Agent decisions are
 > simulated, and financial figures are estimates. Nothing here describes a production deployment or a real company.
+
+## Stage 10 — final status (current)
+
+**Completion.** All ten stages are complete. Stage 10 started at `7b03e23`; the final commit is in
+[BUILD_STATUS.md](BUILD_STATUS.md). Owner checks that cannot be done from the build workspace: a desktop Windows
+click-through of the Stage 10 scripts, and the `v1.0.1` tag/release if it is still open
+([release checklist](docs/FINAL_RELEASE_CHECKLIST.md)).
+
+| Area | Verified result | How |
+|---|---|---|
+| Baseline (before Stage 10) | 1029 passed, 1 skipped on 3.11.18 and 3.13.18 | Local, clean worktree of `7b03e23` |
+| Final test suite | 3.13.18: 1045 passed, 1 skipped (opt-in live Groq test), 248.9 s · 3.11.18: 1045 passed, 1 skipped, 252.1 s | Local |
+| Fresh install + reproduction | Install OK on 3.11/3.13; data byte-identical; signature `09cad5ac50dfd810`; suite 1029/1 | Local fresh clone of `8348105` |
+| Offline | Full demo, review/audit, chatbot, exports, app, 26/26 browser checks with no internet route | Local, `unshare -n` |
+| Windows | `setup_windows.ps1` (first run, idempotent re-run, rebuild + backup), `run_tests.bat`, app on 8 pages, chatbot; full suite | **CI** `windows-latest`, Python 3.11.9 |
+| Windows desktop | Stage 8 suite earlier (Windows 11, 3.11.3); Stage 10 scripts **not yet** run by hand | Owner |
+| Security | Secrets and history clean; IBANs never fully exposed; pip-audit clean; bandit 0 high | Local + CI |
+| Dependencies & licences | All used and bounded; AGPL (pm4py) / GPL (cvxopt) implications documented | [Audit](docs/DEPENDENCY_LICENSE_AUDIT.md) |
+| Groq | Optional; without a key → labelled mock; an explicit request → clear error | Local |
+| External integrations | Groq live, Power BI Desktop, Databricks: **untested** in Stage 10 | — |
+
+New handover documents: [FINAL_HANDOVER_GUIDE](docs/FINAL_HANDOVER_GUIDE.md) ·
+[FINAL_RELEASE_CHECKLIST](docs/FINAL_RELEASE_CHECKLIST.md) · [WINDOWS_INSTALLATION](docs/guides/WINDOWS_INSTALLATION.md) ·
+[DEPENDENCY_LICENSE_AUDIT](docs/DEPENDENCY_LICENSE_AUDIT.md) · [REFERENCE_BUILD](docs/reproducibility/REFERENCE_BUILD.md).
+
+**Fresh Windows computer:**
+
+```powershell
+git clone https://github.com/munshineel/TransmutIQ.git
+cd TransmutIQ
+powershell -ExecutionPolicy Bypass -File scripts\setup_windows.ps1    # venv, install, .env, demo warehouse (~2-4 min)
+scripts\run_app.bat                                                   # http://localhost:8501, Ctrl+C to stop
+scripts\run_tests.bat                                                 # full suite, ~10-20 min
+```
+
+---
+
+## Stage 9 report (historical, 2026-12-01)
 
 ## 1. Completion status
 
@@ -121,7 +159,7 @@ macOS/Linux: `python3 -m venv .venv && source .venv/bin/activate && pip install 
 | Security review | ✅ |
 | Final documentation | ✅ |
 | GitHub updated, final commit and sync verified | ✅ See BUILD_STATUS |
-| GitHub release v1.0.0 | ❌ Blocked in this session (release API not permitted; tag push HTTP 403). Commit `1d6db04` verified; owner creates the release from it (steps in BUILD_STATUS) |
+| GitHub release v1.0.0 | ❌ Blocked in this session (release API not permitted; tag push HTTP 403). Commit `1d6db04` verified; owner creates the release from it (steps in BUILD_STATUS). *Update: published by the owner on 2026-12-01, verified in Stage 10* |
 | Limitations documented honestly | ✅ |
 | Demo video | ❌ Not recorded (no recording capability here); `portfolio/RECORDING_GUIDE.md` provided |
 
@@ -133,4 +171,4 @@ Databricks unverified in their tools · mypy not enforced · a negative business
 
 ## 10. Next stage
 
-Stage 10 — final project completion, presentation and handover. Not started.
+Stage 10 — final project completion, presentation and handover. *(Completed later on 2026-12-01; see the Stage 10 section at the top.)*

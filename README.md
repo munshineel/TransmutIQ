@@ -4,7 +4,11 @@
 
 [![tests](https://github.com/munshineel/TransmutIQ/actions/workflows/tests.yml/badge.svg)](https://github.com/munshineel/TransmutIQ/actions/workflows/tests.yml)
 [![security](https://github.com/munshineel/TransmutIQ/actions/workflows/security.yml/badge.svg)](https://github.com/munshineel/TransmutIQ/actions/workflows/security.yml)
-![Python](https://img.shields.io/badge/python-3.11%20%7C%203.13-blue) ![License](https://img.shields.io/badge/license-MIT-green)
+![Python](https://img.shields.io/badge/python-3.11%20%7C%203.13-blue) ![License](https://img.shields.io/badge/license-MIT%20%28deps%3A%20see%20audit%29-green) ![Version](https://img.shields.io/badge/version-1.0.1-informational)
+
+**New here?** Start with the [Final Handover Guide](docs/FINAL_HANDOVER_GUIDE.md) or the
+[Windows Installation Guide](docs/guides/WINDOWS_INSTALLATION.md). Releases: [v1.0.0](https://github.com/munshineel/TransmutIQ/releases/tag/v1.0.0)
+(Stage 9); 1.0.1 = Stage 10 (status in the [release checklist](docs/FINAL_RELEASE_CHECKLIST.md)).
 
 TransmutIQ takes the accounts-payable (AP) department of a mid-sized German manufacturer through the four steps
 of a finance transformation, and implements each one as working software:
@@ -167,7 +171,9 @@ powershell -ExecutionPolicy Bypass -File scripts\setup_windows.ps1
 ```
 
 This creates `.venv`, installs TransmutIQ with its dev tools, creates `.env` from `.env.example` (no key needed),
-builds the offline demo warehouse and reports whether Graphviz and Tesseract are available.
+builds the offline demo warehouse and reports whether Graphviz and Tesseract are available. It is **safe to
+re-run**: an existing `.env` and warehouse are kept (`-RebuildDemo` forces a rebuild after a backup). This script is
+executed on a Windows runner in CI. Details and recovery: [docs/guides/WINDOWS_INSTALLATION.md](docs/guides/WINDOWS_INSTALLATION.md).
 
 ### Windows, manual
 
@@ -231,7 +237,10 @@ the demo data automatically if the database is missing. To start the app manuall
 
 The demo runs, in order: pipeline `--full-refresh` → discovery `--mock` → prioritisation → document processing
 (no LLM) → exception agent → simulation → Power BI export. It forces `LLM_MODE=mock` and passes no credentials to
-these steps. The data is labelled synthetic in the app.
+these steps. The data is labelled synthetic in the app. An existing warehouse is copied to `data/backups/` first, and
+the build ends with `exports/reproducibility_manifest.json`; compare it with the
+[reference build](docs/reproducibility/REFERENCE_BUILD.md) (metrics signature `09cad5ac50dfd810`). After the one-time
+`pip install`, everything runs **without internet**; this was verified in a network-isolated run in Stage 10.
 
 Individual stages (each with `--help`): `scripts/generate_synthetic_data.py`, `run_data_pipeline.py`,
 `run_process_discovery.py`, `run_prioritization.py`, `process_invoice_documents.py`, `run_exception_agent.py`,
@@ -246,8 +255,9 @@ python scripts/check_secrets.py             # secret scan
 RUN_LIVE_LLM_TESTS=1 python -m pytest -m live   # optional: real Groq call (needs GROQ_API_KEY)
 ```
 
-Results of the final Stage 9 run (Python 3.11 and 3.13, Linux, plus CI on Windows) are in
-**[docs/QA_FINAL_RESULTS.md](docs/QA_FINAL_RESULTS.md)**. A full run takes about 4 minutes on Linux and 10–20
+Results of the final Stage 9 and Stage 10 runs (Python 3.11 and 3.13 on Linux; CI on Windows) are in
+**[docs/QA_FINAL_RESULTS.md](docs/QA_FINAL_RESULTS.md)**. Optional browser end-to-end check of all pages and journeys:
+`python scripts/verify_app_e2e.py` (Playwright; see its docstring). A full run takes about 4 minutes on Linux and 10–20
 minutes on Windows.
 
 ## Databricks readiness
@@ -279,6 +289,7 @@ never reach operational code. → [SECURITY.md](SECURITY.md) · [docs/SECURITY_R
 - **Groq** was tested on bounded samples (free-tier rate limits). Full runs use the mock.
 - **Power BI and Databricks** artefacts have not been verified in those tools.
 - The business case is **negative** at the synthetic volume, and that is reported as such.
+- Distributing a bundle that includes pm4py/cvxopt carries AGPL/GPL obligations ([licence audit](docs/DEPENDENCY_LICENSE_AUDIT.md)).
 
 ## Future roadmap
 
@@ -297,7 +308,9 @@ evaluation on anonymised real invoices.
 | Guides | [Databricks](docs/guides/DATABRICKS_SETUP.md) · [Power BI](docs/guides/POWER_BI_GUIDE.md) · [German e-invoicing](docs/GERMAN_E_INVOICING_GUIDE.md) |
 | Portfolio | [Overview](portfolio/PROJECT_OVERVIEW.md) · [Case study](portfolio/TECHNICAL_CASE_STUDY.md) · [Interview prep](portfolio/TECHNICAL_INTERVIEW_PREPARATION.md) · [Presentation](portfolio/presentation/TransmutIQ_Technical_Presentation.pptx) · [Demo script](portfolio/DEMO_SCRIPT.md) |
 | Project records | [PROJECT_BRIEF](PROJECT_BRIEF.md) · [BUILD_STATUS](BUILD_STATUS.md) · [DECISIONS](DECISIONS.md) · [CHANGELOG](CHANGELOG.md) · [FINAL_REPORT](FINAL_REPORT.md) |
-| Contributing | [CONTRIBUTING.md](CONTRIBUTING.md) · [LICENSE](LICENSE) (MIT; pm4py is AGPL-3.0, see ADR-071) |
+| Handover | [Final Handover Guide](docs/FINAL_HANDOVER_GUIDE.md) · [Release checklist](docs/FINAL_RELEASE_CHECKLIST.md) · [Windows installation](docs/guides/WINDOWS_INSTALLATION.md) · [Reference build](docs/reproducibility/REFERENCE_BUILD.md) |
+| Dependencies & licences | [DEPENDENCY_LICENSE_AUDIT.md](docs/DEPENDENCY_LICENSE_AUDIT.md) · tested versions in [constraints/](constraints/) |
+| Contributing | [CONTRIBUTING.md](CONTRIBUTING.md) · [LICENSE](LICENSE) (MIT for project code; pm4py is AGPL-3.0 and cvxopt GPL-3.0, see the audit and ADR-079) |
 
 ## Repository layout
 

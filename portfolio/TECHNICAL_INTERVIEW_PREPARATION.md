@@ -244,12 +244,12 @@ live test (`RUN_LIVE_LLM_TESTS=1`) calls Groq. Reproducibility tests assert iden
 
 ### Q41. How is the project deployed?
 It isn't deployed to a server: it is a local application. `scripts/run_demo.py` rebuilds everything offline in
-about one minute. `setup_windows.ps1` and the `.bat` launchers cover Windows. A recruiter can clone, install and run
+about one minute. Every build writes a reproducibility manifest (commit, versions, seed, row counts, metrics signature); a fresh clone, an offline network namespace and Windows CI all produced the same signature. `setup_windows.ps1` and the `.bat` launchers cover Windows. A recruiter can clone, install and run
 it. A hosted version would need authentication, a server database and secrets management; that is future work.
 
 ### Q42. What does CI do?
 GitHub Actions `tests.yml` runs on Ubuntu (Python 3.11, 3.13) and Windows (3.11): install, `pip check`, compile,
-ruff, the secret scan, pytest, the demo build, and a check that the demo does not modify tracked files.
+ruff, the secret scan, pytest, the demo build, and a check that the demo does not modify tracked files. A separate Windows job executes `setup_windows.ps1` itself (first run, an idempotent re-run that must keep `.env` and the warehouse unchanged, a forced rebuild with backup), `run_tests.bat` and an app start on all eight pages.
 `security.yml` runs pip-audit and the secret scan, also weekly. No secrets are needed. There is no deployment
 workflow, because there is no deployment.
 

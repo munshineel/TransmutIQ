@@ -80,3 +80,38 @@ was visible; the "Clear conversation" button was low-contrast; the offline test 
 - Live Groq not re-tested in Stage 9; mypy not enforced; no load or concurrency testing.
 - Windows coverage: the owner's laptop (Stage 8 tree) plus GitHub-hosted `windows-latest` (Python 3.11). Windows with Python 3.13 was not run.
 - The agent's detection quality is measured on synthetic labels only.
+
+---
+
+## 6. Stage 10 verification (2026-12-01)
+
+Stage 9 results above are kept as the historical record. Stage 10 re-ran everything on the actual repository state.
+
+| Check | Environment | Result |
+|---|---|---|
+| Baseline at `7b03e23` (clean worktree, before any Stage 10 change) | Linux, Python 3.11.18 | 1029 passed, 1 skipped (295.7 s) — matches the Stage 9 report |
+| Baseline at `7b03e23` | Linux, Python 3.13.18 | 1029 passed, 1 skipped (302.8 s) — matches |
+| Fresh clone of `8348105` from GitHub, new venv, `pip install -e ".[dev]"` | Linux, Python 3.11.18 and 3.13.18 | Install OK, `pip check` OK; `run_demo.py --regenerate-data` 60 s; data byte-identical; metrics signature `09cad5ac50dfd810`; full suite 1029 passed, 1 skipped (272.8 s) |
+| Final tree, full suite | Linux, Python 3.13.18 | 1045 passed, 1 skipped (opt-in live Groq test), 248.9 s |
+| Final tree, full suite | Linux, Python 3.11.18 | 1045 passed, 1 skipped, 252.1 s |
+| Offline run (`unshare -n`, no route to the internet, loopback only) | Linux, Python 3.13.18 | Demo with data regeneration 58 s (9 steps); review CLI (confirm; second review refused; override without reason refused); `verify-audit` valid (721 events); chatbot DE/EN/unknown invoice; 45 CSV/Parquet pairs read back with 0 mismatches; Streamlit health ok, 8 pages HTTP 200; **26/26 browser checks** (`scripts/verify_app_e2e.py`); 0 tracebacks in the server log |
+| Windows scripts | GitHub `windows-latest`, Python 3.11.9 (via `py -3.11`) | `setup_windows.ps1` first run (demo 55 s, signature `09cad5ac50dfd810`, no Graphviz/Tesseract); re-run kept `.env` and the warehouse hash; `-RebuildDemo` made a backup; `run_tests.bat -k "stage9 or stage10"` 44 passed; Streamlit served all 8 pages; chatbot answered offline. Job passed on `8348105` |
+| Full suites on CI | ubuntu 3.11 / ubuntu 3.13 / windows 3.11 | Passed on `8348105`; final commit: recorded in the closing status commit (see BUILD_STATUS) |
+| Groq without a key | Linux | `auto` → labelled mock; `--groq` / `--llm groq` → clear error and non-zero exit for discovery, documents, agent and chatbot (chatbot previously printed a traceback: fixed) |
+| Screenshots vs current app | Linux, Chrome | 15 recaptures compared pixel by pixel: mean difference ≤ 0.25 % (timestamps/IDs) → gallery unchanged |
+| Security tooling | Linux | check_secrets clean (506 files); history clean; pip-audit clean (runtime + dev); bandit 0 high, 75 medium B608 reviewed |
+| Lint / compile | Linux | ruff and compileall pass |
+
+**End-to-end browser checks (26):** each page renders (8) · no Deploy entry · sidebar labels (synthetic, mock,
+simulated, Databricks not connected) · sidebar navigation · DFG rendered · bottleneck charts · upload + extraction
+view · extraction JSON download · IBAN masked in the displayed fields (value and evidence) · wrong file type
+rejected · agent re-run on one invoice · German e-mail draft download · human review submitted · chatbot German
+answer from the database · chatbot unknown invoice handled · assumption change recalculates · simulation run saved ·
+dataset preview table · Power BI export button.
+
+**Stage 10 test additions:** `tests/test_stage10_handover.py` (backups, manifest offline and secret-free, setup
+idempotency guards, Windows CI job content, chatbot without key, auto→mock labelling, handover documents,
+checklist completeness, dependency audit coverage, version 1.0.1).
+
+**Not verified in Stage 10:** a manual desktop Windows run of the new scripts (owner task); live Groq calls;
+Python 3.12; Power BI Desktop; a Databricks workspace.

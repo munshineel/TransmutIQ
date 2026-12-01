@@ -15,11 +15,12 @@ stage's state changes). Read together with [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 | 7 | German/English invoice-status chatbot | ✅ COMPLETE (2026-12-01) |
 | 8 | Before/after simulation and Streamlit dashboard | ✅ COMPLETE (2026-12-01) |
 | 9 | Integration, QA, documentation and portfolio delivery | ✅ COMPLETE (2026-12-01) |
+| 10 | Final production readiness, reproducibility, security and handover | ✅ COMPLETE (2026-12-01) — see Stage 10 for open owner checks |
 
-**Next action.** Stage 10 — final project completion, presentation and handover, after the owner reviews Stage 9
-and sends the Stage 10 prompt. Resume: read PROJECT_BRIEF.md, FINAL_REPORT.md and this file; rebuild everything
-offline with `python scripts/run_demo.py`; start the app with `python -m streamlit run src/transmutiq/app/main.py`;
-never read `data/ground_truth/` outside `scripts/evaluate_exception_agent.py`. Stage details are at the end of this file.
+**Next action.** None: the ten-stage build is finished (Stage 10 was the final stage). Remaining owner checks: a
+desktop Windows click-through of the Stage 10 scripts, and publishing the `v1.0.1` tag/release if it is still open
+(see Stage 10 and docs/FINAL_RELEASE_CHECKLIST.md). To resume maintenance: read docs/FINAL_HANDOVER_GUIDE.md, run
+`python scripts/run_demo.py`, and never read `data/ground_truth/` outside `scripts/evaluate_exception_agent.py`. Stage details are at the end of this file.
 
 ---
 
@@ -1056,3 +1057,87 @@ set the GitHub description and topics from `portfolio/GITHUB_PROJECT_DESCRIPTION
 **Git.** Stage 9 commits on `main`: `bcf3f8f` (prompt) … `1d6db04` (verified release candidate), plus this status commit; see `git log 6c90b60..HEAD`. Earlier commits were not rewritten.
 
 **Next stage.** Stage 10 — final project completion, presentation and handover (not started).
+
+## Stage 10 — Final production readiness, reproducibility, security and portfolio handover
+
+**Status:** ✅ COMPLETE (started and completed 2026-12-01). Open owner checks are listed below; they cannot be
+done from the build workspace. Prompt: `docs/claude_prompts/STAGE_10.md`. Executed in the Linux build workspace
+(Python 3.13.18 and 3.11.18), with real Windows execution on GitHub's `windows-latest` runner.
+
+**Starting state (verified, not assumed).** Branch `main`; HEAD `7b03e23` = `origin/main`; clean tree except the
+new prompt file; 63 commits. Tag `v1.0.0` existed on GitHub (lightweight, on `1d6db04`). Release "TransmutIQ v1.0.0 —
+Initial Release" was published by `munshineel` at 2026-12-01 06:40 UTC. So the Stage 9 release blocker had since
+been resolved by the owner. CI on `7b03e23`: tests ✅, security ✅.
+
+**Baseline before changes** (clean worktree of `7b03e23`): Python 3.11.18 — 1029 passed, 1 skipped (295.7 s);
+Python 3.13.18 — 1029 passed, 1 skipped (302.8 s). This matches the Stage 9 report.
+
+**All ten stages re-verified.** A fresh clone of `8348105` installed on 3.11 and 3.13 and ran the full pipeline with
+data regeneration (60 s). The data was byte-identical, with the same metrics signature `09cad5ac50dfd810`. The full
+suite passed on that clone (1029/1). An offline run in a network-isolated namespace exercised Stages 1–8 end to end
+(generation, Bronze/Silver/Gold, mock discovery, scoring, documents, agent, review/audit, chatbot, simulation, exports).
+A browser e2e run covered the app (Stage 8) and the Stage 9 assets were checked (diagram sources = document,
+screenshot recapture identical, report = engine output, presentation and notes consistent).
+
+**Changes.**
+- *Windows setup (ADR-076):* `setup_windows.ps1` idempotent and non-destructive (keeps `.env`, builds the warehouse
+  only if missing, `-RebuildDemo`/`-SkipDemo`, prints the Python version, recovery hints, works from any folder);
+  `run_demo.py` backs up an existing warehouse to `data/backups/` (newest 5); `.bat` launchers check `.venv` and the
+  installation.
+- *Reproducibility (ADR-077):* `scripts/build_reproducibility_manifest.py` (the last demo step);
+  `constraints/py311-tested.txt`, `constraints/py313-tested.txt`; `docs/reproducibility/` (reference build and manifest).
+- *Windows CI (ADR-078):* job `windows-setup` executes the setup script (first run, re-run, rebuild), `run_tests.bat`,
+  an app start on 8 pages and the chatbot.
+- *Fix:* `run_chatbot.py --llm groq` without a key printed a traceback; now a clean message and exit code 2.
+- *Verification tooling:* `scripts/verify_app_e2e.py` (Playwright, optional), `scripts/generate_dependency_inventory.py`.
+- *Documentation:* `docs/FINAL_HANDOVER_GUIDE.md`, `docs/FINAL_RELEASE_CHECKLIST.md`, `docs/guides/WINDOWS_INSTALLATION.md`,
+  `docs/DEPENDENCY_LICENSE_AUDIT.md`, Stage 10 sections in QA results and the security review, README, CHANGELOG
+  (1.0.1), DECISIONS (ADR-076–080), FINAL_REPORT, LICENSE notice, two interview answers.
+- *Version:* 1.0.1 (ADR-080). The published `v1.0.0` is kept unchanged.
+- *Tests:* `tests/test_stage10_handover.py`. The Stage 9 demo-step expectation was extended by the manifest step, and
+  the version assertion was updated. No test was weakened or deleted.
+
+**Windows verification.** CI-verified on `windows-latest` (Python 3.11.9 via `py`): setup first run (demo 55 s,
+signature `09cad5ac50dfd810`, without Graphviz/Tesseract), idempotent re-run (the `.env` marker and the warehouse
+hash were unchanged), `-RebuildDemo` backup, `run_tests.bat`, 8 pages served, chatbot answered. Full suites on
+windows 3.11 in the `tests` job. The owner's desktop: Stage 8 suite on Windows 11 / Python 3.11.3 (earlier).
+**Not verified:** a manual desktop run of the Stage 10 scripts.
+
+**Offline verification.** In `unshare -n` (no external route): demo with regeneration 58 s; review rules; audit
+chain valid (721 events); chatbot DE/EN/unknown; 45 CSV/Parquet read-backs with 0 mismatches; Streamlit 8 pages; 26/26 e2e
+checks; 0 server tracebacks. Groq without a key: `auto` → labelled mock; an explicit Groq request → a clear error, no
+silent fallback.
+
+**Test results.**
+- Final tree, Python 3.13.18: 1045 passed, 1 skipped (opt-in live Groq test), 248.9 s.
+- Final tree, Python 3.11.18: 1045 passed, 1 skipped, 252.1 s.
+- Fresh clone `8348105`, Python 3.11.18: 1029 passed, 1 skipped (272.8 s).
+- CI `8348105`: ubuntu 3.11 ✅, ubuntu 3.13 ✅, windows 3.11 ✅, windows-setup ✅, security ✅. Final commit: recorded in the closing status commit (see BUILD_STATUS).
+- ruff ✅ · compileall ✅ · pip check ✅ · pip-audit (runtime + dev): no known vulnerabilities · check_secrets: clean
+  (506 files) · history scan: 0 · bandit: 0 high, 75 medium B608 reviewed.
+
+**Security audit.** No secrets in the tree or the history; no tracked `.env`, databases, logs or caches; IBANs never
+exposed in full by the app (54 queries scanned, the extraction view masked, verified e2e); uploads validated; no
+LLM SQL; no payment or master-data writes; ground truth isolated. See `docs/SECURITY_REVIEW.md` §5.
+
+**Dependency and licence audit.** 17 runtime + 4 dev direct dependencies; 71-package runtime closure; all used,
+bounded, no duplicates or future-stage packages; no known vulnerabilities. Copyleft: pm4py AGPL-3.0-or-later,
+cvxopt GPL-3.0-or-later (via pm4py), python-stdnum LGPL, MPL-2.0 parts. MIT applies to the project code only;
+distributing a bundle or a modified network service triggers AGPL/GPL obligations (`docs/DEPENDENCY_LICENSE_AUDIT.md`,
+ADR-079; not legal advice).
+
+**Application verification.** All 8 pages and 26 interactions passed offline (e2e). No Deploy entry; the sidebar labels
+synthetic data, the mock LLM, simulated decisions, Databricks not connected, and Power BI file export only. The
+screenshot gallery was recaptured and is identical (≤ 0.25 % pixel difference), so it was kept.
+
+**GitHub release status.** `v1.0.0` verified (see Starting state) and kept. `v1.0.1`: recorded in the closing status commit (see BUILD_STATUS)
+
+**Repository synchronisation.** recorded in the closing status commit (see BUILD_STATUS)
+
+**Remaining limitations.** Synthetic data (detection upper bound); XSD-only e-invoice validation, no issuing; a
+single-user app without authentication; Groq live calls not re-tested here; Power BI and Databricks unverified in
+their tools; Python 3.12 untested; mypy not enforced; no demo video.
+
+**Exact final project status.** Ten of ten stages complete. The project installs, rebuilds, runs and tests
+reproducibly from a fresh clone, offline after installation, on Linux (verified locally) and Windows (verified in
+CI). Owner checks remain: a desktop Windows click-through, and the `v1.0.1` tag/release if it is still open. No Stage 11 work was started.
