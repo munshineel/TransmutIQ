@@ -1,0 +1,1691 @@
+{
+  "notice": "TransmutIQ build manifest. Synthetic data (fictional NordWerk GmbH); no credentials recorded.",
+  "generated_at": "2026-12-01T07:10:25+00:00",
+  "git": {
+    "commit": "8348105a626f1d651e06d9b941e41b06d5dc2f92",
+    "describe": "v1.0.0-7-g8348105",
+    "tracked_changes": true
+  },
+  "python": {
+    "version": "3.11.18",
+    "implementation": "CPython",
+    "executable_in_venv": true
+  },
+  "platform": {
+    "system": "Linux",
+    "release": "6.18.44-fc-v1045",
+    "machine": "x86_64"
+  },
+  "packages": {
+    "groq": "1.7.0",
+    "pydantic": "2.14.4",
+    "pydantic-settings": "2.16.3",
+    "python-dotenv": "1.2.4",
+    "duckdb": "2.0.1",
+    "pandas": "3.1.2",
+    "streamlit": "1.67.0",
+    "plotly": "7.2.0",
+    "pyarrow": "23.0.1",
+    "pm4py": "2.7.23.15",
+    "matplotlib": "3.11.2",
+    "lxml": "6.2.1",
+    "pdfplumber": "0.11.11",
+    "pypdf": "7.2.0",
+    "pypdfium2": "5.15.2",
+    "factur-x": "7.10",
+    "pillow": "13.0.0",
+    "pytest": "9.2.0",
+    "pytest-cov": "7.1.0",
+    "reportlab": "5.1.2",
+    "ruff": "0.17.6"
+  },
+  "configuration": {
+    "random_seed": 42,
+    "llm_mode": "mock",
+    "effective_llm_mode": "mock",
+    "groq_key_present": false
+  },
+  "synthetic_data": {
+    "manifest": "data/raw/manifest.json",
+    "manifest_sha256": "dbe2872db414e92a49323422944d3445ab696a97830477e3aad49be2cab5dbe9"
+  },
+  "warehouse": {
+    "path": "data/transmutiq.duckdb",
+    "exists": true,
+    "size_bytes": 44052480,
+    "schemas": {
+      "bronze": {
+        "tables": 16,
+        "rows": 13968,
+        "row_counts": {
+          "approvals": 567,
+          "company": 1,
+          "departments": 5,
+          "emails": 675,
+          "employees": 30,
+          "goods_receipt_line_items": 713,
+          "goods_receipts": 360,
+          "invoice_line_items": 1308,
+          "invoices": 720,
+          "payments": 700,
+          "process_events": 7584,
+          "purchase_order_line_items": 585,
+          "purchase_orders": 320,
+          "supplier_master_records": 120,
+          "suppliers": 120,
+          "support_tickets": 160
+        }
+      },
+      "discovery": {
+        "tables": 11,
+        "rows": 9696,
+        "row_counts": {
+          "category_consistency": 27,
+          "event_log": 8578,
+          "extraction_cache": 0,
+          "extraction_log": 835,
+          "pm4py_algorithms": 7,
+          "pm4py_dfg": 79,
+          "pm4py_endpoints": 13,
+          "pm4py_variants": 84,
+          "quality_checks": 38,
+          "run_info": 34,
+          "runs": 1
+        }
+      },
+      "document_intelligence": {
+        "tables": 8,
+        "rows": 579,
+        "row_counts": {
+          "doc_attachments": 7,
+          "doc_discrepancies": 1,
+          "doc_documents": 24,
+          "doc_fields": 480,
+          "doc_line_items": 37,
+          "doc_processing_runs": 1,
+          "doc_tax_breakdown": 17,
+          "doc_validation_findings": 12
+        }
+      },
+      "exception_agent": {
+        "tables": 11,
+        "rows": 13809,
+        "row_counts": {
+          "agent_assessments": 720,
+          "agent_audit_log": 720,
+          "agent_checks": 8640,
+          "agent_email_drafts": 166,
+          "agent_findings": 604,
+          "agent_match_results": 2160,
+          "agent_processed_documents": 0,
+          "agent_review_queue": 200,
+          "agent_reviews": 0,
+          "agent_risk_contributions": 598,
+          "agent_runs": 1
+        }
+      },
+      "gold": {
+        "tables": 60,
+        "rows": 28367,
+        "row_counts": {
+          "activity_department": 34,
+          "activity_monthly": 303,
+          "activity_statistics": 20,
+          "ap_kpis": 79,
+          "approval_performance": 567,
+          "approval_summary": 7,
+          "automation_activity_inputs": 20,
+          "automation_backlog": 8,
+          "automation_effort_pool_allocation": 9,
+          "automation_feasibility_assessment": 8,
+          "automation_financial_estimates": 8,
+          "automation_financial_sensitivity": 96,
+          "automation_metric_library": 55,
+          "automation_opportunity_scores": 72,
+          "automation_payback_analysis": 24,
+          "automation_portfolio_summary": 3,
+          "automation_process_inputs": 18,
+          "automation_roi_comparison": 8,
+          "automation_scenario_analysis": 24,
+          "automation_scoring_assumptions": 121,
+          "automation_weight_sensitivity": 160,
+          "dim_date": 589,
+          "dim_employee": 30,
+          "dim_supplier": 120,
+          "discovered_events": 8578,
+          "exception_monthly": 262,
+          "exception_summary": 42,
+          "fact_invoice": 720,
+          "invoice_exceptions": 384,
+          "invoice_processing_times": 720,
+          "monthly_finance": 27,
+          "monthly_payments": 26,
+          "process_activity_department": 38,
+          "process_activity_monthly": 371,
+          "process_activity_outcomes": 30,
+          "process_activity_statistics": 27,
+          "process_activity_supplier_category": 203,
+          "process_approval_backlog_monthly": 18,
+          "process_approval_delays": 545,
+          "process_bottlenecks": 85,
+          "process_cases": 720,
+          "process_department_summary": 5,
+          "process_deviation_summary": 4,
+          "process_deviations": 157,
+          "process_discovery_quality": 30,
+          "process_discovery_summary": 39,
+          "process_event_log": 7711,
+          "process_exception_delays": 17,
+          "process_rework_analysis": 27,
+          "process_rework_department": 2,
+          "process_rework_loops": 5,
+          "process_rework_summary": 2,
+          "process_transitions": 79,
+          "process_variants": 84,
+          "process_waiting_time_summary": 7,
+          "process_waiting_times": 4339,
+          "processing_time_summary": 8,
+          "supplier_monthly_activity": 454,
+          "supplier_performance": 98,
+          "supplier_workload": 120
+        }
+      },
+      "metadata": {
+        "tables": 5,
+        "rows": 353,
+        "row_counts": {
+          "bronze_reconciliation": 16,
+          "data_quality_results": 312,
+          "ingestion_log": 16,
+          "pipeline_runs": 1,
+          "pipeline_steps": 8
+        }
+      },
+      "prioritization": {
+        "tables": 9,
+        "rows": 499,
+        "row_counts": {
+          "assumptions": 121,
+          "dimension_scores": 72,
+          "financial_results": 24,
+          "financial_sensitivity": 96,
+          "opportunity_catalogue": 8,
+          "opportunity_scores": 8,
+          "pool_allocation": 9,
+          "runs": 1,
+          "weight_sensitivity": 160
+        }
+      },
+      "silver": {
+        "tables": 17,
+        "rows": 14688,
+        "row_counts": {
+          "approvals": 567,
+          "company": 1,
+          "departments": 5,
+          "emails": 675,
+          "employees": 30,
+          "goods_receipt_line_items": 713,
+          "goods_receipts": 360,
+          "invoice_line_items": 1308,
+          "invoice_validation": 720,
+          "invoices": 720,
+          "payments": 700,
+          "process_events": 7584,
+          "purchase_order_line_items": 585,
+          "purchase_orders": 320,
+          "supplier_master_records": 120,
+          "suppliers": 120,
+          "support_tickets": 160
+        }
+      },
+      "simulation": {
+        "tables": 5,
+        "rows": 785,
+        "row_counts": {
+          "simulation_components": 6,
+          "simulation_invoice_results": 720,
+          "simulation_metrics": 40,
+          "simulation_monthly": 18,
+          "simulation_runs": 1
+        }
+      }
+    },
+    "latest_simulation": {
+      "simulation_id": "SIM-20261201T071023-952911",
+      "name": "demo",
+      "executed_at": "2026-12-01 07:10:23",
+      "config_hash": "412c4bdf9fc24b0d",
+      "metrics_signature": "09cad5ac50dfd810",
+      "invoice_population": "720"
+    }
+  },
+  "exports": {
+    "folders": {
+      "csv": {
+        "files": 46,
+        "bytes": 1369327
+      },
+      "document_intelligence": {
+        "files": 34,
+        "bytes": 835358
+      },
+      "exception_agent": {
+        "files": 8,
+        "bytes": 12339835
+      },
+      ".": {
+        "files": 2,
+        "bytes": 107751
+      },
+      "parquet": {
+        "files": 46,
+        "bytes": 511191
+      },
+      "powerbi": {
+        "files": 54,
+        "bytes": 1497149
+      },
+      "process_discovery": {
+        "files": 81,
+        "bytes": 13529522
+      },
+      "reports": {
+        "files": 5,
+        "bytes": 273769
+      },
+      "simulation": {
+        "files": 1,
+        "bytes": 16626
+      }
+    },
+    "file_count": 277,
+    "files": [
+      {
+        "path": "exports/csv/.gitkeep",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "exports/csv/activity_department.csv",
+        "bytes": 2697,
+        "sha256": "705708c9ed957e3d25ba4cdbeb8c8a8e64c49d8c112a306ee36d10cda8ac5c03"
+      },
+      {
+        "path": "exports/csv/activity_monthly.csv",
+        "bytes": 11422,
+        "sha256": "97d88d04ea713c9409adda032b6b2fdde8179d09479e0b452c678ab753f5961f"
+      },
+      {
+        "path": "exports/csv/activity_statistics.csv",
+        "bytes": 2645,
+        "sha256": "a3602e954cd371ab97c0bd23a4a749bb6115a2f248aca281aa9a28a903a2f370"
+      },
+      {
+        "path": "exports/csv/agent_findings.csv",
+        "bytes": 109839,
+        "sha256": "52dee8e433c868f0a90eb48d61ccdf0e0eaade166f20b68939ae8534d42c44da"
+      },
+      {
+        "path": "exports/csv/agent_invoice_decisions.csv",
+        "bytes": 133414,
+        "sha256": "90b7b8830671e75f834a3c0f81ab47a215b7bad8e66ae2417a8e45cbd179a1b5"
+      },
+      {
+        "path": "exports/csv/agent_rule_summary.csv",
+        "bytes": 1819,
+        "sha256": "6a3b24ae24f0d992da88fc135a702aa30d0df626880ab7e741ea384ad4893473"
+      },
+      {
+        "path": "exports/csv/ap_kpis.csv",
+        "bytes": 13460,
+        "sha256": "68cc06c530687995d52e244c4b100d67afcfff05d252489cb6fa7e26b2d88fd4"
+      },
+      {
+        "path": "exports/csv/approval_performance.csv",
+        "bytes": 112505,
+        "sha256": "869abe2013677888c96a3dad3d01a2428bbf03f2c1ff6dc94f939997a6cf1ea2"
+      },
+      {
+        "path": "exports/csv/approval_summary.csv",
+        "bytes": 949,
+        "sha256": "aabdac4c2e484159b0ea45c051db3eff8d39a4b33da5446039e496cdce4bd6f4"
+      },
+      {
+        "path": "exports/csv/automation_activity_inputs.csv",
+        "bytes": 1662,
+        "sha256": "4e72acb267f5666489f8c56305ab4b246bf6e7c736a7b9d158bf367b9f5b0f16"
+      },
+      {
+        "path": "exports/csv/automation_backlog.csv",
+        "bytes": 3246,
+        "sha256": "673fa049bac2cc06736d888d6a1fb70b077fa754e2b706838810ec4ec2d32713"
+      },
+      {
+        "path": "exports/csv/automation_effort_pool_allocation.csv",
+        "bytes": 3229,
+        "sha256": "dd67b3224c9a754ec92a9270c3df6434edc8ecdba9343c43658db9f730bd02af"
+      },
+      {
+        "path": "exports/csv/automation_feasibility_assessment.csv",
+        "bytes": 3555,
+        "sha256": "46fd93712dbafe7dda7ab2999b202329dae1e8f87400f2803a06adc4e78411ec"
+      },
+      {
+        "path": "exports/csv/automation_financial_estimates.csv",
+        "bytes": 2653,
+        "sha256": "bffbeb29867c7ea8bd5df3cfe419a3329d2d1271b3edfbb6e13f05b530bc60f0"
+      },
+      {
+        "path": "exports/csv/automation_financial_sensitivity.csv",
+        "bytes": 11760,
+        "sha256": "209c057059091b3d46ad18bd6a072f5ffd75576f2e4b5275b3ee261715ad7b67"
+      },
+      {
+        "path": "exports/csv/automation_metric_library.csv",
+        "bytes": 10754,
+        "sha256": "699d84ca9ec4a13b195b0b40c34b0e7a0c53d47c55ad526fce308c0914625b3a"
+      },
+      {
+        "path": "exports/csv/automation_opportunity_scores.csv",
+        "bytes": 14648,
+        "sha256": "9edfa0dd23c441592efceb63f8abc054f8994d0ee851ec8d972cc455c3525a0d"
+      },
+      {
+        "path": "exports/csv/automation_payback_analysis.csv",
+        "bytes": 5058,
+        "sha256": "e4f6fa742e8bef2433905edf912e1ccf4ff23985bfde13c56392043c4cf81e33"
+      },
+      {
+        "path": "exports/csv/automation_portfolio_summary.csv",
+        "bytes": 738,
+        "sha256": "01c45cc6596f190e240c77665a1c9eb914707613079a63700e234142f56a998f"
+      },
+      {
+        "path": "exports/csv/automation_process_inputs.csv",
+        "bytes": 1973,
+        "sha256": "373cf9b1174b0e1f26b3e9db565a91bf439a9497497c535b29a87e7a1dbd155b"
+      },
+      {
+        "path": "exports/csv/automation_roi_comparison.csv",
+        "bytes": 1386,
+        "sha256": "772ce8c3630dccc1d3a0e5473efbefcf227eece6207c545528984b7356f1c74b"
+      },
+      {
+        "path": "exports/csv/automation_scenario_analysis.csv",
+        "bytes": 8087,
+        "sha256": "24e108f1f74f8a8ce21ea825fa38b6208a1d882d35208de2551329e3e2849263"
+      },
+      {
+        "path": "exports/csv/automation_scoring_assumptions.csv",
+        "bytes": 22392,
+        "sha256": "586a5f1b033c0f5688d6d97bf4d3b10c6a2131163afcd8735c6d76c9ac29bee7"
+      },
+      {
+        "path": "exports/csv/automation_weight_sensitivity.csv",
+        "bytes": 23124,
+        "sha256": "d2b792fe34aac481c8727081727e30c920b9f669c9242f032c83027f061c02bc"
+      },
+      {
+        "path": "exports/csv/dim_date.csv",
+        "bytes": 36351,
+        "sha256": "642aca15c7c0dfbd7f392d935afcc79a967b78aa1edcd17cc24ebd5cad4c3cac"
+      },
+      {
+        "path": "exports/csv/dim_employee.csv",
+        "bytes": 4010,
+        "sha256": "f8537a9762fbaeaa07efd2234fbee8c4c0953240c60455e6be64009390792c93"
+      },
+      {
+        "path": "exports/csv/dim_supplier.csv",
+        "bytes": 15843,
+        "sha256": "e6c2d7c44354f20ffd111fed170f33fae5c495eac0c682a441310fb61cae13d5"
+      },
+      {
+        "path": "exports/csv/exception_monthly.csv",
+        "bytes": 12800,
+        "sha256": "8bc9ef7c26e65cf0d6267b30d18d6676ca751b53d7b88a908a4b03b3ae6b1756"
+      },
+      {
+        "path": "exports/csv/exception_summary.csv",
+        "bytes": 3583,
+        "sha256": "0ada4c1943cdd8eed86171510be52f66fd068e1ea5a77f7d1ec3aa22030071c2"
+      },
+      {
+        "path": "exports/csv/fact_invoice.csv",
+        "bytes": 333727,
+        "sha256": "aac5ee5bd87e7e99ac5082e4e2499a3084afc04c54362b7703c9859a2843283d"
+      },
+      {
+        "path": "exports/csv/invoice_exceptions.csv",
+        "bytes": 34841,
+        "sha256": "c5795488e0a98fa11f5f6107eca9da770a6d5d1340bdab8937c2ebb3a7890877"
+      },
+      {
+        "path": "exports/csv/invoice_processing_times.csv",
+        "bytes": 203208,
+        "sha256": "32e5ce5801d98028bb14c39f84533449f7bae83cba375aa5dff1124606c773dc"
+      },
+      {
+        "path": "exports/csv/monthly_finance.csv",
+        "bytes": 3678,
+        "sha256": "7afc24f2491a57964eef19af4e7467ca98dcd0eb965e36d8a660ac32aff62b4a"
+      },
+      {
+        "path": "exports/csv/monthly_payments.csv",
+        "bytes": 1001,
+        "sha256": "b9142106272aa3e18d4e9e2d022bb675d3b1f38c373b3ee391bc054079c5747a"
+      },
+      {
+        "path": "exports/csv/process_bottlenecks.csv",
+        "bytes": 7063,
+        "sha256": "b2368546581836398156282c1cca4517c30796fa5cc60b0706bb93ecbfac8744"
+      },
+      {
+        "path": "exports/csv/process_cases.csv",
+        "bytes": 46115,
+        "sha256": "e59e45d14e4ce1c41e61dacd224dbecb8f763b699858e28981a3a780f7ce3a55"
+      },
+      {
+        "path": "exports/csv/process_variants.csv",
+        "bytes": 27610,
+        "sha256": "ef89bc81aaaca51856c6f7778bbb9dfa0d810afafeb0aafe4ffdf8ba35991ae4"
+      },
+      {
+        "path": "exports/csv/processing_time_summary.csv",
+        "bytes": 606,
+        "sha256": "c4776f1297fd3be3a9e640ca9feb574858e538b4a1d6175646a34a832e80f618"
+      },
+      {
+        "path": "exports/csv/simulation_components.csv",
+        "bytes": 618,
+        "sha256": "6e0ee7ab0fc6c87cde641ebfed9650081b12c8bb160420144bf6a25bd50e2686"
+      },
+      {
+        "path": "exports/csv/simulation_invoice_results.csv",
+        "bytes": 85027,
+        "sha256": "e682abb7baad151bc5e1a9dd1ed621a39d76acb02717e9ba614513f69fce031e"
+      },
+      {
+        "path": "exports/csv/simulation_metrics.csv",
+        "bytes": 6701,
+        "sha256": "a7d13a058aa3e7f46dce7c44390373939e7245f3f5f140f695c2927c7677dcc7"
+      },
+      {
+        "path": "exports/csv/simulation_runs.csv",
+        "bytes": 317,
+        "sha256": "c2100b922ed32793534afc815bec227a5e8be9831a6876754cbf7151ca549f45"
+      },
+      {
+        "path": "exports/csv/supplier_monthly_activity.csv",
+        "bytes": 18511,
+        "sha256": "17e0ae9b084dc142d134afd3ffb7fedb1d794187362acc3986aa494157ac15f2"
+      },
+      {
+        "path": "exports/csv/supplier_performance.csv",
+        "bytes": 15655,
+        "sha256": "bd2555a88a42bb3be7ce119e25a505a4b731a3530bd2b3913dc0178326dc94bd"
+      },
+      {
+        "path": "exports/csv/supplier_workload.csv",
+        "bytes": 9047,
+        "sha256": "1e5be6d3245e7b95b696db63a325b23af9614909278f30c3bddd962abc240884"
+      },
+      {
+        "path": "exports/document_intelligence/csv/doc_attachments.csv",
+        "bytes": 789,
+        "sha256": "2a5933a19557b694cc64c0636f6e704dd1238420c199cff4999742e956abae23"
+      },
+      {
+        "path": "exports/document_intelligence/csv/doc_discrepancies.csv",
+        "bytes": 380,
+        "sha256": "0ff8d4b434cd40612d996716ff3dafa9b6887139b485665f70f1aeb0a1794517"
+      },
+      {
+        "path": "exports/document_intelligence/csv/doc_documents.csv",
+        "bytes": 14375,
+        "sha256": "d8b343a8ed9ecdf3ee54ebc34d9f7eba4c5ccfbbb45e95390f0f5a5776365307"
+      },
+      {
+        "path": "exports/document_intelligence/csv/doc_fields.csv",
+        "bytes": 90532,
+        "sha256": "a7a190610afcad672a592c955ca5a90fac9e956447f802773f98f9d6b696433a"
+      },
+      {
+        "path": "exports/document_intelligence/csv/doc_line_items.csv",
+        "bytes": 7044,
+        "sha256": "ac05509c8847b1cd6dbcb72a4f6b8a0af954a2899a228f0ab83b615fa3a3d4dc"
+      },
+      {
+        "path": "exports/document_intelligence/csv/doc_tax_breakdown.csv",
+        "bytes": 1589,
+        "sha256": "84bb625c54d54fa8dda0bfb81a89d7f47c85c2cb32ab90acd56bd46276d9ebbc"
+      },
+      {
+        "path": "exports/document_intelligence/csv/doc_validation_findings.csv",
+        "bytes": 2447,
+        "sha256": "b9dffc3476e1b357129a37b3e0717f8e1262bdf48a70c167abb47b5bef451218"
+      },
+      {
+        "path": "exports/document_intelligence/documents/DOC-0460AA446E0BDC6F.json",
+        "bytes": 18424,
+        "sha256": "ae1d8aebaabc54f5cadf5b9bdf0e22bf0ac8a2e4619f8d68e609cce949812d28"
+      },
+      {
+        "path": "exports/document_intelligence/documents/DOC-0545417A9531D8F5.json",
+        "bytes": 7643,
+        "sha256": "6e8d2a9f8ed9e8844fcd8e911322807cfffb5f20212284b03148f938d74c81ca"
+      },
+      {
+        "path": "exports/document_intelligence/documents/DOC-080DB74AF6239DAA.json",
+        "bytes": 17331,
+        "sha256": "1c9594f8efe615c147824f71ec33e86e1698f1289daaf1bbcc494b8a828366c1"
+      },
+      {
+        "path": "exports/document_intelligence/documents/DOC-0F357CBF411699F1.json",
+        "bytes": 7676,
+        "sha256": "075570f3c71588ab6a3ca7e15c87f75bcf85c88306ead2e35364dad607f329f5"
+      },
+      {
+        "path": "exports/document_intelligence/documents/DOC-1A10DF2352F2CB53.json",
+        "bytes": 7598,
+        "sha256": "77409a1fa197a94120c1f6a50e67936039432e1e69e2b5106f43d6c5a90c03a7"
+      },
+      {
+        "path": "exports/document_intelligence/documents/DOC-1C4F670C40E27AEE.json",
+        "bytes": 17931,
+        "sha256": "0f3cf078fffd13fd9c84bcee80a2fa2d2b1c8d1fb735a48a125a4091ea204cc8"
+      },
+      {
+        "path": "exports/document_intelligence/documents/DOC-1CBAA04B4CC0EB8D.json",
+        "bytes": 7629,
+        "sha256": "17f0f5d42c48863d04ef3f68810d7e577ff61bb80cdbc8c17720354e0aa204cd"
+      },
+      {
+        "path": "exports/document_intelligence/documents/DOC-21B723289D5546FF.json",
+        "bytes": 18139,
+        "sha256": "dc4632ac0e80e6fd5f422724deb6cc80927eac47108d8f48fb239cf72255290e"
+      },
+      {
+        "path": "exports/document_intelligence/documents/DOC-4FCA90DFBDC35F9C.json",
+        "bytes": 18036,
+        "sha256": "fee88336f1840d362e7fc47e9e7b0bb48ca6b0bd871ede288d15e8263ee97d33"
+      },
+      {
+        "path": "exports/document_intelligence/documents/DOC-5F95B33E0CBFE413.json",
+        "bytes": 7541,
+        "sha256": "1f171eaec1ab08f4cabd478f59b52274fb7719809c66eece31992eb0ca99551e"
+      },
+      {
+        "path": "exports/document_intelligence/documents/DOC-70841E72BAA12BD1.json",
+        "bytes": 7638,
+        "sha256": "85675beba7d896d5d7b7f132d2842b3195c2475071a27531105a25c7d09c4495"
+      },
+      {
+        "path": "exports/document_intelligence/documents/DOC-78EB3CFB4EAD6B34.json",
+        "bytes": 19052,
+        "sha256": "14b90af33efe344c833b1bb7e790deb4b6d46c21e61db552e1c0b6ac110cc2bf"
+      },
+      {
+        "path": "exports/document_intelligence/documents/DOC-7B2634756F7704B5.json",
+        "bytes": 15441,
+        "sha256": "fdf22012f318263ca83ea35305f989b7f578bfa3a9363d4969027f9e1577ca4f"
+      },
+      {
+        "path": "exports/document_intelligence/documents/DOC-9E902AFA2412725D.json",
+        "bytes": 15810,
+        "sha256": "492e076c91fdac118ac3dccf5864b32a95fbee7b44753f38ba11ba6debc70436"
+      },
+      {
+        "path": "exports/document_intelligence/documents/DOC-9FB2F2AA06B78527.json",
+        "bytes": 7662,
+        "sha256": "fd202ab92e5a1cace7625ad3a569063761d9521bf1fcec42578c30235d1f16fc"
+      },
+      {
+        "path": "exports/document_intelligence/documents/DOC-A0F4BF5D287CE037.json",
+        "bytes": 16155,
+        "sha256": "664401c29e2dd8ce82aef7b10021b6ed90680c4646c53f58720be082df2f990b"
+      },
+      {
+        "path": "exports/document_intelligence/documents/DOC-A410B490801BB502.json",
+        "bytes": 18587,
+        "sha256": "fac7cd86b64ec57d5a72aef8548956d71563ad0add3bff1187c13f4d0718daef"
+      },
+      {
+        "path": "exports/document_intelligence/documents/DOC-A70AB2D52F158BBF.json",
+        "bytes": 15384,
+        "sha256": "9e05b383e9aa274396295d8916d304559e77a9f5f0e432d05de0849d356e2ad7"
+      },
+      {
+        "path": "exports/document_intelligence/documents/DOC-B007C0B794E80F10.json",
+        "bytes": 15319,
+        "sha256": "e69788637baec53819147269472f28cf5357911fcfb9eeef46e58eb85fdd4400"
+      },
+      {
+        "path": "exports/document_intelligence/documents/DOC-BE7AC437D09175D2.json",
+        "bytes": 16133,
+        "sha256": "58c3eaba16b143245c9cca329e69e1c5e081a5ce4586c6b621957162dc4ea42f"
+      },
+      {
+        "path": "exports/document_intelligence/documents/DOC-D7D5DFEB2C980CC7.json",
+        "bytes": 16346,
+        "sha256": "33dbc541a75fcf308143c8d33446045bd1be89f330622946192689e3b25095fe"
+      },
+      {
+        "path": "exports/document_intelligence/documents/DOC-D861F1A980B32BF0.json",
+        "bytes": 15581,
+        "sha256": "1584f6caafd7e3ca843335479d1e565ac14826a2c91643e815d4eab9ed10fec3"
+      },
+      {
+        "path": "exports/document_intelligence/documents/DOC-DC8DC7BBBD2123D1.json",
+        "bytes": 15454,
+        "sha256": "1e466d6eeac63674e4a39d8eccf2a0849bf11f7701c677a3e13a21a7755fceca"
+      },
+      {
+        "path": "exports/document_intelligence/documents/DOC-F8E057F53BBED589.json",
+        "bytes": 7677,
+        "sha256": "9cb01b49483d4a0afe94dac0d6e00cc456ba16b8cbe367c5934ea10cdb322d67"
+      },
+      {
+        "path": "exports/document_intelligence/extraction_results.json",
+        "bytes": 381866,
+        "sha256": "7b85d18d86099179b156ba86eee382eec3bc50f30d0d620536e2bafa4d48f116"
+      },
+      {
+        "path": "exports/document_intelligence/processing_report.md",
+        "bytes": 5126,
+        "sha256": "0f43ef4bdd057115ffbc8193f17b31ce92054dec9794550cf022bd071d923220"
+      },
+      {
+        "path": "exports/document_intelligence/processing_summary.json",
+        "bytes": 1023,
+        "sha256": "63b44e33119953319b40ca97638d6d13a776a7b3e10e1948426ebdeccd323c67"
+      },
+      {
+        "path": "exports/exception_agent/assessments.json",
+        "bytes": 11172803,
+        "sha256": "fdabadf4157daa74719c2388c0320e3eb19ae809338adf6817471c28bc43cbcc"
+      },
+      {
+        "path": "exports/exception_agent/csv/decisions.csv",
+        "bytes": 106289,
+        "sha256": "709760699c430e9087e7f965300c1fa6ea6b7475fabe32fb724dc42c98af2a8a"
+      },
+      {
+        "path": "exports/exception_agent/csv/findings.csv",
+        "bytes": 156471,
+        "sha256": "3b0531db20c290d139d10f332fdfb366e5cdba8231026af0873dd69f0553f94c"
+      },
+      {
+        "path": "exports/exception_agent/csv/match_results.csv",
+        "bytes": 465508,
+        "sha256": "d8c9e16aac800c4d1841267794691fc73effdbdb404d7cdad2c97ba85a0b3227"
+      },
+      {
+        "path": "exports/exception_agent/email_drafts.json",
+        "bytes": 240011,
+        "sha256": "748809846d2ab611c2b8adaeb4d8f0cfe58432e0d8780dd4b99ff522ffcc3cc1"
+      },
+      {
+        "path": "exports/exception_agent/email_drafts.md",
+        "bytes": 191799,
+        "sha256": "700fe4aaffc3bb17994e42fff680f0a02ab2b41d8c1d8e5a7131acb5223f3648"
+      },
+      {
+        "path": "exports/exception_agent/exception_agent_report.md",
+        "bytes": 3723,
+        "sha256": "ae360e56a1a3cd2a88cdfea1bbf83d2a10ffaeae7f2e4af12fa06c41f7c07659"
+      },
+      {
+        "path": "exports/exception_agent/run_summary.json",
+        "bytes": 3231,
+        "sha256": "69d5c04ce8363d88adb61431071b16e63bb82d55e90d825ca5580e10b0e93aa9"
+      },
+      {
+        "path": "exports/export_manifest.json",
+        "bytes": 63678,
+        "sha256": "08565bade4b90ebc69659f46cf7ac5121a2bbf592b7a029e79f11901a4d6665d"
+      },
+      {
+        "path": "exports/parquet/.gitkeep",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "exports/parquet/activity_department.parquet",
+        "bytes": 2348,
+        "sha256": "6a3ab2ce11d02f601a397f31e8e53fa1b1f26419bd684bd999b3c2973ee07efb"
+      },
+      {
+        "path": "exports/parquet/activity_monthly.parquet",
+        "bytes": 3571,
+        "sha256": "6c049ca54f6120abfa59e88d4c97bb86e3543111e2339401f629541ba3d27e15"
+      },
+      {
+        "path": "exports/parquet/activity_statistics.parquet",
+        "bytes": 5378,
+        "sha256": "6ba77a8663cc5321ef92bd43ff944902c02b06f6b4d0b5ef2b01909af2308755"
+      },
+      {
+        "path": "exports/parquet/agent_findings.parquet",
+        "bytes": 31469,
+        "sha256": "d9c7b38b13d78aaf1f2d435a619c8d9c2eb29778a8c55c8871c0fac83063122c"
+      },
+      {
+        "path": "exports/parquet/agent_invoice_decisions.parquet",
+        "bytes": 41679,
+        "sha256": "0d52867cfabd20e5571f13c2b1fd900b503742f0619ecd3c525609bc0f3b4b41"
+      },
+      {
+        "path": "exports/parquet/agent_rule_summary.parquet",
+        "bytes": 5431,
+        "sha256": "7004fcf1e9830ad19d40741dbf20ad6975845fc08e4391b04822ccae8b4555fd"
+      },
+      {
+        "path": "exports/parquet/ap_kpis.parquet",
+        "bytes": 5409,
+        "sha256": "be7e1aeccc1d3fa8d4156f96fbaf16b6e374053a5553bf5830f1409c9f75744d"
+      },
+      {
+        "path": "exports/parquet/approval_performance.parquet",
+        "bytes": 25286,
+        "sha256": "9474385abcc9251addd9dacbfbba3e5c56c9171ad8dc48fa9657e85e5f9b828c"
+      },
+      {
+        "path": "exports/parquet/approval_summary.parquet",
+        "bytes": 3456,
+        "sha256": "24b6dca4fba487b65ff6729bc2ba0e37c49643bb7e2b5f5b07628322f9b87e8b"
+      },
+      {
+        "path": "exports/parquet/automation_activity_inputs.parquet",
+        "bytes": 3566,
+        "sha256": "cccc8858bee934cd8970d3e31c3b29d018d820dd0e2e763f4cc8edc0ba2eb45b"
+      },
+      {
+        "path": "exports/parquet/automation_backlog.parquet",
+        "bytes": 7248,
+        "sha256": "afe3341bbd70ef8034069bcf1023885ca10f415a6a068ba961e880ca45ed123f"
+      },
+      {
+        "path": "exports/parquet/automation_effort_pool_allocation.parquet",
+        "bytes": 5283,
+        "sha256": "4165944f674d98aca9ccc8d1144966409c7c01bb1e535b45cdefd906a5b64f4b"
+      },
+      {
+        "path": "exports/parquet/automation_feasibility_assessment.parquet",
+        "bytes": 6437,
+        "sha256": "9b0d71488901d19b95007f0bec3c3c54e52d799118927bac2ed57220070c9b61"
+      },
+      {
+        "path": "exports/parquet/automation_financial_estimates.parquet",
+        "bytes": 6432,
+        "sha256": "414020a0c058310f1703b8a6b78ebcddf63296aa43dda0a052bac8364ff569e6"
+      },
+      {
+        "path": "exports/parquet/automation_financial_sensitivity.parquet",
+        "bytes": 4679,
+        "sha256": "27bb04c34623f1dbb4ed65c7cd7f7eb928045dfd666c9bebea8bc810817bca65"
+      },
+      {
+        "path": "exports/parquet/automation_metric_library.parquet",
+        "bytes": 5834,
+        "sha256": "9c36cad567c88cf5345abb98481c9454acf2732e3bf8099d74a3e930d5ad3028"
+      },
+      {
+        "path": "exports/parquet/automation_opportunity_scores.parquet",
+        "bytes": 7549,
+        "sha256": "d5c87b8877276eedb5d2a3050db1ef1844be37202021116c2db8311d3d20f7cb"
+      },
+      {
+        "path": "exports/parquet/automation_payback_analysis.parquet",
+        "bytes": 4700,
+        "sha256": "d9f05e57684df1aa2b4d767807bd07117d3c44a1d659fe05564f28f91964a20e"
+      },
+      {
+        "path": "exports/parquet/automation_portfolio_summary.parquet",
+        "bytes": 3110,
+        "sha256": "a866a130051fc7b7ce85faf0be686dc946ee1c0d6d6c4c1c5e4adde025aa7acd"
+      },
+      {
+        "path": "exports/parquet/automation_process_inputs.parquet",
+        "bytes": 2344,
+        "sha256": "c155f610ef9de01342d63d847d4f508ca29c63872b2df5d4815c6bf6fb858068"
+      },
+      {
+        "path": "exports/parquet/automation_roi_comparison.parquet",
+        "bytes": 3646,
+        "sha256": "0d20fa303f51bd8b45d1fe56da50df2f2dc37933b29f762bb3691bd38fe2dda5"
+      },
+      {
+        "path": "exports/parquet/automation_scenario_analysis.parquet",
+        "bytes": 9839,
+        "sha256": "fae8da2ace1956b2039609997205604d8c68779c65cd8f150eaad0e80c5b43d7"
+      },
+      {
+        "path": "exports/parquet/automation_scoring_assumptions.parquet",
+        "bytes": 8848,
+        "sha256": "2cf31fe71230e44fdee585def75d613d6068fe3e3681912d37ec3a142102f4a4"
+      },
+      {
+        "path": "exports/parquet/automation_weight_sensitivity.parquet",
+        "bytes": 5074,
+        "sha256": "ac911df42272c88aaac57b93bfe615fd4c314804a9da82e248d6f3f50d7d10d4"
+      },
+      {
+        "path": "exports/parquet/dim_date.parquet",
+        "bytes": 5559,
+        "sha256": "6445e7e37b3d65c832e626797882b20ff40bdeaf36027b95078e387868adcb7f"
+      },
+      {
+        "path": "exports/parquet/dim_employee.parquet",
+        "bytes": 3746,
+        "sha256": "11008ca8ec38f1e73df24d93b997c79c79cde0118e017d7d7487e88cfc63b31e"
+      },
+      {
+        "path": "exports/parquet/dim_supplier.parquet",
+        "bytes": 7124,
+        "sha256": "c4a7e226fc6c8960438ba9660383e6dcbb30cd836fda5f36f5b1e87542f3f064"
+      },
+      {
+        "path": "exports/parquet/exception_monthly.parquet",
+        "bytes": 2185,
+        "sha256": "65392e576fce15598ca5af8e57ec8cb5fb2ef1f6b8b4e6ded8cf442922a2c157"
+      },
+      {
+        "path": "exports/parquet/exception_summary.parquet",
+        "bytes": 3197,
+        "sha256": "17329344304d72e6ac1ee120f37d41eb60b783369d3ef59fb7418707a3824087"
+      },
+      {
+        "path": "exports/parquet/fact_invoice.parquet",
+        "bytes": 75451,
+        "sha256": "9cd9d52285c47c138b8c0821f8406b223bef0ad199d783aa95f18ab92407265f"
+      },
+      {
+        "path": "exports/parquet/invoice_exceptions.parquet",
+        "bytes": 7363,
+        "sha256": "143fd1c7be3dd72670c6e172e59620307c5e0218fa3074cd9d6e63b6cfceb5c9"
+      },
+      {
+        "path": "exports/parquet/invoice_processing_times.parquet",
+        "bytes": 76437,
+        "sha256": "afdda58c7c44882c80bb87ad6080bac9186cacfb27c9ae23d04cce5fda95e4f4"
+      },
+      {
+        "path": "exports/parquet/monthly_finance.parquet",
+        "bytes": 6641,
+        "sha256": "2aa656f28a8cc216343252edbdfae1a6b82f5a86d9c83b22b217083b9f6d3752"
+      },
+      {
+        "path": "exports/parquet/monthly_payments.parquet",
+        "bytes": 1691,
+        "sha256": "85192424b53332e008b9726909aa0ea76ec09664067ea5d43e6289d3173266e8"
+      },
+      {
+        "path": "exports/parquet/process_bottlenecks.parquet",
+        "bytes": 8441,
+        "sha256": "483134c0a4f4989aba0ae30a92ffa1498dd744c69cdef3f8af40b86597de9d53"
+      },
+      {
+        "path": "exports/parquet/process_cases.parquet",
+        "bytes": 21752,
+        "sha256": "9a35a6f89c7907576e4f915c2b5ebea8d99a97540803f43d10f13ba2309b2462"
+      },
+      {
+        "path": "exports/parquet/process_variants.parquet",
+        "bytes": 10863,
+        "sha256": "d2b96b9822c90948663bf0edd99396cc613961c4f547e64c113f198bc22c2362"
+      },
+      {
+        "path": "exports/parquet/processing_time_summary.parquet",
+        "bytes": 1873,
+        "sha256": "99e2ad69c15ec427f415c8aa22a78509fdd7d92a3b86857d7b57069f454fed48"
+      },
+      {
+        "path": "exports/parquet/simulation_components.parquet",
+        "bytes": 4738,
+        "sha256": "ceb7f3563df8972f8b9f9d2de6eaa81d13c67c0a578ce5ebd77e99a40db81ea2"
+      },
+      {
+        "path": "exports/parquet/simulation_invoice_results.parquet",
+        "bytes": 23387,
+        "sha256": "56d6b6eb15431fa421a6824fdf5642f19be426b06e2c19efec677c4ce1d5c35b"
+      },
+      {
+        "path": "exports/parquet/simulation_metrics.parquet",
+        "bytes": 8668,
+        "sha256": "f9839490b18c7500917db2b5c5e47e11919815c41974db8dc6d61cdb25431344"
+      },
+      {
+        "path": "exports/parquet/simulation_runs.parquet",
+        "bytes": 7245,
+        "sha256": "b37910b930a8986369f1b8e4deca7b554110d314600afddf1889f9d97ca645df"
+      },
+      {
+        "path": "exports/parquet/supplier_monthly_activity.parquet",
+        "bytes": 6399,
+        "sha256": "4e8e6a51a3a8aa1713655f9f162a29e3c95fb72e5ac0e6adb26dbd9b10bbc102"
+      },
+      {
+        "path": "exports/parquet/supplier_performance.parquet",
+        "bytes": 12726,
+        "sha256": "ea6837464efc2519c20ec11e38a758b86eacb0d8f18cef1f0869f28e7b813d39"
+      },
+      {
+        "path": "exports/parquet/supplier_workload.parquet",
+        "bytes": 7089,
+        "sha256": "d12c7834552b824293a280ef84113f6905f04f806d483639d79b52a697b61a75"
+      },
+      {
+        "path": "exports/powerbi/.gitkeep",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "exports/powerbi/POWER_BI_IMPORT.md",
+        "bytes": 940,
+        "sha256": "7288ab973fde0e71e43bd3c4016833330a3b984bd2c87f4029f9bdb2ac38ce9f"
+      },
+      {
+        "path": "exports/powerbi/activity_department.csv",
+        "bytes": 2697,
+        "sha256": "d6fe123835843bc7044ccf80b968da314ceaf6e817167892aa9722d3e0e1b8ef"
+      },
+      {
+        "path": "exports/powerbi/activity_monthly.csv",
+        "bytes": 11422,
+        "sha256": "f4e1ce03c6805ab45fb0ccd00309f10a8f3d9106cf92494a9943513316107328"
+      },
+      {
+        "path": "exports/powerbi/activity_statistics.csv",
+        "bytes": 2645,
+        "sha256": "bdf9e6529f57f47081fdc87408300138c8ad54c5c4a9bc3fb79615c8a7d82b47"
+      },
+      {
+        "path": "exports/powerbi/agent_findings.csv",
+        "bytes": 109839,
+        "sha256": "d806948ee9d77642018eeaa1bf7f8ff1f3666d34b17dcdad27dda1391a9e0684"
+      },
+      {
+        "path": "exports/powerbi/agent_invoice_decisions.csv",
+        "bytes": 133414,
+        "sha256": "cf5d1e6c8a4cab6f1a6ead25752ea94f1d24a4fba37cb1f6684b8bfe465d53ea"
+      },
+      {
+        "path": "exports/powerbi/agent_rule_summary.csv",
+        "bytes": 1819,
+        "sha256": "51cc4045cbdec14ad76fd2edaf4d0fe5b6200a0d60e6d5552f71ff1ce0eef4de"
+      },
+      {
+        "path": "exports/powerbi/ap_kpis.csv",
+        "bytes": 13460,
+        "sha256": "cd46863ff940565bc5ec74bb77b51e177fdf03bf4b6a50e76a1b61ff2fed6047"
+      },
+      {
+        "path": "exports/powerbi/approval_performance.csv",
+        "bytes": 112505,
+        "sha256": "44e05e1a609bba8240ec43e101259050d07f1a8a6dcf5db943145d4339c00dc8"
+      },
+      {
+        "path": "exports/powerbi/approval_summary.csv",
+        "bytes": 949,
+        "sha256": "1cf6c6fa4d9def1d5862ae3b9035d31c46abc7cfa8dce58770d0b68b6e9d6a72"
+      },
+      {
+        "path": "exports/powerbi/automation_activity_inputs.csv",
+        "bytes": 1662,
+        "sha256": "13f2531da3b6e827406b5d19a4d33389e1e4907b521f3332b5015050afaefe43"
+      },
+      {
+        "path": "exports/powerbi/automation_backlog.csv",
+        "bytes": 3244,
+        "sha256": "3ccd62750247d7f3fa0635c3a04a8a671adf8a886efd4879a03823f52ea3cd13"
+      },
+      {
+        "path": "exports/powerbi/automation_effort_pool_allocation.csv",
+        "bytes": 3229,
+        "sha256": "0ad302649f731326e5c2714cf4c193f87a11cb3f90e739ad091d67224e4078fe"
+      },
+      {
+        "path": "exports/powerbi/automation_feasibility_assessment.csv",
+        "bytes": 3555,
+        "sha256": "3f4f188f8a89436ada0ff13e192a90a4a335126e17451895d9267011117bb78b"
+      },
+      {
+        "path": "exports/powerbi/automation_financial_estimates.csv",
+        "bytes": 2651,
+        "sha256": "3621a7388d3c19471e53568bc3eed979d3dbc0241665e4d20063062f56656407"
+      },
+      {
+        "path": "exports/powerbi/automation_financial_sensitivity.csv",
+        "bytes": 11754,
+        "sha256": "2216f7fc4a96e7c6ae95633200a08bd8f300105c31d79ee71fb96e8f3b71c284"
+      },
+      {
+        "path": "exports/powerbi/automation_metric_library.csv",
+        "bytes": 10754,
+        "sha256": "e5c07cd54e7a8e9c898fff7a8d7b682d983696b1ba9d7133de07d7295db56e85"
+      },
+      {
+        "path": "exports/powerbi/automation_opportunity_scores.csv",
+        "bytes": 14644,
+        "sha256": "c3263fd0201d621853b370f21ad0befb01f7cba52f4abdc4abbcb41610de1be4"
+      },
+      {
+        "path": "exports/powerbi/automation_payback_analysis.csv",
+        "bytes": 5058,
+        "sha256": "4f1c6420c2b77e06bdd80fbd7afd143a2174365075883bebe93ef1eabfa2e460"
+      },
+      {
+        "path": "exports/powerbi/automation_portfolio_summary.csv",
+        "bytes": 736,
+        "sha256": "feaf478ea4dd502c8fe6d69b6f066616ff0606f3a511baed889dbdce04949c25"
+      },
+      {
+        "path": "exports/powerbi/automation_process_inputs.csv",
+        "bytes": 1973,
+        "sha256": "741f2567f81f7fba2d242770e730b01ccc706d129fd1faf415a3cbd3eb083111"
+      },
+      {
+        "path": "exports/powerbi/automation_roi_comparison.csv",
+        "bytes": 1380,
+        "sha256": "1dd5ea99f89b87ec516449de76ec76c6b729aee0dcea254fb41c32b01b815d5f"
+      },
+      {
+        "path": "exports/powerbi/automation_scenario_analysis.csv",
+        "bytes": 8085,
+        "sha256": "fb6933c64aaed27a8b027cd5e228b4b6fb7adc97aee703297dbbf5f0743beca8"
+      },
+      {
+        "path": "exports/powerbi/automation_scoring_assumptions.csv",
+        "bytes": 22392,
+        "sha256": "21f55e54cd548ad2b5b828fddca7bf2076bef8485e398b4654d8c51d97105c73"
+      },
+      {
+        "path": "exports/powerbi/automation_weight_sensitivity.csv",
+        "bytes": 23122,
+        "sha256": "6065f35f39f203a37bdec4b377aae12cdf1ff510cfea4ebed7de52e6a588bfdf"
+      },
+      {
+        "path": "exports/powerbi/dim_date.csv",
+        "bytes": 36351,
+        "sha256": "547152f31b050f9483bdb0603309b84e1cd09352621dc3a82470cb96f6d8ea7b"
+      },
+      {
+        "path": "exports/powerbi/dim_employee.csv",
+        "bytes": 4010,
+        "sha256": "3304cd221a12d3d59d9e2237c780c8598fbca573ed810da12e1332ee734decfa"
+      },
+      {
+        "path": "exports/powerbi/dim_supplier.csv",
+        "bytes": 15843,
+        "sha256": "8efb9777c742445c1ef2653c41311c725a20c22a25e96664e0a3c6d0d6def421"
+      },
+      {
+        "path": "exports/powerbi/exception_monthly.csv",
+        "bytes": 12800,
+        "sha256": "495148470eaa61566e91bd6bd634b41a76f1c511b6ee02e9467415e0bbf5deaa"
+      },
+      {
+        "path": "exports/powerbi/exception_summary.csv",
+        "bytes": 3583,
+        "sha256": "84cf29df1080d6535fcc26605de11c1d913cdc69fc0371f3bb92eb682198a80e"
+      },
+      {
+        "path": "exports/powerbi/fact_invoice.csv",
+        "bytes": 333727,
+        "sha256": "a95c23f3797ecd421e36965c2ea1ac4ca1019b01a02fcb8ca2bb38db75d4f6bc"
+      },
+      {
+        "path": "exports/powerbi/invoice_exceptions.csv",
+        "bytes": 34841,
+        "sha256": "2c739c40877bbf1fe40567efd28429922d507bb79c1e287e870dbba1f652be3e"
+      },
+      {
+        "path": "exports/powerbi/invoice_processing_times.csv",
+        "bytes": 203208,
+        "sha256": "6f0ab4f6c8bde444c45be4d115d8d41fb6032f2388872e45372e057d021566ab"
+      },
+      {
+        "path": "exports/powerbi/monthly_finance.csv",
+        "bytes": 3678,
+        "sha256": "f1b8cabe8dcde0bcc570fbcfca0680b829e624deae2d5bb23e528b9d0e7143f0"
+      },
+      {
+        "path": "exports/powerbi/monthly_payments.csv",
+        "bytes": 1001,
+        "sha256": "4930b086e9c8eac00879251a7859ce718becf62c421e2646a54b3665a3aac383"
+      },
+      {
+        "path": "exports/powerbi/powerbi_model.json",
+        "bytes": 54053,
+        "sha256": "8db1ef48a237fb3e0b117b5a052b9e41e788a438a70b52a40f2b27d381b90cac"
+      },
+      {
+        "path": "exports/powerbi/prioritization_dashboard_spec.json",
+        "bytes": 4636,
+        "sha256": "6cd0d7a4bab160758519fdeab6a0ccf0265cf4e1e6605c27ee7014fbcd8929a3"
+      },
+      {
+        "path": "exports/powerbi/prioritization_powerbi_model.json",
+        "bytes": 39522,
+        "sha256": "5ee19e8a1fcdc75d487ecc25b01074cf37d768cfeaea8bad162923269a4a9128"
+      },
+      {
+        "path": "exports/powerbi/process_bottlenecks.csv",
+        "bytes": 7063,
+        "sha256": "6f8c78c91d12af975577b09a77456daf7b8f19e99e42df0d396192cdf7c29c7f"
+      },
+      {
+        "path": "exports/powerbi/process_cases.csv",
+        "bytes": 46115,
+        "sha256": "faf05342a034f19014d46ffc54316ee03494bb316f974ce0672766a97df6c533"
+      },
+      {
+        "path": "exports/powerbi/process_variants.csv",
+        "bytes": 27610,
+        "sha256": "5e5590503ee23a30f9ba320987cec99098a9df802dd3185fa152a4aac1b8ad58"
+      },
+      {
+        "path": "exports/powerbi/processing_time_summary.csv",
+        "bytes": 606,
+        "sha256": "fd77f580c1c1c4e6c682e0e0593dbb548539b72995a95d44092515bea8e7ca94"
+      },
+      {
+        "path": "exports/powerbi/simulation_components.csv",
+        "bytes": 618,
+        "sha256": "ab50e2130ce6f501f37cf48ea6b59f60c911bb820022d8eca6b2c60b9ea11f6d"
+      },
+      {
+        "path": "exports/powerbi/simulation_invoice_results.csv",
+        "bytes": 85027,
+        "sha256": "2d168808342c606d78de82dfa2466e5ac1fb0319f30053d02364105814447b15"
+      },
+      {
+        "path": "exports/powerbi/simulation_metrics.csv",
+        "bytes": 6701,
+        "sha256": "60646cf6727bb84b800f0ad4b40da7c563d5f059b8309ce8762a388242d48142"
+      },
+      {
+        "path": "exports/powerbi/simulation_runs.csv",
+        "bytes": 317,
+        "sha256": "7d3324655992fb081869e3701bbee0f9f001ce8d48e00c1e52aa955c36dd42fd"
+      },
+      {
+        "path": "exports/powerbi/stage8_powerbi_manifest.json",
+        "bytes": 18467,
+        "sha256": "ced602914bfe68f8bd29def723646eeda6e5f6ea25dad7323477f2a6438633cd"
+      },
+      {
+        "path": "exports/powerbi/supplier_monthly_activity.csv",
+        "bytes": 18511,
+        "sha256": "026409ef9a8f3e0104a4ef7acb6b97fb0952000f175eb26df19fc4c5e66ec2a6"
+      },
+      {
+        "path": "exports/powerbi/supplier_performance.csv",
+        "bytes": 15655,
+        "sha256": "0b3c895e859819e2f47a9f02c5828add6a6b0be9cee928d4ea4d1fb1ff998d1e"
+      },
+      {
+        "path": "exports/powerbi/supplier_workload.csv",
+        "bytes": 9047,
+        "sha256": "a8443f25ab3242856e05ebfea29929ee653eb656d1a7448f906156d0975f284b"
+      },
+      {
+        "path": "exports/powerbi/transmutiq_dashboard_spec.json",
+        "bytes": 1152,
+        "sha256": "97e59c454ad656ea04c3f986739569e61f15ca311c602740be8f0ecc7970dafd"
+      },
+      {
+        "path": "exports/powerbi/transmutiq_measures.dax",
+        "bytes": 2354,
+        "sha256": "faae8c411ea069d291aad2502f6e52576cad9e61916ca844b3a7fed690f25cb5"
+      },
+      {
+        "path": "exports/powerbi/transmutiq_semantic_model.json",
+        "bytes": 6724,
+        "sha256": "96d906868c68a5cf9d13de6d4e876323317876ed84a45ce349429269d5ae5b09"
+      },
+      {
+        "path": "exports/prioritization_export_manifest.json",
+        "bytes": 44073,
+        "sha256": "9586908510fcd5a6f51dbd1b4010d5b52ef4c6c2df9b86a663bcff5a831cb645"
+      },
+      {
+        "path": "exports/process_discovery/charts/chart_activity_frequency.png",
+        "bytes": 159251,
+        "sha256": "554d3b4c5648847a0add7648fa0108bb3ca5737b611f7254c4b3230f846df23e"
+      },
+      {
+        "path": "exports/process_discovery/charts/chart_approval_delays.png",
+        "bytes": 88748,
+        "sha256": "40fbee1ecbddda2552ce8510d264021046e9ebe8703fbfb9fa28d84335c77765"
+      },
+      {
+        "path": "exports/process_discovery/charts/chart_bottlenecks.png",
+        "bytes": 163348,
+        "sha256": "49ad4abf0e5cf4d9af018da712d39e65c8bc319a79327414489e68334463f635"
+      },
+      {
+        "path": "exports/process_discovery/charts/chart_department_activity.png",
+        "bytes": 181387,
+        "sha256": "479f3c77a61ad8b69cb9d2295fb3c2e14b0e5979bfd65e4035037be082f83f2e"
+      },
+      {
+        "path": "exports/process_discovery/charts/chart_dfg_matrix.png",
+        "bytes": 276158,
+        "sha256": "d0b55d135827911678fdcca30ee672916eb59ba336cfca2992f8e18d3bb72512"
+      },
+      {
+        "path": "exports/process_discovery/charts/chart_rework.png",
+        "bytes": 36257,
+        "sha256": "9fa6dd9e96a280b718cb099bf96b5c8b96e15c013df1b9932361fa01a2b6ca48"
+      },
+      {
+        "path": "exports/process_discovery/charts/chart_variant_frequency.png",
+        "bytes": 95501,
+        "sha256": "b0b8c8f276fb2b2af2f7931b43717d4059d2481ed4ba68c229d75cdfc00b9b5d"
+      },
+      {
+        "path": "exports/process_discovery/charts/chart_waiting_times.png",
+        "bytes": 98602,
+        "sha256": "bb373d331c5f9756a7850476b12b59976740d66bf54a4932a243d0dd59bcefef"
+      },
+      {
+        "path": "exports/process_discovery/csv/discovered_events.csv",
+        "bytes": 3341971,
+        "sha256": "cc43cb0266d7a22a51d8b811dcd39c82af5a37043971a06478051de6dae213c7"
+      },
+      {
+        "path": "exports/process_discovery/csv/process_activity_department.csv",
+        "bytes": 2701,
+        "sha256": "0f44c5dd2f9ebd4821ab4b1f4d6227578741af7eadd23feada3e083ff8179468"
+      },
+      {
+        "path": "exports/process_discovery/csv/process_activity_monthly.csv",
+        "bytes": 14370,
+        "sha256": "f07674f3d4b9d11f7a4ac6d2d930a58affb84c1840c5405f262b35861661a478"
+      },
+      {
+        "path": "exports/process_discovery/csv/process_activity_outcomes.csv",
+        "bytes": 1290,
+        "sha256": "55786fc75740d5c01671e427a2c6d3f9ae1bd976e861d302de091ef97ef0c964"
+      },
+      {
+        "path": "exports/process_discovery/csv/process_activity_statistics.csv",
+        "bytes": 3318,
+        "sha256": "54bfc29bf536fb57940c89ece12c3b9a1eb6aa5f99143b1aab4702176d730352"
+      },
+      {
+        "path": "exports/process_discovery/csv/process_activity_supplier_category.csv",
+        "bytes": 8026,
+        "sha256": "ad8ed3ea9b9209d9d5ddf5bba45ee89ea82b4e41027feeb0b53ba25fbc5f8f82"
+      },
+      {
+        "path": "exports/process_discovery/csv/process_approval_backlog_monthly.csv",
+        "bytes": 425,
+        "sha256": "8da815c959592e55fe3af25ca9a9275f4c308c6c792296a5f5c71b261517535d"
+      },
+      {
+        "path": "exports/process_discovery/csv/process_approval_delays.csv",
+        "bytes": 83131,
+        "sha256": "2da5aad565575b1e3dda4fd6e0b68a331efda18425a7034c93a85b55c377e8bf"
+      },
+      {
+        "path": "exports/process_discovery/csv/process_bottlenecks.csv",
+        "bytes": 14551,
+        "sha256": "3ceca072c9980d8d077d4d8974f17e6f02ea328596ce3bf897926331d8240e58"
+      },
+      {
+        "path": "exports/process_discovery/csv/process_cases.csv",
+        "bytes": 120887,
+        "sha256": "26f041bbc3171d67084ff5bf5ed0bcce869ddcd2fbb301409bb06a15a953d46b"
+      },
+      {
+        "path": "exports/process_discovery/csv/process_department_summary.csv",
+        "bytes": 501,
+        "sha256": "3f16100e3d5e0284accddf225ffcc07a814d169e47b9a70ba5c8b16b3830155e"
+      },
+      {
+        "path": "exports/process_discovery/csv/process_deviation_summary.csv",
+        "bytes": 285,
+        "sha256": "1a810bd11feeddd7fb03e9caba491b8d73df1f294d323a842e81a07d641298aa"
+      },
+      {
+        "path": "exports/process_discovery/csv/process_deviations.csv",
+        "bytes": 23191,
+        "sha256": "5e7448bef2df9473a44ea27ecbe83f19e1de226f2d85bbe1d5d04217284957ec"
+      },
+      {
+        "path": "exports/process_discovery/csv/process_discovery_quality.csv",
+        "bytes": 2476,
+        "sha256": "3349f5f9ec62de6e6a73447fef5c0e4f85dd9d7bc36e7f1d1bb1d6501f5d1aef"
+      },
+      {
+        "path": "exports/process_discovery/csv/process_discovery_summary.csv",
+        "bytes": 3955,
+        "sha256": "6ae75d3435e999305911fa06bb8c86b4b27670882b0b9e580802e17203789f47"
+      },
+      {
+        "path": "exports/process_discovery/csv/process_event_log.csv",
+        "bytes": 2507093,
+        "sha256": "39603870e287507b6cda7334381b68582618fbdc1ece13a43b534202d1372350"
+      },
+      {
+        "path": "exports/process_discovery/csv/process_exception_delays.csv",
+        "bytes": 797,
+        "sha256": "f05ed2a36fd66b162428377783e7d092c10fa08274ab49848e96a8e51eaf3d4e"
+      },
+      {
+        "path": "exports/process_discovery/csv/process_rework_analysis.csv",
+        "bytes": 1598,
+        "sha256": "519d434cca052b8937fdbd27a039898dcb9b7cae3f5125f455d0464a408fe844"
+      },
+      {
+        "path": "exports/process_discovery/csv/process_rework_department.csv",
+        "bytes": 178,
+        "sha256": "5006c92700ce35145fa26fc7fc9ee5e65858a86d19293d77dac0e6dd6788b9f8"
+      },
+      {
+        "path": "exports/process_discovery/csv/process_rework_loops.csv",
+        "bytes": 381,
+        "sha256": "f9aac5ac8b7e79bd6c15739e999954cfcbf1e30ce8a5c1b9385c7cfb93e0395e"
+      },
+      {
+        "path": "exports/process_discovery/csv/process_rework_summary.csv",
+        "bytes": 136,
+        "sha256": "7a41ba7db56e38d6ad6f07ff8b0d12e8976926046fac036737cbc51f94e915f3"
+      },
+      {
+        "path": "exports/process_discovery/csv/process_transitions.csv",
+        "bytes": 7839,
+        "sha256": "01aaaf4b87ea37eac183df6a51aae32987f06f8c5d72d5713c988471a0c83518"
+      },
+      {
+        "path": "exports/process_discovery/csv/process_variants.csv",
+        "bytes": 30952,
+        "sha256": "f2bdae2d9d23f1065bdb74c8f1973000b5f6512c6a7e3cf2b5f28965169678b1"
+      },
+      {
+        "path": "exports/process_discovery/csv/process_waiting_time_summary.csv",
+        "bytes": 1383,
+        "sha256": "a409fe2318d4b0ee457d22f483808c95819b93967bc43362681c45eddc79445c"
+      },
+      {
+        "path": "exports/process_discovery/csv/process_waiting_times.csv",
+        "bytes": 678003,
+        "sha256": "4a20295986ce475bc15896fc458301e2759801def1ae9ddcdde473d688e6a9cf"
+      },
+      {
+        "path": "exports/process_discovery/discovery_summary.json",
+        "bytes": 53388,
+        "sha256": "4819cb51467b8f58c4803968b209e69415570890fe0a64d1764101ab56b8e586"
+      },
+      {
+        "path": "exports/process_discovery/export_manifest.json",
+        "bytes": 9983,
+        "sha256": "953893f73e94ccb3201e5b8218cea5d6badbeb7839892070248ecc81cb0d997a"
+      },
+      {
+        "path": "exports/process_discovery/maps/process_map_dfg_frequency.dot",
+        "bytes": 11245,
+        "sha256": "3bb442eefa6a9f020af89532eed36cdac01d351200d3aeadfa667b2e80106015"
+      },
+      {
+        "path": "exports/process_discovery/maps/process_map_dfg_frequency.png",
+        "bytes": 653701,
+        "sha256": "30ad8327fa36de91e798e28c02c0dda8b0a522fa5f686a19d73fb18bb68c7656"
+      },
+      {
+        "path": "exports/process_discovery/maps/process_map_dfg_frequency.svg",
+        "bytes": 64835,
+        "sha256": "3c6c1fc21e6a02754e6c3df562629e3d1886094aab07f4bca27ccc954b8e3d87"
+      },
+      {
+        "path": "exports/process_discovery/maps/process_map_dfg_main_paths.dot",
+        "bytes": 5585,
+        "sha256": "8731a7c4dfaa7b2d94d9dc144bb0608170bf2e12426507f171c44670010bbc0b"
+      },
+      {
+        "path": "exports/process_discovery/maps/process_map_dfg_main_paths.png",
+        "bytes": 185105,
+        "sha256": "8c8f255e5c692106dae882bab36879d303d80668e7ed3ef1b20d9822067cea06"
+      },
+      {
+        "path": "exports/process_discovery/maps/process_map_dfg_main_paths.svg",
+        "bytes": 27164,
+        "sha256": "11e3a1fb0589ff041dfd9d1d5899b389ff9972555feae8e4fd2d5c9093d21a90"
+      },
+      {
+        "path": "exports/process_discovery/maps/process_map_dfg_performance_median.dot",
+        "bytes": 5296,
+        "sha256": "5796aaf1dd55f839b014e8d5fa7d35dd7e72f84064cda3fef38bc83af406b10f"
+      },
+      {
+        "path": "exports/process_discovery/maps/process_map_dfg_performance_median.png",
+        "bytes": 149471,
+        "sha256": "8e00d0c283fbf9d7b749ced13f705280808fc4b2353bf11a760f97f2c1a96544"
+      },
+      {
+        "path": "exports/process_discovery/maps/process_map_dfg_performance_median.svg",
+        "bytes": 25992,
+        "sha256": "05b25970637b614b1cd2456da645c2b2e3617fcdf7894f2e383564373455e12c"
+      },
+      {
+        "path": "exports/process_discovery/maps/process_model_inductive_petri_net.dot",
+        "bytes": 17180,
+        "sha256": "c6fe40a7ce56fc984dd315bea6a120f0e5cb8a6a45634cf386df93a63e9b5a7b"
+      },
+      {
+        "path": "exports/process_discovery/maps/process_model_inductive_petri_net.png",
+        "bytes": 368015,
+        "sha256": "80293e2669297cd6238544fc55112d305ec27c86c61243b6a2fc005c5717424c"
+      },
+      {
+        "path": "exports/process_discovery/maps/process_model_inductive_petri_net.svg",
+        "bytes": 59110,
+        "sha256": "b72dd92be57dd01b7f31023af98132670576e567c367eb99bdd22059cd7e2938"
+      },
+      {
+        "path": "exports/process_discovery/maps/process_model_inductive_process_tree.dot",
+        "bytes": 10284,
+        "sha256": "b207419792f33b32805b1c3785d46a5ca352efb462386ed81df206f132903394"
+      },
+      {
+        "path": "exports/process_discovery/maps/process_model_inductive_process_tree.png",
+        "bytes": 443440,
+        "sha256": "b33841b6a87adc02d9901f4167f2e291ae099d0bd2c3dd8a84ecaa64c37e44c7"
+      },
+      {
+        "path": "exports/process_discovery/maps/process_model_inductive_process_tree.svg",
+        "bytes": 38799,
+        "sha256": "402acb530aceef85d91eaf4450fa819fa2d9ada341f654b1b19f779b46ce903a"
+      },
+      {
+        "path": "exports/process_discovery/parquet/discovered_events.parquet",
+        "bytes": 275333,
+        "sha256": "6fab6f7104038797d478ecda7570385567298d76fa53ac0388f665792bc12064"
+      },
+      {
+        "path": "exports/process_discovery/parquet/process_activity_department.parquet",
+        "bytes": 2895,
+        "sha256": "8ca38d14856b0ad9df83a3a24f4c0631ffbbd44782c57bccfc15473b0aeb7aea"
+      },
+      {
+        "path": "exports/process_discovery/parquet/process_activity_monthly.parquet",
+        "bytes": 4277,
+        "sha256": "801ecea8eb5376fc0b3a183c28494ab3d66506f37520353b3add1bc11d852a5c"
+      },
+      {
+        "path": "exports/process_discovery/parquet/process_activity_outcomes.parquet",
+        "bytes": 1721,
+        "sha256": "5b964871a1ea6e4dc51237347eb2c0adb5bbce4c3de799770e914836be8a3b2c"
+      },
+      {
+        "path": "exports/process_discovery/parquet/process_activity_statistics.parquet",
+        "bytes": 5442,
+        "sha256": "aa468041aacd76558466e8a7fb97aee97423d9853dc40a61b23f334f616b1c45"
+      },
+      {
+        "path": "exports/process_discovery/parquet/process_activity_supplier_category.parquet",
+        "bytes": 2688,
+        "sha256": "8dc83549996c3601ffff684a5126a7297b9284afce7d07128b1fda6852a9418a"
+      },
+      {
+        "path": "exports/process_discovery/parquet/process_approval_backlog_monthly.parquet",
+        "bytes": 928,
+        "sha256": "973d934757652e2b469fdc6ac3158b9effa671356f25a4a247b87f3569b21a09"
+      },
+      {
+        "path": "exports/process_discovery/parquet/process_approval_delays.parquet",
+        "bytes": 20721,
+        "sha256": "5e8593d6581229e938db7f19a27ec2ffa12a2a2bf3bb3c805e4c77a63d6038e2"
+      },
+      {
+        "path": "exports/process_discovery/parquet/process_bottlenecks.parquet",
+        "bytes": 8214,
+        "sha256": "82c80a38a7ede455fc6713d768df40f471c6884caa25a7cb19f119d013dce590"
+      },
+      {
+        "path": "exports/process_discovery/parquet/process_cases.parquet",
+        "bytes": 30632,
+        "sha256": "2da4308d797b0cd5e7114bdaf3391a3bd57023d7bfe9eae622ff3febcb37615d"
+      },
+      {
+        "path": "exports/process_discovery/parquet/process_department_summary.parquet",
+        "bytes": 2149,
+        "sha256": "9d55a0a6f58cf651774007b77c79073a55f2f928c8242c98135afa597101b90e"
+      },
+      {
+        "path": "exports/process_discovery/parquet/process_deviation_summary.parquet",
+        "bytes": 1118,
+        "sha256": "d0b4632b53313cdbd4dc525d5071231ef3115bb652f4269a797ade96ecca39ab"
+      },
+      {
+        "path": "exports/process_discovery/parquet/process_deviations.parquet",
+        "bytes": 6427,
+        "sha256": "c89dc3e8f8c58dbe6bf8a3776ce74b8ef258f3a9f442bb4420bb80756e704ee8"
+      },
+      {
+        "path": "exports/process_discovery/parquet/process_discovery_quality.parquet",
+        "bytes": 2411,
+        "sha256": "935d4edc81ed89a7f97c1bc4575314327bb432ee9057ae1e8e7721d65fbe5020"
+      },
+      {
+        "path": "exports/process_discovery/parquet/process_discovery_summary.parquet",
+        "bytes": 4094,
+        "sha256": "a81adaa537085d695c5853a2484c9eed116d0528dca89f33994c2c65befe1bda"
+      },
+      {
+        "path": "exports/process_discovery/parquet/process_event_log.parquet",
+        "bytes": 314321,
+        "sha256": "ec07caf2b0267b1cedd377b2483ed98ce608ecc86a949e0d54637fb059deb41e"
+      },
+      {
+        "path": "exports/process_discovery/parquet/process_exception_delays.parquet",
+        "bytes": 1630,
+        "sha256": "41f80d87307dd247224fae8663665ce6a53acefeac4022ba64b2e5d51d76bff1"
+      },
+      {
+        "path": "exports/process_discovery/parquet/process_rework_analysis.parquet",
+        "bytes": 2370,
+        "sha256": "9e282e1138217375de4380399f39ab7180af5da52489d7537a609cfacf63924a"
+      },
+      {
+        "path": "exports/process_discovery/parquet/process_rework_department.parquet",
+        "bytes": 976,
+        "sha256": "d0de402f857ad6d2ffd584824dd39985092d861fc5fce6a9ccde30be2607f6cc"
+      },
+      {
+        "path": "exports/process_discovery/parquet/process_rework_loops.parquet",
+        "bytes": 1295,
+        "sha256": "94c6e3b1565a3b0e3515615a56444901d44bb1039273b819506d85dd82d37b3a"
+      },
+      {
+        "path": "exports/process_discovery/parquet/process_rework_summary.parquet",
+        "bytes": 801,
+        "sha256": "135a228daef61adc14a00b339e4b23f689518e21cc0a5d5535c3c1a7aa7196aa"
+      },
+      {
+        "path": "exports/process_discovery/parquet/process_transitions.parquet",
+        "bytes": 6946,
+        "sha256": "ddc9d9c89560995ec691ac99c3b2f390aee9f50422d0fc22520fd505cf9f4a5d"
+      },
+      {
+        "path": "exports/process_discovery/parquet/process_variants.parquet",
+        "bytes": 8757,
+        "sha256": "64d8b64213b243b40d3b79558597d5853e9ffc1e612084fc19f55f121c38d8db"
+      },
+      {
+        "path": "exports/process_discovery/parquet/process_waiting_time_summary.parquet",
+        "bytes": 3826,
+        "sha256": "61c9f61a9d535127733ce3eece38eeca000825071e36b78c75c6083c38446045"
+      },
+      {
+        "path": "exports/process_discovery/parquet/process_waiting_times.parquet",
+        "bytes": 94103,
+        "sha256": "331cb208bb997d6e7807df55a81997563946626632d4408b8df4d243645e5915"
+      },
+      {
+        "path": "exports/process_discovery/reports/category_consistency.csv",
+        "bytes": 1025,
+        "sha256": "96b2d14fd7a5e3e685c28eb3ca8fbad06cc08845a5f9e1e89a0cdcb0c0d1211e"
+      },
+      {
+        "path": "exports/process_discovery/reports/discovery_quality_report.md",
+        "bytes": 4909,
+        "sha256": "6dde33d7df152cae701ca46cc8ab27124e370c7f459d13f4116a9bfebfd9245e"
+      },
+      {
+        "path": "exports/process_discovery/reports/event_log.xes",
+        "bytes": 2472287,
+        "sha256": "a32700674d2d6b17a9db07a0b0c1654e3096cd9bcb9b256dd783360df6ec3c53"
+      },
+      {
+        "path": "exports/process_discovery/reports/extraction_log.csv",
+        "bytes": 165318,
+        "sha256": "a578987d523fecd3894cffa13b425393ff7950ac3b34514829457254d80fbcfe"
+      },
+      {
+        "path": "exports/process_discovery/reports/pm4py_algorithms.csv",
+        "bytes": 520,
+        "sha256": "236ddda6bcc6fce1f3495db8a9ff303230959fbc998eb6f5b8d4b83e8f32884e"
+      },
+      {
+        "path": "exports/process_discovery/reports/quality_checks.csv",
+        "bytes": 4105,
+        "sha256": "10771491226ae8ba6a753e5b1e55ec9138515d1eb1d93e30e8b3874135939810"
+      },
+      {
+        "path": "exports/reports/data_quality_report.json",
+        "bytes": 209497,
+        "sha256": "34eb97dcf800e64cc34c3c3e60770940e8b20c67dac84588dcd7e081773e9c8c"
+      },
+      {
+        "path": "exports/reports/data_quality_report.md",
+        "bytes": 24266,
+        "sha256": "ac38e3755e3db4e73862833b65e86828d7a088f2f61c9146dbd6d9f622e1b315"
+      },
+      {
+        "path": "exports/reports/pipeline_run_latest.json",
+        "bytes": 7101,
+        "sha256": "fd91f3be827f110d96880bfa2ad3439f16be5fe924fefbd366a39def1226eff9"
+      },
+      {
+        "path": "exports/reports/prioritization_report.md",
+        "bytes": 4112,
+        "sha256": "2f32dcf6f196caa4171c84a55d9df7b10194365945ef475f584c906621c9ce5d"
+      },
+      {
+        "path": "exports/reports/prioritization_summary.json",
+        "bytes": 28793,
+        "sha256": "5673be0fb08f23d674e912753198e7c9b743cf431314be3d364143f4b676df5c"
+      },
+      {
+        "path": "exports/simulation/SIM-20261201T071023-952911.json",
+        "bytes": 16626,
+        "sha256": "880be0ee316415990a81a6c041f32ec6c41ab8474006011989fd27f298e46c6e"
+      }
+    ]
+  }
+}
