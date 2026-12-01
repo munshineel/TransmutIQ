@@ -5,12 +5,8 @@ setlocal
 cd /d "%~dp0\.."
 if exist ".venv\Scripts\activate.bat" call ".venv\Scripts\activate.bat"
 if not exist "data\transmutiq.duckdb" (
-  echo The DuckDB warehouse does not exist yet. Building it offline...
-  python scripts\run_data_pipeline.py --full-refresh || goto :error
-  python scripts\run_process_discovery.py --mock || goto :error
-  python scripts\run_prioritization.py || goto :error
-  python scripts\process_invoice_documents.py || goto :error
-  python scripts\run_exception_agent.py run --full-refresh || goto :error
+  echo The DuckDB warehouse does not exist yet. Building the offline demo data first...
+  python scripts\run_demo.py || goto :error
 )
 python -m streamlit run src\transmutiq\app\main.py --server.headless false
 goto :eof

@@ -6,3 +6,4 @@ data/** -text
 
 # Windows batch files need CRLF line endings.
 *.bat text eol=crlf
+*.ps1 text eol=crlf
