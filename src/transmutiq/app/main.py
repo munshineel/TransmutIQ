@@ -16,11 +16,14 @@ if str(_SRC) not in sys.path:  # allow running without `pip install -e .`
 import streamlit as st  # noqa: E402
 
 from transmutiq.app import navigation  # noqa: E402
+from transmutiq.app.bootstrap import ensure_warehouse  # noqa: E402
+from transmutiq.config.settings import get_settings  # noqa: E402
 
 
 def main() -> None:
     st.set_page_config(page_title="TransmutIQ · AP Transformation", page_icon="📊", layout="wide",
                        initial_sidebar_state="expanded")
+    ensure_warehouse(get_settings().database_path)  # hosted deployments only; no-op locally
     navigation.run()
 
 

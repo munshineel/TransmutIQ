@@ -174,3 +174,21 @@ def test_version_is_the_stage10_patch_release() -> None:
     assert transmutiq.__version__ == "1.0.1"
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     assert "## [1.0.1]" in changelog and "## [1.0.0]" in changelog
+
+
+# --- hosted deployment bootstrap (Streamlit Community Cloud) ---------------------------------------------------
+
+
+def test_auto_build_only_on_hosted_deployments(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    from transmutiq.app.bootstrap import auto_build_enabled, build_command, ensure_warehouse
+
+    assert auto_build_enabled(Path("/mount/src/transmutiq"), env={}) is True  # Streamlit Community Cloud checkout
+    assert auto_build_enabled(Path("/home/me/TransmutIQ"), env={}) is False  # local: unchanged behaviour
+    assert auto_build_enabled(Path("/home/me/TransmutIQ"), env={"TRANSMUTIQ_AUTO_BUILD": "1"}) is True
+    assert auto_build_enabled(Path("/mount/src/x"), env={"TRANSMUTIQ_AUTO_BUILD": "0"}) is False
+    cmd = build_command(tmp_path / "w.duckdb")
+    assert cmd[1].endswith("run_demo.py") and "--no-backup" in cmd and "--launch" not in cmd
+    existing = tmp_path / "exists.duckdb"
+    existing.write_bytes(b"x")
+    ensure_warehouse(existing)  # present: returns without building
+    assert (ROOT / "packages.txt").read_text(encoding="utf-8").split() == ["graphviz"]
