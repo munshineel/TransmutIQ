@@ -727,3 +727,67 @@ HTTP library. Human reviews need a non-reserved reviewer ID, an override needs a
 never changed, and approving over critical findings keeps them listed with the review
 (`approved_simulated_with_open_critical_findings`).
 **Consequences.** Works fully offline; drafts need human editing before any use.
+
+### ADR-059 — Chatbot facts come only from whitelisted, read-only query templates
+*2026-12-01 · Stage 7 · Accepted*
+
+**Context.** The chatbot must answer from the warehouse without any path for user text or LLM output to become
+SQL, write data or read the isolated ground truth.
+**Decision.** `transmutiq.chatbot.query_templates` holds 27 constant `SELECT` templates, validated at import
+(single statement, no write/DDL/file keywords, only `ALLOWED_TABLES`, placeholders = declared parameters). The
+router picks templates by name; `ParamSpec` validates every value, which is bound as a named parameter. The
+connection is `read_only` with `enable_external_access=false` and `lock_configuration=true`, so even a faulty
+template could not write, attach or read files; queries are interrupted after 10 s and row-limited.
+**Consequences.** Questions outside the templates cannot be answered (by design). New question types need a
+reviewed template. Bank details and employee names are not selected by any template.
+
+### ADR-060 — Deterministic language handling and rule-based intents; the LLM is optional and validated
+*2026-12-01 · Stage 7 · Accepted*
+
+**Decision.** Language detection uses German/English marker scores; a UI/CLI choice locks the language,
+otherwise the first clear message sets it and only an explicit request changes it. Intents come from weighted
+bilingual patterns with a priority tie-break. Groq (or the mock provider) is used only (a) for `unknown_intent`,
+where its evidence and references must occur verbatim in the message, and (b) to reword the deterministic
+answer, accepted only if it introduces no number/date/identifier, keeps all identifiers and the simulated
+notice and keeps the language. Without a key the mode is `off`.
+**Consequences.** Fully offline and reproducible; paraphrases far from the patterns fall back to the help text
+unless Groq is enabled. Live Groq was not exercised in Stage 7 (blocked in the build environment).
+
+### ADR-061 — Reference date defaults to the warehouse snapshot
+*2026-12-01 · Stage 7 · Accepted*
+
+**Context.** The synthetic history ends on 30.06.2026; using today's date would make every open invoice overdue
+and every approval months old.
+**Decision.** Overdue and waiting-time calculations use an injectable date provider; by default the chatbot reads
+`silver.company.snapshot_date`. The date is printed in every date-dependent answer; `--reference-date` overrides.
+**Consequences.** Deterministic tests and plausible answers; users must not read the answers as "today".
+
+### ADR-062 — Payment-status rules and simulated-decision labelling
+*2026-12-01 · Stage 7 · Accepted*
+
+**Decision.** Paid (status or payment date) beats everything and is never overdue; recorded rejections are "not
+payable"; overdue = unpaid, not rejected, no payment date, due before the reference date; a scheduled payment
+quotes a date only from a payment record with status `scheduled` and says it is planned, not confirmed; a due date
+is never called a payment date. Stage 6 outcomes are always shown as simulated recommendations and kept separate
+from operational statuses; a question about a rejection that is not recorded says so.
+**Consequences.** Answers never promise payments; the chatbot never overrides or reinterprets Stage 6 decisions.
+
+### ADR-063 — Minimal Streamlit entry point now, dashboard in Stage 8
+*2026-12-01 · Stage 7 · Accepted*
+
+**Decision.** `app/streamlit_app.py` is a small landing page and `app/pages/1_Invoice_Assistant.py` the chatbot
+page (component `app/components/chat.py`). Stage 8 extends this app instead of creating a second one.
+**Consequences.** `streamlit run app/streamlit_app.py` works now; Stage 8 adds pages to the same app.
+
+### ADR-064 — Stage 5 sample reproducibility test independent of the zlib build
+*2026-12-01 · Stage 7 · Accepted*
+
+**Context.** The Stage 7 baseline run (Python 3.13 with zlib-ng 1.3.1) failed
+`test_sample_generation_is_reproducible`: the two regenerated digital PDFs differed in bytes from the committed
+samples. Decompressing them showed identical content streams; only the Flate-compressed bytes (and the derived
+`/Length` and xref offsets) differ between zlib builds.
+**Decision.** XML samples are still compared byte for byte; for the PDFs the test first compares bytes and, only
+if they differ, compares the decompressed content streams plus the PDF structure outside the streams (lengths and
+xref offsets removed), requiring at least one stream. No generator code or committed sample changed.
+**Consequences.** The test still detects any change in sample content or structure, but no longer depends on the
+compressor implementation of the machine running it.

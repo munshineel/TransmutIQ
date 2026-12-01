@@ -127,8 +127,8 @@ so everything runs offline.
 | 4 | Opportunity scoring, ROI, Power BI-ready exports | ✅ Complete |
 | 5 | Invoice document intelligence (XRechnung, ZUGFeRD, PDF, scans) | ✅ Complete |
 | 6 | Intelligent AP exception agent | ✅ Complete |
-| 7 | German/English invoice-status chatbot | ⏳ Next |
-| 8 | Before/after simulation and Streamlit dashboard | Planned |
+| 7 | German/English invoice-status chatbot | ✅ Complete |
+| 8 | Before/after simulation and Streamlit dashboard | ⏳ Next |
 | 9 | Integration, QA, documentation, demo, portfolio delivery | Planned |
 
 Detailed progress, test results and resume instructions: [BUILD_STATUS.md](BUILD_STATUS.md).
@@ -358,13 +358,58 @@ exist on Windows, but they have not been executed on a Windows machine.
 * Details: [architecture](docs/architecture/STAGE_6_EXCEPTION_AGENT.md) ·
   [methodology and results](docs/methodology/EXCEPTION_DETECTION_METHODOLOGY.md).
 
-Not yet implemented: chatbot, simulation and dashboard.
+### Stage 7 — German/English invoice-status chatbot
+
+* **Bilingual assistant** (`transmutiq.chatbot`) answering questions such as „Wo ist meine Rechnung?“, „Welche
+  Rechnungen sind überfällig?“, "Why was my invoice blocked?" or "Which suppliers have the most exceptions?" from
+  the DuckDB warehouse (13 intents, invoice IDs, printed invoice numbers, supplier IDs and names, month/year).
+* **Deterministic** language detection, intent rules and German/English answer templates — fully useful without a
+  Groq key or internet. Optional Groq only for unclear questions and rewording, both fact-checked (an answer with
+  a number, date or ID that is not in the retrieved data is discarded).
+* **Safe retrieval**: 27 whitelisted constant `SELECT` templates, validated bound parameters, a read-only DuckDB
+  connection with file access disabled, timeouts and row limits; change requests (pay, approve, delete, send,
+  run SQL) are refused. Never reads `data/ground_truth/`.
+* **Business rules**: paid invoices are never overdue, due dates are never presented as payment dates, scheduled
+  payments quote only a recorded payment-run date, Stage 6 decisions are always labelled simulated; the
+  reference date (default: data snapshot 30.06.2026) is injectable and stated in answers.
+* **Context** for follow-ups ("And what about its payment date?", „Warum wurde sie blockiert?“) with reset.
+* **Streamlit page** `app/pages/1_Invoice_Assistant.py` (language switch, history, clear button, examples,
+  data tables) and a CLI.
+
+```bash
+python scripts/run_chatbot.py --demo --language de                  # example questions
+python scripts/run_chatbot.py --ask "Which invoices are overdue?"    # one question
+python scripts/run_chatbot.py                                        # interactive (reset, /de, /en, exit)
+streamlit run app/streamlit_app.py                                   # web UI → Invoice assistant
+```
+
+#### Running the chatbot offline on Windows (documented, not tested on Windows)
+
+1. Python 3.11+ and the project installed as in the Stage 6 steps above (`pip install -e ".[dev]"`; Stage 7
+   adds no new package).
+2. Leave `GROQ_API_KEY` empty in `.env` (or omit `.env`): the chatbot then runs in mode `off`.
+3. Build the data: `python scripts\run_data_pipeline.py --full-refresh` and
+   `python scripts\run_exception_agent.py run --full-refresh` (the second is needed for block reasons and
+   supplier exceptions; without it those answers say the agent results are unavailable).
+4. Ask: `python scripts\run_chatbot.py --demo --language de`, or start the UI with
+   `streamlit run app\streamlit_app.py` and open the "Invoice Assistant" page in the browser.
+5. Optional Groq: set `GROQ_API_KEY` in `.env` and run `python scripts\run_chatbot.py --llm groq`
+   (only the question for unclear intents and the answer text for rewording are sent; `--llm off` disables it).
+6. Tests: `pytest tests\test_stage7_*.py` (no network needed).
+7. Troubleshooting: "Database not found" → step 3; "IO Error: Could not set lock" → close other programs that
+   write to `data\transmutiq.duckdb` (a running pipeline or agent) and ask again; Streamlit shows a blank page →
+   run the command from the project folder.
+
+* Details: [architecture](docs/architecture/STAGE_7_CHATBOT.md) ·
+  [query methodology and business rules](docs/methodology/CHATBOT_QUERY_METHODOLOGY.md).
+
+Not yet implemented: before/after simulation and the integrated dashboard (Stage 8).
 
 ## Repository layout
 
 ```
 TransmutIQ/
-├── app/                      Streamlit app (Stage 8): pages/, components/
+├── app/                      Streamlit app: streamlit_app.py, pages/1_Invoice_Assistant.py, components/ (Stage 7; dashboard Stage 8)
 ├── src/transmutiq/           Python package
 │   ├── config/               settings, logging                       (Stage 0)
 │   ├── integrations/         LLM provider (Groq + mock)              (Stage 0)
@@ -375,7 +420,8 @@ TransmutIQ/
 │   ├── document_intelligence/ invoice format detection, XML/PDF/OCR extraction, validation (Stage 5)
 │   ├── agents/               AP exception agent: controls, matching, risk, decisions, audit, review (Stage 6)
 │   ├── evaluation/           separate evaluation of the agent against the Stage 1 labels (Stage 6)
-│   └── chatbot/  simulation/                                         (Stages 7–8)
+│   ├── chatbot/              bilingual invoice-status chatbot, safe query templates (Stage 7)
+│   └── simulation/                                                   (Stage 8)
 ├── data/                     raw/ bronze/ silver/ gold/ invoices/ ground_truth/
 ├── sql/                      silver/ gold/ (Stage 2), discovery/ (Stage 3), prioritization/ (Stage 4), document_intelligence/ (Stage 5), exception_agent/ (Stage 6), databricks/ (untested prep)
 ├── exports/                  csv/ parquet/ powerbi/ reports/ process_discovery/ document_intelligence/ exception_agent/ (generated, not committed)
