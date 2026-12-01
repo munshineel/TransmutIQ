@@ -23,6 +23,7 @@ from transmutiq.chatbot.database_retriever import RetrievalError
 from transmutiq.chatbot.schemas import ChatResponse, Language, ResponseKind
 from transmutiq.config.logging_config import configure_logging
 from transmutiq.config.settings import get_settings
+from transmutiq.integrations.llm_provider import LLMConfigurationError
 
 DEMO_QUESTIONS = {
     Language.DE: [
@@ -83,8 +84,13 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Database not found: {db}. Run: python scripts/run_data_pipeline.py --full-refresh", file=sys.stderr)
         return 3
     ref = args.reference_date
-    bot = InvoiceChatbot(db, settings, language=args.language, llm_mode=args.llm,
-                         date_provider=(lambda: ref) if ref else None)
+    try:
+        bot = InvoiceChatbot(db, settings, language=args.language, llm_mode=args.llm,
+                             date_provider=(lambda: ref) if ref else None)
+    except LLMConfigurationError as exc:
+        print(f"LLM configuration error: {exc} The chatbot works fully offline with --llm off (default) or mock.",
+              file=sys.stderr)
+        return 2
     try:
         bot.reference_date()
     except RetrievalError as exc:  # pragma: no cover - defensive
