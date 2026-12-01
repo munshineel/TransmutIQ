@@ -112,7 +112,8 @@ def parse_date(raw: str) -> tuple[str | None, bool]:
 
 def detect_language(text: str) -> str | None:
     lower = text.lower()
-    de = sum(lower.count(w) for w in ("rechnung", "datum", "betrag", "netto", "ust", "mwst", "fällig", "bestellung",
+    de = sum(lower.count(w) for w in ("rechnung", "datum", "betrag", "netto", "ust", "mwst", "fällig", "fallig",
+                                      "bestellung",
                                       "menge", "summe"))
     en = sum(lower.count(w) for w in ("invoice", "date", "amount", "net", "vat", "due", "order", "quantity", "total"))
     if de == en == 0:
@@ -133,7 +134,7 @@ PO_RE = re.compile(
     r"|\bPurchase\s+order(?:\s+(?:no\.?|number|ref(?:erence)?))?|(?-i:\bPO)(?:\s*(?:No\.?|Number|#|Ref(?:erence)?))?"
     r"|\bOrder\s+(?:No\.?|Number|Ref(?:erence)?))\s*[:.#]?\s*(?P<v>[A-Z0-9][A-Z0-9\-/]{3,30})", _I)
 DUE_DATE_RE = re.compile(
-    r"\b(?:Fällig(?:keitsdatum|\s+am|\s+bis)?|Zahlbar\s+bis(?:\s+zum)?|Zahlungsziel|Due\s+date|Payment\s+due(?:\s+date)?"
+    r"\b(?:F(?:ä|ae|a|á|à|é|è)llig(?:keitsdatum|\s+am|\s+bis)?|Zahlbar\s+bis(?:\s+zum)?|Zahlungsziel|Due\s+date|Payment\s+due(?:\s+date)?"
     rf"|Due(?:\s+on)?|Pay\s+by)\s*[:.]?\s*(?P<v>{DATE_PATTERN})", _I)
 INVOICE_DATE_RE = re.compile(
     rf"\b(?:Rechnungsdatum|Belegdatum|Datum\s+der\s+Rechnung|Invoice\s+date|Date\s+of\s+invoice)\s*[:.]?\s*(?P<v>{DATE_PATTERN})",
@@ -145,7 +146,7 @@ VAT_ID_RE = re.compile(
     r"|ES[A-Z0-9]\d{7}[A-Z0-9]|LU\d{8}|SE\d{12}|GB\d{9}(?:\d{3})?|IE\d{7}[A-Z]{1,2}|PT\d{9}|FI\d{8}|HU\d{8}"
     r"|SK\d{10}|SI\d{8}|RO\d{2,10}|BG\d{9,10}|HR\d{11}|LT\d{9,12}|LV\d{11}|EE\d{9}|EL\d{9}|CY\d{8}[A-Z]|MT\d{8}"
     r"|CHE[- ]?\d{3}\.\d{3}\.\d{3}(?: ?(?:MWST|TVA|IVA))?)\b")
-CUSTOMER_CONTEXT_RE = re.compile(r"\b(Ihre|your|Kunde|Kunden|customer|Leistungsempfänger|Rechnungsempfänger|buyer|"
+CUSTOMER_CONTEXT_RE = re.compile(r"\b(Ihre|your|Kunde|Kunden|customer|Leistungsempf(?:ä|ae|a|á|à|é|è)nger|Rechnungsempf(?:ä|ae|a|á|à|é|è)nger|buyer|"
                                  r"bill\s+to|invoice\s+to)\b", _I)
 NET_RE = re.compile(r"\b(?:Netto-?(?:betrag|summe|wert)?|Summe\s+netto|Gesamt\s+netto|Zwischensumme|Warenwert"
                     r"|Net\s+(?:amount|total|value)|Total\s+net|Sub-?total)\b", _I)
@@ -161,7 +162,7 @@ LEGAL_FORM_RE = re.compile(
     r"(?:GmbH(?:\s*&\s*Co\.?\s*KG)?|\bAG|\bSE|\bKG|\bOHG|\be\.\s?K\.|\bUG(?:\s*\(haftungsbeschränkt\))?|\bGbR"
     r"|\bLtd\.?|\bLimited|\bPLC|\bLLP|\bB\.V\.|\bN\.V\.|\bBV|\bNV|\bS\.A\.S?\.?|\bSAS|\bSARL|\bSRL|\bS\.?p\.?A\.?|\bS\.à\s?r\.l\.|\bS\.p\.A\.|\bS\.r\.l\."
     r"|\bSp\.\s?z\s?[o0]\.\s?[o0]\.|\bs\.r\.o\.|\ba\.s\.|\bA/S|\bApS|\bAB|\bOy|\bKGaA)(?=$|[\s,.·|])")
-RECIPIENT_LABEL_RE = re.compile(r"^(?:Rechnungsempfänger|Rechnungsadresse|Kunde|An|Bill\s+to|Invoice\s+to|Sold\s+to"
+RECIPIENT_LABEL_RE = re.compile(r"^(?:Rechnungsempf(?:ä|ae|a|á|à|é|è)nger|Rechnungsadresse|Kunde|An|Bill\s+to|Invoice\s+to|Sold\s+to"
                                 r"|Customer)\s*:?\s*(?P<rest>.*)$", _I)
 POSTAL_RE = re.compile(r"\b(?:[A-Z]{1,2}-)?\d{4,5}\s+[A-ZÄÖÜ][\wäöüß\-]+|\b[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}\b")
 NON_NAME_RE = re.compile(r"\b(Rechnung|Invoice|USt|VAT|IBAN|BIC|Bank|Tel|Fax|E-Mail|www\.|Seite|Page|Lieferschein)\b", _I)
@@ -404,7 +405,7 @@ def _extract_currency(b: _Builder, lines: list[TextLine], labelled: float, heuri
 
 
 _TRAILING_LABEL_RE = re.compile(
-    r"\s(?:Invoice\s+(?:No|date|number)|Due\s+date|Purchase\s+order|Customer\s+VAT|Rechnungsdatum|Fällig"
+    r"\s(?:Invoice\s+(?:No|date|number)|Due\s+date|Purchase\s+order|Customer\s+VAT|Rechnungsdatum|F(?:ä|ae|a|á|à|é|è)llig"
     r"|Ihre\s+Bestellung|Lieferschein|INVOICE|RECHNUNG)\b.*$")
 
 

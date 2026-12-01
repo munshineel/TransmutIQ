@@ -170,3 +170,18 @@ def test_stage1_text_renderings_match_their_json() -> None:
         assert v["supplier.name"] == content["seller"]["name"], path.name
         checked += 1
     assert checked == 12
+
+
+@pytest.mark.parametrize("label", ["Fällig am", "Fallig am", "Faellig am", "Féllig am", "Fälligkeitsdatum"])
+def test_due_date_label_tolerates_ocr_umlaut_variants(label: str) -> None:
+    """Tesseract 5.5 on Windows read 'Fällig am' on the German scan as 'Fallig am' (owner's run, 2026-12-01)."""
+    text = f"Rechnung Nr. RE-2025-00001\nRechnungsdatum: 13.01.2025\n{label}: 27.01.2025\nNettobetrag 100,00 EUR"
+    r = extract_from_text(lines(text, confidence=90.0), ExtractionMethod.OCR)
+    assert r.fields["invoice.due_date"].value == "2025-01-27"
+    assert r.fields["invoice.invoice_date"].value == "2025-01-13"
+
+
+def test_umlaut_tolerance_does_not_invent_due_dates() -> None:
+    r = extract_from_text(lines("Rechnungsdatum: 13.01.2025\nFall am: 27.01.2025\nFllig am: 28.01.2025"),
+                          ExtractionMethod.OCR)
+    assert r.fields.get("invoice.due_date") is None or r.fields["invoice.due_date"].value is None
