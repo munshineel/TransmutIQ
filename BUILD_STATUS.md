@@ -12,14 +12,15 @@ stage's state changes). Read together with [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 | 4 | Automation opportunity scoring, ROI and Power BI-ready exports | ✅ COMPLETE (2026-11-30) |
 | 5 | Invoice document intelligence (XRechnung, ZUGFeRD, PDF, scans) | ✅ COMPLETE (2026-11-30) |
 | 6 | Intelligent AP exception agent | ✅ COMPLETE (2026-12-01) |
-| 7 | German/English invoice-status chatbot | ⚪ NOT STARTED |
+| 7 | German/English invoice-status chatbot | ✅ COMPLETE (2026-12-01) |
 | 8 | Before/after simulation and Streamlit dashboard | ⚪ NOT STARTED |
 | 9 | Integration, QA, documentation and portfolio delivery | ⚪ NOT STARTED |
 
-**Next action.** Stage 7 — German/English invoice-status chatbot, after the owner reviews Stage 6 and sends the
-Stage 7 prompt. Resume: read PROJECT_BRIEF.md and this file, rebuild with `run_data_pipeline.py --full-refresh`,
-`run_process_discovery.py --mock`, `run_prioritization.py`, `process_invoice_documents.py` and
-`run_exception_agent.py run --full-refresh`; never read `data/ground_truth/` outside a controlled evaluation
+**Next action.** Stage 8 — before/after business impact simulation and integrated Streamlit dashboard, after the
+owner reviews Stage 7 and sends the Stage 8 prompt. Resume: read PROJECT_BRIEF.md and this file, rebuild with
+`run_data_pipeline.py --full-refresh`, `run_process_discovery.py --mock`, `run_prioritization.py`,
+`process_invoice_documents.py` and `run_exception_agent.py run --full-refresh`; check the chatbot with
+`run_chatbot.py --demo`; never read `data/ground_truth/` outside a controlled evaluation
 (`evaluate_exception_agent.py`). Stage details are at the end of this file.
 
 ---
@@ -418,10 +419,7 @@ inputs; never read `data/ground_truth/` outside a controlled evaluation.
 
 ## Stage 7 — German/English invoice-status chatbot
 
-**Status:** ⚪ NOT STARTED
-**Objectives.** Bilingual chatbot over parameterized read-only queries.
-**Completed work.** —  **Pending work.** All.  **Test results.** —
-**Known issues.** —  **Next action.** Next, after the owner reviews Stage 6.
+**Status:** ✅ COMPLETE — details in the Stage 7 section at the end of this file.
 
 ## Stage 8 — Before/after simulation and Streamlit dashboard
 
@@ -429,7 +427,7 @@ inputs; never read `data/ground_truth/` outside a controlled evaluation.
 **Objectives.** Baseline vs assisted simulation on the same workload, measured
 against ground truth; integrated Streamlit dashboard.
 **Completed work.** —  **Pending work.** All.  **Test results.** —
-**Known issues.** —  **Next action.** After Stage 7.
+**Known issues.** —  **Next action.** Next, after the owner reviews Stage 7.
 
 ## Stage 9 — Integration, QA, documentation and portfolio delivery
 
@@ -748,3 +746,102 @@ methodology, results and Windows setup. This status update is the commit that fo
 
 **Next action.** Stage 7 — German/English invoice-status chatbot, after the owner reviews Stage 6 and sends the
 Stage 7 prompt. Inputs: the `exception_agent` tables and views plus the Stage 2–5 data.
+
+## Stage 7 — German and English invoice-status chatbot
+
+**Status:** ✅ COMPLETE (started and completed 2026-12-01), awaiting the owner's review. Prompt:
+`docs/claude_prompts/STAGE_7.md`. Starting commit: `b671c1a` (verified equal to `origin/main`). Executed in a Claude
+chat workspace (Linux container, Python 3.13.18 and 3.11.18) connected to the repository; the warehouse was rebuilt
+there with the Stage 2–6 commands (mock/offline).
+Baseline before changes (Python 3.13.18): 739 passed, 1 skipped, **1 failed** —
+`test_stage5_pipeline.py::test_sample_generation_is_reproducible`. Cause: this container's zlib-ng compresses the two
+regenerated sample PDFs to different bytes; their decompressed content streams are identical. Fixed in the test only
+(ADR-064); no generator code or sample changed.
+
+**Objectives.** A bilingual, read-only assistant over the DuckDB warehouse that answers invoice, payment, approval,
+overdue, supplier and exception questions from actual records, explains Stage 6 findings as simulated decisions,
+works without Groq or internet, and never runs unrestricted SQL or touches ground truth.
+
+**Completed functionality.**
+- *Package* `src/transmutiq/chatbot/` (13 modules: `schemas`, `language`, `entity_extractor`, `intent_classifier`,
+  `query_templates`, `database_retriever`, `query_router`, `vocabulary`, `response_generator`, `llm_assist`,
+  `safety`, `chatbot`, `cli`) — see `docs/architecture/STAGE_7_CHATBOT.md`.
+- *Supported intents* (13): `invoice_status`, `invoice_payment_date`, `invoice_block_reason`, `overdue_invoices`,
+  `pending_approvals`, `invoice_statistics`, `supplier_exceptions`, `supplier_lookup`, `invoice_lookup`,
+  `payment_status`, `exception_summary`, `processing_statistics`, `unknown_intent`.
+- *Languages*: German and English; deterministic detection, locked UI/CLI choice, sticky session language, explicit
+  switches (`/de`, `/en`, "auf Englisch bitte" …), mixed-language questions; DE/EN date and money formatting.
+- *Entities*: invoice IDs, printed invoice numbers (separator/case-insensitive, ambiguity → clarification), supplier
+  IDs and names (longest full name or distinctive word), month/year ranges; missing references → clarification.
+- *Database query templates*: 27 constant `SELECT` templates over 19 whitelisted tables/views (Silver, Gold,
+  `exception_agent`), validated at import; named, validated parameters; read-only connection with
+  `enable_external_access=false` + `lock_configuration`; 10 s timeout; row limits. Change requests (pay, approve,
+  reject, modify, send e-mail, run SQL) are refused.
+- *Business rules*: paid never overdue; recorded rejections not payable; overdue = unpaid, not rejected, no payment
+  date, due before the reference date; scheduled payments quote only a recorded `scheduled` payment date; due date
+  never shown as payment date; Stage 6 decisions always labelled simulated; injectable reference date (default
+  snapshot 30.06.2026, stated in answers); currencies never summed together.
+- *Groq*: optional (`--llm off|mock|groq`, default off without a key) for unknown intents (evidence and references
+  must occur in the message) and rewording (rejected if it adds a number/date/ID, drops an ID or the simulated
+  notice, or changes language); failures fall back to the deterministic answer; ≤ 50 calls per session.
+- *Context*: last unambiguous invoice and supplier ID only, expiry after 8 turns, reset command/button.
+- *Streamlit*: `app/streamlit_app.py` (minimal entry, to be extended in Stage 8), `app/pages/1_Invoice_Assistant.py`,
+  `app/components/chat.py` (language radio, history, chat input, clear button, spinner, error and empty states with
+  example questions, result tables). *CLI*: `scripts/run_chatbot.py` / console script `transmutiq-chat`.
+- *Files modified*: `pyproject.toml` (console script only, no dependency), `src/transmutiq/chatbot/__init__.py`,
+  `tests/test_stage5_pipeline.py` (ADR-064), README, DECISIONS (ADR-059 to ADR-064), this file; removed the two
+  `.gitkeep` files in `app/`. No Stage 0–6 source code or SQL changed.
+- *Docs*: `docs/architecture/STAGE_7_CHATBOT.md`, `docs/methodology/CHATBOT_QUERY_METHODOLOGY.md`, README section with
+  Windows steps and troubleshooting.
+
+**Actual example results (offline, reference date 30.06.2026; `run_chatbot.py --demo`).**
+"Wo ist meine Rechnung INV-000711?" → RE-2026-00326, Overbeck Frachtdienst KG, 7.339,27 EUR, waiting since 22.06.2026
+for the warehouse lead, due 18.07.2026, no payment date. "Why was invoice INV-000643 blocked?" → on hold (bank details
+issue), payment returned, 24 days overdue; agent ESCALATE_TO_HUMAN (risk 40) for `SUPPLIER_MASTER_IBAN_INVALID`,
+review pending. "Welche Rechnungen sind überfällig?" → 6 invoices, 38.035,82 EUR. Pending approvals → 3 invoices.
+Open invoices → 27 (EUR 281,713.77). Top supplier by agent exceptions → Grünfeld Metallhandel GmbH (22 of 22).
+"RE-2025-00852" → two invoices, clarification question.
+
+**SQL safety and ground-truth isolation results.** Template whitelist validation, rejection of broken templates,
+constant-SQL source scan (no SQL-building f-strings; only the retriever executes SQL), parameter validation, write /
+DDL / `SET` / `read_csv` on a ground-truth file all fail on the chatbot connection, 5 injection messages leave the
+warehouse unchanged, a full conversation opens no ground-truth file (spy) and never calls
+`load_evaluation_labels`, the whitelist contains no ground-truth entity, a database inside a protected folder is
+refused, and the Stage 1 test "downstream packages do not reference ground truth" passes for the new package.
+
+**Groq and mock-mode results.** Mock mode tested: invented facts in a rewording are rejected, a faithful rewording is
+accepted, an LLM intent with evidence from the message is accepted, invented evidence or references are rejected,
+schema-synthesised mock output never reaches the user, a rate-limit error and malformed output fall back to the
+deterministic answer. **Live Groq was not called in Stage 7** (api.groq.com is blocked in the build environment).
+
+**Tests (executed 2026-12-01, sequentially).**
+- Python 3.13.18: `pytest` → **913 passed, 1 skipped** (opt-in live Groq test), 208 s.
+- Python 3.11.18 (uv venv): **913 passed, 1 skipped**, 210 s.
+- 173 new Stage 7 tests (`tests/test_stage7_language_intent.py`, `test_stage7_retrieval_safety.py`,
+  `test_stage7_chatbot.py`): language (DE, EN, switches, mixed), all example questions → intents, entities,
+  formatting, safety; templates, parameters, read-only connection, timeout, injections, ground-truth isolation,
+  missing tables/database; payment rules, overdue vs. independent SQL and other reference dates, currency
+  separation, approvals, statistics, supplier queries, Stage 6 explanations, simulated labelling, context
+  follow-ups/reset/expiry, LLM safeguards, offline with sockets blocked, CLI exit codes, Streamlit AppTest (chat,
+  language switch, clear, missing database).
+- Earlier in the session one full run on each version failed `test_downstream_packages_do_not_reference_ground_truth`
+  because chatbot docstrings named the label folder; the wording was changed and the runs above are after that fix.
+- `python -m compileall -q src scripts tests app`: OK. `python scripts/check_secrets.py`: no secrets found.
+
+**Dependencies added.** None.
+
+**Known issues / limitations.** Rule-based understanding covers the documented question types; references are IDs,
+invoice numbers and supplier names only; default reference date is the data snapshot, not today; Stage 6 finding
+titles are English in German answers; category/country/status codes shown as stored; synthetic data and simulated
+decisions only; live Groq untested in Stage 7; Windows steps documented but not executed on Windows.
+
+**Git.** Commits on `main`: `a707534` docs: save the full Stage 7 prompt · `90a6a06` feat: add Stage 7 chatbot schemas,
+bilingual language handling, entities and intents · `4f2b299` feat: add whitelisted read-only query templates and a
+locked-down DuckDB retriever · `5406b27` feat: add chatbot routing, payment rules, DE/EN answers, validated LLM
+assistance and CLI · `f199359` feat: add the Streamlit app entry point and invoice-assistant page · `0a12be9` test:
+make the Stage 5 sample reproducibility test independent of the zlib build · `791e08d` test: add Stage 7 chatbot
+tests · `96d8fe8` docs: document the Stage 7 chatbot architecture, query methodology and Windows setup. This status
+update is the commit that follows `96d8fe8`.
+
+**Next action.** Stage 8 — before/after business impact simulation and integrated Streamlit dashboard, after the owner
+reviews Stage 7 and sends the Stage 8 prompt. Extend `app/streamlit_app.py`; do not create a second app.
