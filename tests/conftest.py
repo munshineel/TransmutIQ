@@ -117,3 +117,18 @@ def stage5_cli_run(tmp_path_factory: pytest.TempPathFactory):
     from tests.stage5_support import run_cli
 
     return run_cli(tmp_path_factory.mktemp("stage5_cli"))
+
+
+# ---------------------------------------------------------------------------
+# Stage 6 (exception agent) fixtures
+# ---------------------------------------------------------------------------
+@pytest.fixture(scope="session")
+def agent_run(warehouse, tmp_path_factory: pytest.TempPathFactory):
+    """A full offline operational agent run on a private copy of the Stage 2 warehouse."""
+    from tests.stage6_support import AgentRun, copy_db, run_operational
+
+    root = tmp_path_factory.mktemp("stage6_agent")
+    db = copy_db(warehouse.db_path, root)
+    result = run_operational(db, root / "exports")
+    assert result.ok, result.error
+    return AgentRun(root, db, root / "exports", result)
