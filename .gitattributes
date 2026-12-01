@@ -3,3 +3,6 @@
 # changes multi-line CSV fields (e-mail bodies) and invalidates the SHA-256
 # hashes recorded in data/raw/manifest.json. See DECISIONS.md ADR-019.
 data/** -text
+
+# Windows batch files need CRLF line endings.
+*.bat text eol=crlf

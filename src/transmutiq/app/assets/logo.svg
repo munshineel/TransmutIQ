@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="72" viewBox="0 0 360 72">
+  <rect x="2" y="12" width="44" height="44" rx="10" fill="#2563EB"/>
+  <path d="M14 42 L22 30 L29 37 L36 24" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="58" y="40" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#FFFFFF">Transmut<tspan fill="#93B4F5">IQ</tspan></text>
+  <text x="59" y="60" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94A3B8">AI-Powered Accounts Payable Transformation</text>
+</svg>

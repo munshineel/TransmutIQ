@@ -1,0 +1,15 @@
+# TransmutIQ Streamlit configuration (no secrets here; .streamlit/secrets.toml is git-ignored).
+[theme]
+base = "light"
+primaryColor = "#2563EB"
+backgroundColor = "#F5F7FA"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#1F2937"
+font = "sans serif"
+
+[browser]
+# offline-friendly: no usage statistics are sent
+gatherUsageStats = false
+
+[server]
+maxUploadSize = 20

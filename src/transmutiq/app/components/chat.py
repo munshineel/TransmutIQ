@@ -1,7 +1,8 @@
 """Streamlit chat component for the Stage 7 invoice-status chatbot.
 
 Renders language selection, chat history, chat input, a clear-conversation control, loading and error states,
-example questions for the empty state and readable result tables. All answers come from
+example questions for the empty state and readable result tables (with the SQL templates used as source references).
+Used by the Stage 8 application page and by the stand-alone Stage 7 page ``app/pages/1_Invoice_Assistant.py``. All answers come from
 :class:`transmutiq.chatbot.InvoiceChatbot` (read-only, offline by default).
 """
 
@@ -57,7 +58,8 @@ def _table(rows: list[dict[str, Any]]) -> pd.DataFrame:
     return df
 
 
-def render_chat(db_path: Path | None = None) -> None:
+def render_chat(db_path: Path | None = None, *, embedded: bool = False) -> None:
+    """Chat UI. ``embedded=True`` is used inside the enterprise app (page header drawn by the caller)."""
     settings = get_settings()
     db = Path(db_path) if db_path else settings.database_path
     state = st.session_state
@@ -78,7 +80,8 @@ def render_chat(db_path: Path | None = None) -> None:
                 state.chat_bot.reset()
             st.rerun()
 
-    st.title(t["title"])
+    if not embedded:
+        st.title(t["title"])
     if not db.exists():
         st.error(t["nodb"].format(path=db))
         return
