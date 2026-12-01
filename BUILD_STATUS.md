@@ -13,15 +13,14 @@ stage's state changes). Read together with [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 | 5 | Invoice document intelligence (XRechnung, ZUGFeRD, PDF, scans) | ✅ COMPLETE (2026-11-30) |
 | 6 | Intelligent AP exception agent | ✅ COMPLETE (2026-12-01) |
 | 7 | German/English invoice-status chatbot | ✅ COMPLETE (2026-12-01) |
-| 8 | Before/after simulation and Streamlit dashboard | ⚪ NOT STARTED |
+| 8 | Before/after simulation and Streamlit dashboard | ✅ COMPLETE (2026-12-01) |
 | 9 | Integration, QA, documentation and portfolio delivery | ⚪ NOT STARTED |
 
-**Next action.** Stage 8 — before/after business impact simulation and integrated Streamlit dashboard, after the
-owner reviews Stage 7 and sends the Stage 8 prompt. Resume: read PROJECT_BRIEF.md and this file, rebuild with
-`run_data_pipeline.py --full-refresh`, `run_process_discovery.py --mock`, `run_prioritization.py`,
-`process_invoice_documents.py` and `run_exception_agent.py run --full-refresh`; check the chatbot with
-`run_chatbot.py --demo`; never read `data/ground_truth/` outside a controlled evaluation
-(`evaluate_exception_agent.py`). Stage details are at the end of this file.
+**Next action.** Stage 9 — final QA, validation and portfolio delivery, after the owner reviews Stage 8 and sends
+the Stage 9 prompt. Resume: read PROJECT_BRIEF.md and this file, rebuild with `run_data_pipeline.py --full-refresh`,
+`run_process_discovery.py --mock`, `run_prioritization.py`, `process_invoice_documents.py`,
+`run_exception_agent.py run --full-refresh`, optionally `run_simulation.py`; start the app with
+`streamlit run src/transmutiq/app/main.py`; never read `data/ground_truth/` outside `evaluate_exception_agent.py`. Stage details are at the end of this file.
 
 ---
 
@@ -423,18 +422,14 @@ inputs; never read `data/ground_truth/` outside a controlled evaluation.
 
 ## Stage 8 — Before/after simulation and Streamlit dashboard
 
-**Status:** ⚪ NOT STARTED
-**Objectives.** Baseline vs assisted simulation on the same workload, measured
-against ground truth; integrated Streamlit dashboard.
-**Completed work.** —  **Pending work.** All.  **Test results.** —
-**Known issues.** —  **Next action.** Next, after the owner reviews Stage 7.
+**Status:** ✅ COMPLETE — details in the Stage 8 section at the end of this file.
 
 ## Stage 9 — Integration, QA, documentation and portfolio delivery
 
 **Status:** ⚪ NOT STARTED
 **Objectives.** End-to-end integration, QA, screenshots, demo, portfolio delivery.
 **Completed work.** —  **Pending work.** All.  **Test results.** —
-**Known issues.** —  **Next action.** After Stage 8.
+**Known issues.** —  **Next action.** Next, after the owner reviews Stage 8.
 
 ---
 
@@ -868,3 +863,109 @@ Windows 11, Python 3.11.3, Tesseract 5.5.3 with `deu`/`eng`, `GROQ_API_KEY` in `
   721 events valid.
 - Display note: non-ASCII characters appeared garbled ("Grⁿnfeld") only because the output was piped through
   PowerShell with the console's OEM code page; the data is UTF-8.
+
+## Stage 8 — Business impact simulation and enterprise Streamlit application
+
+**Status:** ✅ COMPLETE (started and completed 2026-12-01), awaiting the owner's review. Prompt:
+`docs/claude_prompts/STAGE_8.md`. Starting commit: `0344652` (verified equal to `origin/main`). Executed in a Claude
+chat workspace (Linux container, Python 3.13.18 and 3.11.18). Baseline before changes (3.13.18): 919 passed,
+1 skipped. All Stage 0–7 functionality verified working (warehouse rebuilt with the Stage 2–6 commands, offline).
+
+**Objectives.** Integrate Stages 0–7 into one functional, offline, enterprise-style application on the real DuckDB
+warehouse; add a reproducible before/after business-impact simulation; prepare optional Power BI exports.
+
+**Completed functionality.**
+- *Simulation* `src/transmutiq/simulation/` (`config`, `inputs`, `engine`, `store`, `cli`), `scripts/run_simulation.py`
+  (console script `transmutiq-simulate`): measured per-invoice inputs (manual events, e-mails, tickets, timestamps,
+  payment problems, Stage 5 format, Stage 6 decision/findings/drafts); Stage 4 minutes and costs as defaults;
+  documented assisted-processing assumptions; 41 metrics tagged measured / estimated / derived with formulas;
+  capacity, realizable savings and potential avoidance separated; append-only schema `simulation` (5 tables) and
+  `exports/simulation/<id>.json`; dataset fingerprint, config hash and metrics signature for reproducibility.
+- *Application* `src/transmutiq/app/` (entry `main.py`; `navigation`, `theme`, `state`, `components/` (layout, charts,
+  chat), `services/` (data, discovery, document, agent, simulation, export), `views/` (8 pages), `assets/` logo):
+  Executive Overview, Process Discovery, Automation Opportunities, Invoice Intelligence, AI Exception Agent, Invoice
+  Chatbot, Business Impact, Data Platform — see `docs/architecture/STAGE_8_BUSINESS_APPLICATION.md`. Launchers:
+  `app/streamlit_app.py`, `scripts/run_app.bat`, `scripts/run_app.sh`; theme in `.streamlit/config.toml`.
+- *Previous-stage integration*: Stage 2 Gold/metadata (constant read-only SQL); Stage 3 tables, pm4py re-discovery on
+  filtered logs and pm4py renderings; Stage 4 tables (read, not recalculated); Stage 5 `DocumentProcessor` on uploads
+  and batch tables; Stage 6 `run_agent` (one invoice, append-only), `apply_review`, all agent tables; Stage 7
+  `render_chat`/`InvoiceChatbot` unchanged.
+- *Power BI* `scripts/export_powerbi.py` + Data Platform button: 10 datasets (agent decisions/findings/rule summary,
+  4 simulation tables, 3 process tables) as friendly CSV + raw CSV + Parquet (read-back verified),
+  `stage8_powerbi_manifest.json`, `transmutiq_semantic_model.json` (13 relationships), `transmutiq_measures.dax`
+  (measures marked [actual]/[estimate]), `transmutiq_dashboard_spec.json`, `POWER_BI_IMPORT.md`.
+- *Files modified*: `app/streamlit_app.py` (launcher), `app/components/chat.py` (moved to
+  `transmutiq.app.components.chat`, compatibility import kept), `src/transmutiq/simulation/__init__.py`,
+  `pyproject.toml` (console script, package data; no dependency), `.gitignore` (`exports/simulation/`,
+  `exports/app_uploads/`), `.gitattributes` (`*.bat` CRLF), `tests/conftest.py` (fixture `full_warehouse`), README,
+  DECISIONS (ADR-066 to ADR-070), this file. No Stage 0–7 source, SQL or test changed.
+- *Docs*: `docs/architecture/STAGE_8_BUSINESS_APPLICATION.md`, `docs/methodology/BUSINESS_IMPACT_SIMULATION_METHODOLOGY.md`,
+  `docs/powerbi/POWER_BI_INTEGRATION.md`, `docs/screenshots/stage8_*.png` (8 pages, captured from the running app).
+
+**Business simulation results (default configuration, synthetic data, run `SIM-20261201T033250-6C99EF`, config
+hash `412c4bdf9fc24b0d`, dataset fingerprint `1a77170bda2c4818`, metrics signature `09cad5ac50dfd810`).**
+- *Measured*: 720 invoices, 18 months (40/month); agent straight-through 72.2 %; 200 invoices to review, 55 escalated;
+  15 duplicates, 27 VAT errors, 78 matching discrepancies, 56 IBAN anomalies detected; baseline: 99 invoices with
+  recorded exceptions, 6 duplicates paid, automation rate 0.3 %, human intervention 99.7 %, processing accuracy
+  93.5 %, average cycle receipt → posting 150.9 h.
+- *Derived*: automation rate 29.2 %, human intervention 70.8 %, processing accuracy 99.3 %.
+- *Estimated*: manual hours 349.8 → 124.2 h over 18 months; handling time 27.7 → 9.2 min per invoice (−67 %); cycle
+  time 150.9 → 72.6 h (−52 %); 150.4 hours saved per year (0.094 FTE); capacity value EUR 6,768, realizable savings
+  EUR 3,384 per year; implementation EUR 118,000, recurring EUR 20,500 per year; net annual benefit −EUR 17,116; ROI
+  −114.5 % (year 1) / −143.5 % (3 years); no payback; break-even ≈ 707 invoices/month; potential cost avoidance
+  (flagged paid duplicates, not in ROI) EUR 33,171 per year.
+- *Assumptions*: Stage 4 minutes (registration 6, supplier lookup 2, validation 8, PO 5, GR 4, exception 20, e-mail 12,
+  inquiry 10, approval admin 10), EUR 45/h, realizable factor 0.5; review 10/20/5 min (flag/escalate/reject), PDF/scan
+  check 1.5/3 min, all PDFs checked, exception effort −40 %, drafts −50 %, chatbot deflection 50 %, automated 0.5 h,
+  review queue 24 h.
+
+**Visualizations.** Plotly: invoice trend, status donut, monthly value per currency, agent route per month, exception
+categories, department performance, variant frequency, activity frequency, department activity, waiting-time
+histograms, bottleneck ranking, rework, deviations, opportunity ranking, scoring breakdown, financial comparison,
+scenarios, evidence quality, format/outcome, decision donut, risk histogram, findings by rule, matching, risk
+contributions, manual vs assisted by component and month, detection, financial waterfall, volume sensitivity, rows per
+schema, data-quality checks; Graphviz: pm4py DFG (filtered), data lineage.
+
+**Application status.** `streamlit run src/transmutiq/app/main.py` started headless: `/_stcore/health` → `ok`, all 8
+page URLs → HTTP 200, no errors in the server log; all pages rendered in Chrome (headless, via Playwright) and were
+captured as screenshots. Primary journeys tested with `streamlit.testing` (sample extraction, agent investigation,
+chatbot question and refusal, assumption change + save run).
+
+**Ground-truth isolation.** Source scans of `transmutiq.app` and `transmutiq.simulation` (no evaluation imports or
+label loaders), no label tables in any dashboard query, file-access spy over four pages, read-only connection blocks
+writes and `read_csv` on a label file, exports scanned for label terms, IBANs (mod-97) and API keys, and the Stage 1
+"downstream packages do not reference ground truth" test — all pass.
+
+**Tests (executed 2026-12-01, sequentially).**
+- Python 3.13.18: `pytest` → **985 passed, 1 skipped** (opt-in live Groq test), 214 s.
+- Python 3.11.18 (uv venv): **985 passed, 1 skipped**, 225 s.
+- 66 new Stage 8 tests (`tests/test_stage8_simulation.py` 21, `tests/test_stage8_app.py` 45): defaults from Stage 4,
+  config validation, per-invoice formulas, touchless rules, effects, cycle time, prevention rule, aggregate formulas,
+  ROI/payback/break-even, zero-volume and zero-cost handling, separation of capacity/savings/avoidance, no double
+  counting, volume scaling, metric bases, reproducibility on the real warehouse, agreement with agent tables, missing
+  tables/database, append-only saving, CLI; imports, navigation, full app start, missing database, all 8 pages on real
+  data, pages on the Stage 2-only warehouse, journeys, review rules, approved previews, ground-truth isolation, upload
+  validation (type, size, empty, path, XXE), Power BI export and scans, offline with sockets blocked.
+- Earlier in the session one AppTest journey found a real bug (the "Run name" field kept "default" after changing
+  assumptions) and the IBAN scan regex was too loose (matched audit hashes); both fixed before the runs above.
+- `python -m compileall -q src scripts tests app`: OK. `python scripts/check_secrets.py`: no secrets found.
+
+**Dependencies added.** None (Streamlit, Plotly, DuckDB, pandas, PyArrow already present). Playwright was installed
+only in the build environment to capture screenshots; it is not a project dependency.
+
+**Known issues / limitations.** Simulation estimates rest on planning assumptions and clean synthetic data (detection
+and accuracy optimistic); accuracy is an operational proxy; the default ROI is negative at NordWerk's volume (reported
+as such). Single-user local app; concurrent DuckDB writers block saves/reviews. Filtered pm4py discovery takes a few
+seconds per new filter. Stage 6 finding titles are English. Power BI files not opened in Power BI Desktop. Windows:
+setup documented and `run_app.bat` provided, not executed on Windows by the build.
+
+**Git.** Commits on `main`: `6eb01b0` docs: save the full Stage 8 prompt · `45835b6` feat: add the before/after business
+impact simulation engine with append-only runs and CLI · `b1c1453` feat: build the enterprise Streamlit application
+shell, executive overview and data platform pages · `d0ddf49` feat: integrate process discovery and automation
+prioritization into the application · `8b65c0a` feat: integrate invoice intelligence and the exception agent with
+review workflow · `918cc56` feat: integrate the chatbot and business impact analytics pages · `d89ba4c` feat: add optional
+Power BI export preparation · `a12414b` test: add Stage 8 simulation and application integration tests · `5f36e42` docs:
+document the Stage 8 application, simulation methodology, Power BI preparation and Windows setup. This status update is
+the commit that follows `5f36e42`.
+
+**Next action.** Stage 9 — final QA, validation and portfolio delivery, after the owner reviews Stage 8.
