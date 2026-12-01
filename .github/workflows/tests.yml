@@ -66,3 +66,54 @@ jobs:
         run: |
           git status --porcelain
           test -z "$(git status --porcelain --untracked-files=no)"
+
+  windows-setup:
+    # Executes the Windows delivery scripts themselves on a real Windows runner: first-time setup, idempotent
+    # re-run (keeps .env and the warehouse), forced rebuild with backup, run_tests.bat, and an app start check.
+    name: Windows setup scripts (setup_windows.ps1, idempotency, app start)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: First setup run (venv, install, .env, demo warehouse)
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File scripts\setup_windows.ps1 -Python 3.11
+      - name: Second setup run keeps .env and the warehouse unchanged
+        shell: pwsh
+        run: |
+          Add-Content .env "# user-edit-marker"
+          $before = (Get-FileHash data\transmutiq.duckdb).Hash
+          powershell -ExecutionPolicy Bypass -File scripts\setup_windows.ps1 -Python 3.11
+          if ($LASTEXITCODE -ne 0) { throw "second setup run failed" }
+          if (-not (Select-String -Path .env -Pattern "user-edit-marker" -Quiet)) { throw ".env was overwritten" }
+          if ((Get-FileHash data\transmutiq.duckdb).Hash -ne $before) { throw "warehouse changed on a plain re-run" }
+      - name: Forced rebuild backs up the old warehouse
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -File scripts\setup_windows.ps1 -Python 3.11 -RebuildDemo
+          if ($LASTEXITCODE -ne 0) { throw "rebuild failed" }
+          if (-not (Get-ChildItem data\backups\*.duckdb)) { throw "no backup created" }
+          if (-not (Test-Path exports\reproducibility_manifest.json)) { throw "no reproducibility manifest" }
+      - name: run_tests.bat (Stage 9/10 delivery tests)
+        shell: cmd
+        run: scripts\run_tests.bat -k "stage9 or stage10"
+      - name: Streamlit app starts and serves all eight pages (offline mock mode)
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath .venv\Scripts\python.exe -ArgumentList "-m","streamlit","run","src\transmutiq\app\main.py","--server.headless","true","--server.port","8599" -PassThru
+          $ok = $false
+          foreach ($i in 1..60) { try { if ((Invoke-WebRequest http://localhost:8599/_stcore/health -UseBasicParsing).Content -eq "ok") { $ok = $true; break } } catch {}; Start-Sleep 2 }
+          if (-not $ok) { Stop-Process $p.Id -Force; throw "streamlit did not become healthy" }
+          foreach ($u in "","process-discovery","automation-opportunities","invoice-intelligence","exception-agent","invoice-chatbot","business-impact","data-platform") {
+            $r = Invoke-WebRequest "http://localhost:8599/$u" -UseBasicParsing
+            if ($r.StatusCode -ne 200) { Stop-Process $p.Id -Force; throw "page $u returned $($r.StatusCode)" }
+          }
+          Stop-Process $p.Id -Force
+      - name: Chatbot CLI answers offline
+        shell: cmd
+        run: .venv\Scripts\python.exe scripts\run_chatbot.py --ask "Wo ist Rechnung INV-000341?"
