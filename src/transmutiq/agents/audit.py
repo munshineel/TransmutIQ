@@ -191,12 +191,23 @@ class AuditStore:
 
     def processed_documents(self) -> list[ProcessedDocument]:
         rows = self.con.execute(f"SELECT invoice_key, fingerprint, supplier_id, number_key, invoice_date, gross_amount, "
-                                f"currency, audit_id FROM {SCHEMA}.agent_processed_documents "
-                                "ORDER BY processed_at, invoice_key").fetchall()
+                                f"currency, audit_id FROM {SCHEMA}.agent_processed_documents d "
+                                f"ORDER BY (SELECT min(sequence_no) FROM {SCHEMA}.agent_audit_log l "
+                                "WHERE l.audit_id = d.audit_id), processed_at, invoice_key").fetchall()
         return [ProcessedDocument(*r) for r in rows]
 
     def assessed_keys(self) -> set[str]:
         return {r[0] for r in self.con.execute(f"SELECT DISTINCT invoice_key FROM {SCHEMA}.agent_assessments").fetchall()}
+
+    def unique_run_id(self, run_id: str) -> str:
+        """``run_id``, or ``run_id-2``, ``-3`` ... if an earlier run already used it."""
+        used = {r[0] for r in self.con.execute(f"SELECT run_id FROM {SCHEMA}.agent_runs WHERE run_id LIKE ?",
+                                               [run_id + "%"]).fetchall()}
+        candidate, n = run_id, 1
+        while candidate in used:
+            n += 1
+            candidate = f"{run_id}-{n}"
+        return candidate
 
     def save_run(self, row: dict[str, Any]) -> None:
         cols = ["run_id", "started_at", "finished_at", "agent_version", "config_hash", "input_mode", "llm_mode",

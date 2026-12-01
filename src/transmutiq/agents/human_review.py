@@ -26,7 +26,7 @@ FINAL_STATUS = {
     Decision.FLAG_FOR_REVIEW: "kept_on_hold",
     Decision.ESCALATE_TO_HUMAN: "escalated_further",
 }
-RESERVED_REVIEWERS = {"", "agent", "system", "llm", "groq", "transmutiq"}
+RESERVED_REVIEWERS = {"", "agent", "system", "llm", "groq", "mock", "transmutiq"}
 
 
 class ReviewError(ValueError):

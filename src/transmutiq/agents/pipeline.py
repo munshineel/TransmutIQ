@@ -107,12 +107,13 @@ def run_agent(options: AgentRunOptions, settings: Settings | None = None) -> Age
         started = options.processed_at or datetime.now(UTC).replace(tzinfo=None)
         run_id = "RUN-" + started.strftime("%Y%m%dT%H%M%S") + "-" + hashlib.sha256(
             f"{started.isoformat()}|{options.mode}|{cfg.config_hash()}".encode()).hexdigest()[:6].upper()
-        result.run_id = run_id
         con = duckdb.connect(str(db_path))
         try:
             if options.full_refresh:
                 drop_schema(con)
             store = AuditStore(con)
+            run_id = store.unique_run_id(run_id)  # two runs started in the same second get distinct ids
+            result.run_id = run_id
             ref = load_reference_data(con)
             inputs = _inputs(options, ref, settings)
             done = store.assessed_keys()
@@ -126,8 +127,12 @@ def run_agent(options: AgentRunOptions, settings: Settings | None = None) -> Age
                     result.skipped.append(inv.invoice_key)
                     continue
                 is_doc = inv.source is InputSource.STAGE5_DOCUMENT
+                # a re-processed document only sees documents that were processed before it the first time,
+                # so the original of a re-submitted copy never becomes a duplicate of its own copy
+                first = next((n for n, p in enumerate(processed) if p.invoice_key == inv.invoice_key), None)
+                visible = processed if first is None else processed[:first]
                 assessment = agent.assess(inv, run_id=run_id, processed_at=started,
-                                          processing_date=doc_date if is_doc else None, processed=processed)
+                                          processing_date=doc_date if is_doc else None, processed=visible)
                 store.save_assessment(assessment)
                 if is_doc:
                     entry = as_processed(assessment, inv)
