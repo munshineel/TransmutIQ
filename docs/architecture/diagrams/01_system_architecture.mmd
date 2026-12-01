@@ -1,0 +1,43 @@
+flowchart LR
+  subgraph SRC["Synthetic sources (fictional NordWerk GmbH, seed 42)"]
+    GEN["Stage 1 generator<br/>data_generation"]
+    RAW[("data/raw<br/>16 CSV/Parquet tables")]
+    DOCS[("data/invoices<br/>XRechnung, ZUGFeRD, PDF, scans")]
+    GT[("data/ground_truth<br/>evaluation labels only")]
+  end
+  subgraph WH["DuckDB warehouse (data/transmutiq.duckdb)"]
+    BR["Bronze<br/>16 tables"] --> SI["Silver<br/>17 tables + validation"] --> GO["Gold<br/>60 tables (SQL)"]
+    META["metadata<br/>runs, reconciliation, DQ"]
+  end
+  subgraph AI["LLM provider (integrations.llm_provider)"]
+    GROQ["Groq API<br/>optional, key in .env"]
+    MOCK["Deterministic mock<br/>default offline"]
+  end
+  subgraph INT["Intelligence modules"]
+    DISC["Stage 3 process discovery<br/>event extraction + pm4py"]
+    PRIO["Stage 4 prioritization<br/>scoring, ROI, payback"]
+    DI["Stage 5 document intelligence<br/>XML / PDF / OCR"]
+    AG["Stage 6 exception agent<br/>rules, risk, simulated decision"]
+    HR["Human review<br/>override + audit chain"]
+    CB["Stage 7 DE/EN chatbot<br/>parameterised read-only SQL"]
+    SIM["Stage 8 before/after simulation<br/>append-only runs"]
+  end
+  subgraph OUT["Consumers"]
+    APP["Streamlit app<br/>8 pages"]
+    PBI["Power BI package<br/>CSV + Parquet + model + DAX"]
+    DBX["Databricks SQL scripts<br/>prepared, not deployed"]
+  end
+  EVAL["Stage 6 evaluation<br/>precision / recall"]
+  GEN --> RAW & DOCS & GT
+  RAW --> BR
+  BR -.-> META
+  GO --> DISC & PRIO & AG & CB & SIM
+  DOCS --> DI --> AG
+  DISC --> PRIO
+  AG --> HR
+  AI -. "advisory only (Stages 3, 5, 6, 7)" .-> INT
+  INT --> APP
+  GO & AG & SIM --> PBI
+  RAW -. same logic .-> DBX
+  GT --> EVAL
+  AG --> EVAL

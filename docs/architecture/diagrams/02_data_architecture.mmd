@@ -1,0 +1,41 @@
+flowchart TB
+  subgraph RAW["data/raw (operational sources, SHA-256 manifest)"]
+    R1["suppliers · supplier_master_records"]
+    R2["purchase_orders · purchase_order_line_items"]
+    R3["goods_receipts · goods_receipt_line_items"]
+    R4["invoices · invoice_line_items · payments · approvals"]
+    R5["emails · support_tickets · process_events"]
+    R6["company · departments · employees"]
+  end
+  subgraph BRONZE["Bronze: raw copy + ingestion metadata"]
+    B["16 tables<br/>_ingested_at, _source_file, _row_hash"]
+  end
+  subgraph SILVER["Silver: typed, cleaned, conformed"]
+    S["16 conformed tables<br/>types, trimmed text, normalised IBAN/VAT, currency"]
+    SV["invoice_validation<br/>matching + rule flags per invoice"]
+  end
+  subgraph GOLD["Gold: analytics marts (SQL only)"]
+    G1["Star schema<br/>fact_invoice · dim_supplier · dim_employee · dim_date"]
+    G2["KPIs and finance<br/>ap_kpis · monthly_finance · monthly_payments"]
+    G3["Exceptions and approvals<br/>invoice_exceptions · approval_performance"]
+    G4["Process mining marts (Stage 3)<br/>process_event_log · variants · waiting times · bottlenecks"]
+    G5["Automation marts (Stage 4)<br/>opportunity_scores · roi_comparison · payback"]
+  end
+  subgraph DQ["Data-quality controls (metadata schema)"]
+    Q1["bronze_reconciliation<br/>row counts + hashes vs manifest"]
+    Q2["data_quality_results<br/>not-null, unique, referential integrity, ranges"]
+    Q3["pipeline_runs · pipeline_steps · ingestion_log"]
+  end
+  subgraph EXP["Exports"]
+    E1["exports/csv · exports/parquet"]
+    E2["exports/powerbi<br/>friendly CSV + model JSON + DAX"]
+  end
+  RAW --> B --> S --> SV
+  S --> G1 & G2 & G3
+  SV --> G1 & G3
+  G1 --> G4 & G5
+  B -.-> Q1
+  S -.-> Q2
+  G1 -.-> Q2
+  B & S & G1 -.-> Q3
+  GOLD --> E1 --> E2

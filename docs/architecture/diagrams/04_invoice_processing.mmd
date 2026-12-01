@@ -1,0 +1,20 @@
+flowchart LR
+  U["Upload or sample<br/>.xml / .pdf / image"] --> V{"Upload checks<br/>type, size, empty,<br/>path, XXE-safe XML"}
+  V -- rejected --> X["Error shown,<br/>nothing stored"]
+  V -- ok --> D{"Format detection"}
+  D --> X1["XRechnung UBL / CII<br/>lxml parser"]
+  D --> X2["ZUGFeRD / Factur-X<br/>embedded XML"]
+  D --> X3["Digital PDF<br/>pdfplumber text layer"]
+  D --> X4["Scan / image<br/>Tesseract OCR if installed"]
+  X1 & X2 & X3 & X4 --> F["Fields + line items<br/>provenance, confidence"]
+  F --> VAL["Validation<br/>Decimal totals, VAT, dates,<br/>IBAN checksum, XSD"]
+  VAL --> M["Matching<br/>supplier master, PO, goods receipt,<br/>three-way"]
+  M --> R["Exception analysis<br/>duplicates, anomalies,<br/>risk contributions"]
+  R --> DEC{"Simulated decision"}
+  DEC -- low risk --> AP["APPROVE_SIMULATED"]
+  DEC -- issues --> FL["FLAG_FOR_REVIEW"]
+  DEC -- severe --> RJ["REJECT_SIMULATED"]
+  DEC -- high risk --> ES["ESCALATE_TO_HUMAN"]
+  FL & ES & RJ --> HR["Human review queue<br/>every non-approved decision<br/>confirm or override + reason"]
+  FL & ES & RJ --> EM["German supplier e-mail draft<br/>supplier-facing findings, never sent"]
+  AP & HR --> AUD[("Audit trail<br/>hash chain")]

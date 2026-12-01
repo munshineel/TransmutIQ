@@ -1,0 +1,29 @@
+flowchart TB
+  subgraph PC["Windows 10/11 laptop (local, single user)"]
+    subgraph VENV[".venv - Python 3.11 / 3.13"]
+      APP["Streamlit server<br/>localhost:8501"]
+      CLI["CLI scripts<br/>run_demo.py, pipeline, agent, simulation"]
+      PKG["transmutiq package (src/)"]
+    end
+    DB[("data/transmutiq.duckdb<br/>local file, rebuilt by demo")]
+    FILES[("data/raw · data/invoices<br/>committed synthetic data")]
+    EXP[("exports/<br/>CSV, Parquet, Power BI package")]
+    ENV[".env (not committed)<br/>optional GROQ_API_KEY"]
+    BROWSER["Web browser"]
+    TOOLS["Optional system tools<br/>Graphviz dot · Tesseract OCR"]
+  end
+  subgraph EXT["Optional external services (not required for the demo)"]
+    GROQ["Groq API<br/>used only with a key"]
+    PBI["Power BI Desktop<br/>imports exported files"]
+    DBX["Databricks workspace<br/>SQL scripts prepared, untested"]
+    GH["GitHub Actions<br/>tests + security workflows"]
+  end
+  BROWSER <--> APP
+  APP & CLI --> PKG --> DB
+  CLI --> FILES
+  CLI --> EXP
+  ENV -.-> PKG
+  TOOLS -.-> PKG
+  PKG -. HTTPS, optional .-> GROQ
+  EXP -. manual import .-> PBI
+  FILES -. manual upload .-> DBX

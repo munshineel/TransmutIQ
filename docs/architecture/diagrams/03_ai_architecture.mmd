@@ -1,0 +1,32 @@
+flowchart TB
+  subgraph PROV["LLM provider abstraction"]
+    CFG["Settings: LLM_MODE auto / groq / mock<br/>GROQ_API_KEY from .env (SecretStr)"]
+    GROQ["Groq chat completions<br/>JSON output, retries, rate limit"]
+    MOCK["MockLLMProvider<br/>deterministic, offline"]
+    CFG --> GROQ & MOCK
+  end
+  PYD["Pydantic schemas<br/>strict validation of every LLM answer"]
+  subgraph S3["Stage 3: event extraction"]
+    E1["E-mails / tickets"] --> E2["Rules or LLM extraction"] --> PYD
+    PYD --> E3["Accepted events<br/>no invented timestamps"] --> E4["pm4py discovery"]
+  end
+  subgraph S6["Stage 6: exception agent"]
+    A1["Deterministic checks<br/>supplier, IBAN, VAT, duplicates, PO/GR/3-way"]
+    A2["Explainable risk score"]
+    A3["Decision engine<br/>APPROVE_SIMULATED · FLAG_FOR_REVIEW<br/>REJECT_SIMULATED · ESCALATE_TO_HUMAN"]
+    A4["Optional LLM narrative<br/>redacted input, never read by the decision"]
+    A1 --> A2 --> A3 --> A4
+  end
+  subgraph HITL["Human in the loop"]
+    H1["Review queue"] --> H2["Reviewer decision + reason<br/>override history"]
+  end
+  AUD[("Hash-chained audit log<br/>agent_audit_log")]
+  subgraph S7["Stage 7: chatbot"]
+    C1["Language + intent rules<br/>DE / EN"] --> C2["Entity extraction"] --> C3["Query router<br/>fixed SQL templates, bound parameters"]
+    C3 --> C4[("Read-only DuckDB<br/>approved views")] --> C5["Deterministic answer"]
+    C6["Optional LLM: intent fallback + rephrasing<br/>numbers/IDs must match"] -.-> C5
+  end
+  GROQ -. optional .-> E2 & A4 & C6
+  MOCK -.-> E2 & A4 & C6
+  A3 --> H1
+  A3 & H2 --> AUD

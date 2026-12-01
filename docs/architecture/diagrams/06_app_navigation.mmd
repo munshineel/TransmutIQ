@@ -1,0 +1,26 @@
+flowchart LR
+  START(["streamlit run src/transmutiq/app/main.py"]) --> NAV["Sidebar navigation<br/>status: warehouse, LLM mode, synthetic data"]
+  subgraph OV["Overview"]
+    P1["Executive Overview"]
+  end
+  subgraph AN["Discover and prioritise"]
+    P2["Process Discovery"]
+    P3["Automation Opportunities"]
+  end
+  subgraph AU["Automate"]
+    P4["Invoice Intelligence"]
+    P5["AI Exception Agent"]
+    P6["Invoice Chatbot"]
+  end
+  subgraph ME["Measure and govern"]
+    P7["Business Impact"]
+    P8["Data Platform"]
+  end
+  NAV --> P1 & P2 & P3 & P4 & P5 & P6 & P7 & P8
+  P1 -. KPIs from .-> P2
+  P2 -- bottlenecks feed scoring --> P3
+  P4 -- extracted invoice --> P5
+  P5 -- review queue, decisions --> P6
+  P3 -- assumptions reused --> P7
+  P5 -- agent outcomes --> P7
+  P8 -- export Power BI package --> EXP[("exports/powerbi")]
