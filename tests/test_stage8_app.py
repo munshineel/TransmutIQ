@@ -349,11 +349,32 @@ def test_export_skips_missing_stage_tables(warehouse, tmp_path) -> None:  # type
 def test_application_pages_work_without_network(full_warehouse, monkeypatch) -> None:  # type: ignore[no-untyped-def]
     import socket
 
-    def blocked(*_a, **_k):  # type: ignore[no-untyped-def]
-        raise OSError("network disabled in this test")
+    # Loopback stays allowed: asyncio on Windows (ProactorEventLoop) builds its internal
+    # self-pipe with socket.socketpair(), which connects to 127.0.0.1. Any external
+    # connection attempt fails the test.
+    loopback = {"127.0.0.1", "::1", "localhost"}
+    real_connect = socket.socket.connect
+    real_create = socket.create_connection
+    attempts: list[object] = []
 
-    monkeypatch.setattr(socket, "create_connection", blocked)
-    monkeypatch.setattr(socket.socket, "connect", blocked)
+    def _is_loopback(address: object) -> bool:
+        return isinstance(address, tuple) and bool(address) and str(address[0]) in loopback
+
+    def guarded_connect(self, address):  # type: ignore[no-untyped-def]
+        if not _is_loopback(address):
+            attempts.append(address)
+            raise OSError("network disabled in this test")
+        return real_connect(self, address)
+
+    def guarded_create(address, *args, **kwargs):  # type: ignore[no-untyped-def]
+        if not _is_loopback(address):
+            attempts.append(address)
+            raise OSError("network disabled in this test")
+        return real_create(address, *args, **kwargs)
+
+    monkeypatch.setattr(socket, "create_connection", guarded_create)
+    monkeypatch.setattr(socket.socket, "connect", guarded_connect)
     for module in ("executive_overview", "process_discovery", "business_impact", "invoice_chatbot"):
         at = run_page(module, full_warehouse.db_path, monkeypatch)
         assert not at.exception and not at.error, module
+    assert attempts == [], f"unexpected external connection attempts: {attempts}"
