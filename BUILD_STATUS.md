@@ -956,8 +956,11 @@ only in the build environment to capture screenshots; it is not a project depend
 **Known issues / limitations.** Simulation estimates rest on planning assumptions and clean synthetic data (detection
 and accuracy optimistic); accuracy is an operational proxy; the default ROI is negative at NordWerk's volume (reported
 as such). Single-user local app; concurrent DuckDB writers block saves/reviews. Filtered pm4py discovery takes a few
-seconds per new filter. Stage 6 finding titles are English. Power BI files not opened in Power BI Desktop. Windows:
-setup documented and `run_app.bat` provided, not executed on Windows by the build.
+seconds per new filter. Stage 6 finding titles are English. Power BI files not opened in Power BI Desktop. Windows
+(owner run, Python 3.11.3, 2026-12-01): 984 passed, 1 skipped, 1 failed — `test_application_pages_work_without_network`
+blocked the loopback `socket.socketpair()` that asyncio's ProactorEventLoop needs on Windows (test defect, not an app
+defect). Fixed in `0f8eeeb` (loopback allowed, any external connection attempt still fails the test); re-run on Windows
+pending.
 
 **Git.** Commits on `main`: `6eb01b0` docs: save the full Stage 8 prompt · `45835b6` feat: add the before/after business
 impact simulation engine with append-only runs and CLI · `b1c1453` feat: build the enterprise Streamlit application
